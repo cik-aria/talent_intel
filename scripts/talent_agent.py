@@ -1,7 +1,7 @@
-"""Stage field-change proposals and review them from the command line.
+"""Create and review field-change proposals from the command line.
 
-Proposals record old and new values. Approval checks the stored baseline, updates
-the person and closes the proposal in one PocketBase transaction.
+Each proposal keeps the old and new values. During approval, check that the old
+values still match, then save the person and proposal in one transaction.
 Run --help for propose, list-pending, approve and reject options."""
 
 import argparse
@@ -21,8 +21,8 @@ except ImportError:
 
 PB_URL = os.getenv("POCKETBASE_URL", "https://pb.example.com").rstrip("/")
 
-# Fields the agent is allowed to propose changes to. Deliberately excludes
-# structural fields (slug, roles, org ids) — those go through the file pipeline.
+# Only these fields can be changed through a proposal.
+# Use the file pipeline for slug, role and organisation ID changes.
 EDITABLE_FIELDS = {
     "full_name", "honorifics", "preferred_name", "gender", "estimated_age",
     "nationality", "location", "current_primary_role", "current_primary_org",
@@ -35,7 +35,7 @@ EDITABLE_FIELDS = {
     "num_employers", "risk_level", "risk_notes", "source_linkedin",
 }
 
-# Compact fields returned by search (keeps the agent's context small)
+# Return only the fields needed in search results.
 SEARCH_FIELDS = ("slug,full_name,current_primary_role,current_primary_org,"
                  "career_stage,is_chairman,is_csuite,is_gov")
 
@@ -50,8 +50,7 @@ class TalentClient:
         self.token = None
 
     def auth(self):
-        """Authenticate as the agent's PB user account (agent@example.com), falling back
-        to admin. AGENT_PB_* is used."""
+        """Try the configured AGENT_PB account first, then PB_ADMIN credentials."""
         email = os.getenv("AGENT_PB_EMAIL") 
         pw    = os.getenv("AGENT_PB_PASSWORD")
         # Preferred: the agent's user account (users collection)

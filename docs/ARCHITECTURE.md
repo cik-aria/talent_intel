@@ -1,6 +1,6 @@
 # Architecture
 
-Talent Intel stores leadership records and the evidence used to update them. The static frontend reads PocketBase through authenticated requests. Python jobs prepare changes and rebuild reports.
+Leadership details and their supporting evidence are stored in PocketBase. The frontend reads this data after login. Python jobs prepare updates and generate reports.
 
 ## Components
 
@@ -20,13 +20,13 @@ Sources -> capture -> extraction -> verification -> load plan -> PocketBase
 PocketBase -> validated snapshot -> report builders -> site_datasets -> frontend
 ```
 
-Capture saves the page or PDF with its URL and timestamp. Extraction proposes structured values. Verification checks the evidence, identity and supported scope. The loader prepares changes against a specific database baseline. Guarded routes check that baseline before committing supported operations.
+First, save the page or PDF along with its URL and capture time. Extract the required fields, then check the source, person and role. The load plan records the database values used during review. The write route checks these values again before saving.
 
 Report jobs read PocketBase and publish calculated datasets. These contain analysis such as relationship strength, retirement risk and candidate scores. They are not additional verified profile facts.
 
 ## Storage rules
 
-PocketBase record IDs identify people and organisations. Names and slugs are attributes and can change. Local snapshots, proposals and report files do not replace canonical records.
+Use PocketBase IDs to identify people and organisations. Names and slugs can change. Local snapshots, proposals and reports are working copies; the main records remain in PocketBase.
 
 The legacy model stores roles as JSON on person records. The relational model stores role history in separate collections defined by `config/relational_schema.json`. Write-state configuration controls the active path. Migration and cutover must be planned separately from normal data loads.
 
@@ -36,13 +36,13 @@ Duplicate-handling workflows can hide a record and link it to the retained perso
 
 Transactional hooks compare the expected record state and reject conflicting writes. Supported routes also use operation keys to make retries safe. Source evidence and audit identity remain attached to the operation.
 
-Legacy utilities remain in the repository and have different contracts. In particular, `talent_agent.py` applies field proposals through separate REST requests. It does not provide the same transaction guarantees as the guarded role and entity routes.
+The older utilities have their own write rules. `talent_agent.py` now uses `/api/talent/proposals/approve`. This route checks the proposed old values and saves the person and proposal in one transaction. Install `talent_proposals.pb.js` before using it. Frozen and v2 modes block this route.
 
 ## Report consistency
 
-Snapshot acquisition validates pagination, record counts and duplicate IDs. Two matching full reads reduce inconsistency but are not an atomic database snapshot.
+The snapshot job checks every page, the total record count and duplicate IDs. It reads the full data twice and compares the results. The database can still change between requests, so this is not an atomic snapshot.
 
-Legacy report publication writes datasets sequentially. A partial failure can leave mixed generations; rerun the complete publication. Generation-based cache utilities validate all files before switching their latest pointer. These are separate publication paths.
+The older report publisher saves datasets one by one. If a save fails, some reports may be newer than others. Run the full publish command again. The generation-based cache tools work differently: they check all files before updating the latest pointer.
 
 ## Hosting and configuration
 

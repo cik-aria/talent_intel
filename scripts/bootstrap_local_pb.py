@@ -1,8 +1,8 @@
-"""Create the application schema in a disposable local PocketBase instance.
+"""Set up the application schema in a local test PocketBase database.
 
-Requires an existing PocketBase administrator and the supplied hooks. Creates
-base and relational collections, locks users writes, adds application routes
-collections and initialises legacy write mode. --seed adds synthetic records.
+Create the PocketBase administrator and copy the hooks before running this script.
+It adds the required collections, locks direct user updates and sets legacy write
+mode. Use --seed to add sample records.
 --app-user creates an application administrator. Remote hosts are rejected.
 See README.md for the PowerShell setup sequence."""
 import argparse

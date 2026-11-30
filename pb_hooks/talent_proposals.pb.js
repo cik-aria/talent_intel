@@ -1,4 +1,4 @@
-/** Legacy field proposals. Baseline checks and both saves share one transaction. */
+// Check the proposed old values, then save the person and proposal together.
 routerAdd('POST', '/api/talent/proposals/approve', (c) => {
   c.response().header().set('Cache-Control', 'no-store')
   const info = $apis.requestInfo(c)
@@ -80,7 +80,7 @@ routerAdd('POST', '/api/talent/proposals/approve', (c) => {
       form.submit()
     }
     save(person, patch)
-    // Let a save error escape the transaction so the person update rolls back.
+    // Do not catch save errors here. A failed proposal save must roll back the person update.
     save(proposal, {status: 'approved', reviewed_by: actor, reviewed_at: now, review_note: data.reviewer})
     result = {outcome: 'applied', applied: Object.keys(patch), slug: data.expected_slug, proposal_id: proposal.id}
   })

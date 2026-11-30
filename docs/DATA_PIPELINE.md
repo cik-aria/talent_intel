@@ -1,8 +1,8 @@
 # Data pipeline
 
-This guide covers source capture, verification, loading and report publication. See [architecture](ARCHITECTURE.md) for the component layout.
+Use this sequence to capture sources, verify changes, load data and refresh reports. Refer to [architecture](ARCHITECTURE.md) for the project structure.
 
-## Rules the pipeline follows
+## Before running
 
 - PocketBase is the only authority. Files in `var/` are evidence, plans and disposable caches.
 - A cache can be rebuilt. Never import one back as profile data.
@@ -78,7 +78,7 @@ Back up `pb_data` before any schema change or first load. Keep at least one copy
 
 ## Separate maintenance paths
 
-`monthly_load.py` and `talent_agent.py` have separate input and write contracts. They are not replacements for `verify_and_load.py`.
+Use `monthly_load.py` for reviewed monthly plans and `talent_agent.py` for field proposals. Each has its own checks. Continue using `verify_and_load.py` for the normal verified load.
 
 For a reviewed monthly capture, supply its actual capture date when creating the plan:
 
@@ -87,6 +87,6 @@ python -m talent_ingest.monthly_load plan --run var/general_reader/reviewed-run 
 python -m talent_ingest.monthly_load apply --plan var/monthly-plan.json --pb http://127.0.0.1:8095 --env .env --ledger var/monthly-ledger.jsonl
 ```
 
-`plan-removals` also requires `--scan-date`. Both planners accept `--scan-id` when several captures share a date. The default ID is `monthly_scan_YYYYMMDD`. Apply uses the saved metadata; it does not substitute the date on which the command runs. Keep the same plan for retries. Regenerate older plans without scan metadata from the reviewed capture and a fresh database snapshot.
+`plan-removals` also requires `--scan-date`. Both planners accept `--scan-id` when several captures share a date. The default ID is `monthly_scan_YYYYMMDD`. Apply uses the scan details saved in the plan, even if you run it on a later date. Use the same plan when retrying. For older plans without scan details, take a fresh database snapshot and prepare the plan again from the reviewed capture.
 
 The proposal client approves through `/api/talent/proposals/approve`. Install `pb_hooks/talent_proposals.pb.js` and restart PocketBase first. The route requires an application administrator or PocketBase administrator. It compares the current values with the proposed old values and writes the person and proposal together. A conflict leaves the pending proposal unchanged. Read the record and review a fresh proposal instead of forcing the old values through. After an uncertain network response, read the proposal status before retrying. Frozen and v2 modes block this legacy route.

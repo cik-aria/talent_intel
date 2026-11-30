@@ -1,8 +1,8 @@
 # Talent Intel
 
-Talent Intel tracks company boards, senior management and career history. It provides people and company directories, relationship views, succession reports and sourcing papers.
+Talent Intel is used to maintain board, senior management and career details. The app has directories for people and companies, relationship views, succession reports and sourcing papers.
 
-The frontend uses HTML, CSS and plain JavaScript. PocketBase stores the records and handles authentication. Python scripts collect source material, verify proposed changes and prepare reports.
+The frontend is plain HTML, CSS and JavaScript. We use PocketBase for data and login. The Python scripts collect source documents, check proposed changes and generate reports.
 
 ## Repository layout
 
@@ -16,7 +16,7 @@ The frontend uses HTML, CSS and plain JavaScript. PocketBase stores the records 
 | `tests/` | Python and Node tests, including source fixtures |
 | `docs/` | Setup, feature notes and operating procedures |
 
-PocketBase is the source of truth. JSON and CSV files are working files or report exports. The source package excludes production databases, account credentials and runtime output. Public-source test fixtures are retained with their provenance.
+Keep the main data in PocketBase. JSON and CSV files are used for processing and reports. Production data, credentials and run output are not included in this repository. The test fixtures include notes on their original sources.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ Set the connection details and required provider keys in `.env`. Some verificati
 
 ## Local PocketBase setup
 
-Use a new directory for a disposable database. The following assumes `pocketbase` is available on PATH. From the repository root:
+Use a separate folder for the local test database. Add `pocketbase` to PATH, then run these commands from the project folder:
 
 ```powershell
 New-Item -ItemType Directory -Path pbdev
@@ -75,9 +75,9 @@ Open `http://127.0.0.1:8000/login.html` and use the application account. The boo
 
 Serve only `public/` through your static host. Keep PocketBase and Python jobs on the backend. Replace the placeholder service addresses used by the frontend, including `pb.example.com`. Local pages use PocketBase on port 8095.
 
-Install the required hooks together and restart PocketBase. Transfer the approved database schema and service configuration separately. The relational migration tools require a marked local sandbox; do not point them at production or remove their checks. Validate migrations on a disposable database before planning a production cutover.
+Copy the required hooks and restart PocketBase. Set up the database schema and service settings separately. The migration scripts require a local database marked as a sandbox. Keep these checks in place and test the migration on a database copy before using it for production.
 
-Confirm the users collection rules are locked using `scripts/setup_pb_auth.py`. Add organisations, source pages and application accounts for the receiving environment. Back up the database before schema changes or the first load.
+Use `scripts/setup_pb_auth.py` to check the users collection rules. Add the organisations, source pages and user accounts required for your installation. Take a database backup before changing the schema or loading data for the first time.
 
 ## External services
 

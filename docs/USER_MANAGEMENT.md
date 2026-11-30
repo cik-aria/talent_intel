@@ -2,9 +2,9 @@
 
 The app uses PocketBase's normal `users` collection for sign-in. The Users page lets an admin list accounts, add one, change a role, set a new password and remove an account. There are no reset emails and no SMTP setup.
 
-The code is in `pb_hooks/talent_users.pb.js` and `pb_hooks/talent_users_lib.js`. The integration fixture targets PocketBase **0.22.14**. Copy both files into your `pb_hooks` folder and restart PocketBase. The routes require the users role field and locked direct write rules. Configure those first with the local bootstrap or account setup script.
+The code is in `pb_hooks/talent_users.pb.js` and `pb_hooks/talent_users_lib.js`. These routes are tested on PocketBase **0.22.14**. Copy both files into your `pb_hooks` folder and restart PocketBase. The routes require the users role field and locked direct write rules. Configure those first with the local bootstrap or account setup script.
 
-## Who can do what
+## Access rules
 
 - Every route needs a signed-in `users` account whose stored role is currently `admin`. Normal users, anonymous requests and PocketBase superuser tokens cannot use them.
 - The server checks the role again inside each change, so demoting an admin takes effect at once. The role the browser remembers is only for display.
@@ -38,8 +38,8 @@ Setting a password signs that user out everywhere, because it rotates their toke
 python -m pytest tests/test_user_management.py
 ```
 
-You need a PocketBase 0.22.14 binary. Set `TALENT_RELATIONAL_PB_BINARY` to its path. The tests use throwaway databases and fake accounts.
+You need a PocketBase 0.22.14 binary. Set `TALENT_RELATIONAL_PB_BINARY` to its path. The tests create separate databases and sample accounts.
 
-## Putting it on a server
+## Server setup
 
 Back up first. Copy only the two hook files and leave your other hooks alone. Do not create, demote or remove a real account just to test.

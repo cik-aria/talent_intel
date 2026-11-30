@@ -1,10 +1,9 @@
-"""Load reviewed monthly-scan results into PocketBase: plan, then apply with a ledger.
+"""Prepare a plan from reviewed monthly results, then apply it to PocketBase.
 
-Only rows the accuracy review proved against this month's official page are loaded:
-new people, new roles for existing people, and title changes. Approved duplicate groups
-are soft-merged: the duplicate's roles move to the kept record, the duplicate is marked
-`merged_into` and listed in `deletions`, and its history rows point at the kept person.
-Nothing is deleted. Every write records the record's prior state in the ledger.
+Load only entries confirmed against the official source: new people, new roles
+and title changes. For approved duplicates, move the roles and history to the
+retained person. Mark the duplicate with `merged_into` and add it to `deletions`.
+The original record is kept. Save the previous values in the ledger before writing.
 
     python -m talent_ingest.monthly_load plan  --run var/general_reader/2026-09-all --db <data.db> --scan-date 2026-09-29 --merges <merges.json> --out <plan.json>
     python -m talent_ingest.monthly_load apply --plan <plan.json> --pb http://127.0.0.1:8091 --env .env --ledger <ledger.jsonl>
@@ -28,7 +27,7 @@ from .pocketbase import checksum
 
 
 def scan_metadata(scan_date, scan_id=None):
-    """Validate the capture date and freeze the run identity in the plan."""
+    """Check the capture date and prepare the scan ID saved in the plan."""
     if not isinstance(scan_date, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', scan_date):
         raise ValueError('scan_date is required in YYYY-MM-DD format; regenerate older plans')
     datetime.strptime(scan_date, '%Y-%m-%d')
@@ -381,7 +380,7 @@ def apply_plan(plan, w, only=None):
             if all(dup.get('merged_into') == op['keep'] for dup in dups):
                 counts['already_applied'] += 1  # the kept record was updated before any duplicate was marked
                 continue
-            # Kept record first, so an interrupted merge never leaves marked duplicates whose roles were not moved.
+            # Move the roles first. Mark duplicates only after the retained record is saved.
             roles = list(keep.get('roles') or [])
             have = {role_key(r) for r in roles}
             for dup in dups:
@@ -440,8 +439,8 @@ def apply_plan(plan, w, only=None):
                 fields = {'roles': roles, 'last_updated': scan_date, **person_flags(roles), **primary}
                 w.update('people', op['person'], fields, person, 'change_title')
                 changed = True
-            # A prior attempt may have committed the person but failed on history.
-            # Complete each outstanding write before declaring the operation applied.
+            # The person may already be saved if the previous run failed on history.
+            # Finish the remaining history updates before marking this as applied.
             for hid in plan['history_title_rows'].get(f"{op['person']}#{op['role_index']}", []):
                 h = w.get('person_history', hid)
                 company_ids = {o['id'] for o in plan['orgs'].get(roles[i].get('org_id'), [])}

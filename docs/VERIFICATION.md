@@ -1,10 +1,10 @@
 # Verification
 
-Supported enrichment and automatic role-loading paths check both the source evidence and the claim. A model score alone does not authorise a database write.
+Before loading a fact or role change, check both the source and the proposed value. A passing model score is only one part of this check.
 
 ## Source checks
 
-The quote must appear in the saved capture and support the proposed value. The source must be allowed for that fact type. PDF checks use the exact recorded physical page. Identity, freshness and role-scope checks remain separate requirements.
+The quoted text must be present in the saved capture and support the proposed value. Check that the source is allowed for that field. For PDFs, use the recorded physical page number. The person, capture age and role scope must also pass their checks.
 
 Jev receives the public person name, claim and captured context. The configured model is `jev-latest`; the pass threshold is **0.8**. Source checks must pass even when the score is high.
 
@@ -18,9 +18,9 @@ Evidence that requires visual interpretation remains held when the captured text
 
 ## Receipt validation
 
-Receipts bind the policy, model question, threshold, identity, complete fact, context and claim. The binding is checked during export, planning and application. Regenerate a plan when its content or verification contract changes.
+Each receipt records the policy, model question, threshold, person, fact, context and claim used for verification. Export, planning and loading check that these details still match. Generate a fresh plan if the content or verification rules change.
 
-Hashes detect changed or corrupted local artifacts. They do not protect against someone who can rewrite both the artifact and its hash.
+Hashes help detect changes to local files. They cannot detect tampering if someone replaces both the file and its hash.
 
 ## Retries
 

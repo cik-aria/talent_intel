@@ -1,6 +1,6 @@
 # Using the app
 
-This guide explains the pages and report calculations. Counts and coverage depend on the connected database.
+These notes explain the pages and how the reports are calculated. The figures shown depend on the data available in PocketBase.
 
 ## Signing in
 
@@ -8,11 +8,11 @@ Sign-in uses PocketBase user accounts. There is no public sign-up. An admin adds
 
 ## Navigation
 
-- **Left rail:** Talent Directory, Company Directory, Relationships, Pathways, Succession.
-- **Top band:** page title, the optional chat button and your account badge. The badge menu has your email, Data status, Sources, and Sign out.
+- **Left menu:** Talent Directory, Company Directory, Relationships, Pathways, Succession.
+- **Top bar:** page title, the optional chat button and your account badge. The badge menu has your email, Data status, Sources, and Sign out.
 - **No site-wide search.** Each page has its own: people by name, companies, a person in Relationships.
 - **Column help:** the small â“˜ beside a heading explains that column. Clicking the heading still sorts.
-- **Filters are never remembered.** Every visit starts clean.
+- **Filters reset when you reopen the page.** Select them again for each visit.
 - **Data status:** shows how complete the records are. *Completeness* is a grid of fields against groups (everyone, chairmen, C-suite, board members, career stages) showing the share of people with a real value. *Activity* is a calendar of the days records changed.
 
 The chat button opens a side panel that embeds a separate chat assistant, if you run one. It is optional, and the address is set in `public/workspace.js`. Remove the button if you do not use it.

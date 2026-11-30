@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>App Guide — Talent Intelligence</title>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;}
+    body{font-family:'Inter',system-ui,sans-serif;background:#edf0f7;margin:0;color:#1c2b3d;}
+    .wrap{max-width:1500px;margin:0 auto;padding:12px 20px 20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;}
+    .intro{font-size:12.5px;line-height:1.5;color:#4a5a6d;margin:0 0 10px;}
+    .player{background:#fff;border:1px solid #dbe3ea;border-radius:10px;overflow:hidden;width:100%;max-width:calc((100vh - 170px - 46px) * 16 / 9);}
+    .frame{position:relative;padding-bottom:calc(56.25% + 46px);background:#f1f4f8;}
+    .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;}
+    .now{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 14px;}
+    .now h2{font:400 17px Georgia,serif;color:#123a6b;margin:0;}
+    .now p{margin:0;font-size:12.5px;color:#4a5a6d;}
+    .side{max-height:calc(100vh - 90px);overflow:auto;}
+    .cards{display:flex;flex-direction:column;gap:6px;}
+    .card{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;background:#fff;border:1px solid #e5e7eb;border-left:3px solid #7fb0e0;border-radius:4px;padding:8px 12px;cursor:pointer;color:inherit;}
+    .card:hover{border-color:#7fb0e0;}
+    .cards .card.sel{background:#e4eef8 !important;border-left-color:#123a6b;}
+    .card .n{flex:none;width:22px;height:22px;border-radius:50%;background:#123a6b;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+    .card b{display:block;font-size:13.5px;color:#123a6b;font-weight:600;}
+    .card span{display:block;font-size:12px;color:#4a5a6d;margin-top:1px;}
+    .card small{display:inline;font-size:11px;color:#61748a;}
+    @media(max-width:1000px){.wrap{grid-template-columns:1fr;}.player{max-width:none;}.side{max-height:none;}}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+    <nav class="tabs">
+      <a href="directory.html">Talent Directory</a>
+      <a href="company.html">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="succession.html">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn"
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+          onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="player">
+      <div class="frame"><iframe id="vid" title="App guide video" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+      <div class="now"><h2 id="now-title"></h2><p id="now-use"></p></div>
+    </div>
+    <div class="side">
+      <p class="intro">Each video follows one real task. Pick one; sound is on when you press play. People and companies in the videos are fictional.</p>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+
+  <script src="auth.js?v=7"></script>
+  <script>
+    const VIDEOS = [{"id": "overview", "title": "How the system works", "use": "End to end: from official sources to the app you use", "len": "73s"}, {"id": "around", "title": "Getting around", "use": "Your first sign-in and the five pages", "len": "31s"}, {"id": "directory", "title": "Talent Directory", "use": "Fill a board seat: an independent director who knows banking", "len": "49s"}, {"id": "company", "title": "Company Directory", "use": "Check the details of a company", "len": "37s"}, {"id": "profile", "title": "Profile", "use": "A name comes up in a meeting: who is this?", "len": "29s"}, {"id": "relationships", "title": "Relationships", "use": "Check a candidate's ties before proposing them", "len": "35s"}, {"id": "pathways", "title": "Pathways", "use": "Where could your next CEO come from?", "len": "37s"}, {"id": "succession", "title": "Succession", "use": "Your chairman is 66: who is next?", "len": "37s"}, {"id": "talia", "title": "Ask TALIA", "use": "A quick question before a call", "len": "50s"}, {"id": "current", "title": "How the data stays current", "use": "A new CEO is announced: how does it reach the app?", "len": "47s"}];
+    const frame = document.getElementById('vid'), cards = document.getElementById('cards');
+    VIDEOS.forEach((v, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'card'; b.dataset.id = v.id;
+      b.innerHTML = '<span class="n"></span><div><b></b><span></span></div>';
+      b.querySelector('.n').textContent = i + 1;
+      b.querySelector('b').textContent = v.title;
+      b.querySelector('div span').textContent = v.use + ' · ' + v.len;
+      b.onclick = () => play(v.id, true);
+      cards.appendChild(b);
+    });
+    function play(id, scroll) {
+      const v = VIDEOS.find(x => x.id === id) || VIDEOS[0];
+      frame.src = 'explainer/?embed=1&v=' + v.id;
+      document.getElementById('now-title').textContent = v.title;
+      document.getElementById('now-use').textContent = v.use;
+      cards.querySelectorAll('.card').forEach(c => c.classList.toggle('sel', c.dataset.id === v.id));
+      history.replaceState(null, '', '?v=' + v.id);
+    }
+    play(new URLSearchParams(location.search).get('v') || 'overview', false);
+  </script>
+</body>
+</html>

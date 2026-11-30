@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Talent Sourcing — Talent Intel</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <link rel="stylesheet" href="users.css?v=2">
+  <link rel="stylesheet" href="reports.css?v=6">
+  <script src="workspace.js?v=47" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intel</span></div>
+    <div class="topbar-right"><div><button id="auth-btn" type="button">Sign out</button></div></div>
+  </div>
+  <main class="wrap rp-wrap">
+    <p id="rp-notice" class="users-notice" role="status" aria-live="polite"></p>
+
+    <section id="rp-list" hidden>
+      <header class="users-heading">
+        <div><h1>Talent Sourcing</h1>
+          <p><span id="rp-count" class="users-count"></span> A paper compares candidates for one role. Facts come from each profile; ratings and tiers are set by you. A final paper is kept exactly as it was sent.</p></div>
+        <div class="users-toolbar"><button type="button" id="rp-new" class="users-button users-primary" disabled><i class="ph ph-plus" aria-hidden="true"></i> New paper</button></div>
+      </header>
+      <div class="users-card"><div class="users-table-scroll">
+        <table class="rp-table"><thead><tr><th>Paper</th><th>Role</th><th>Status</th><th>Candidates</th><th>Updated</th><th></th></tr></thead><tbody id="rp-rows"></tbody></table>
+      </div></div>
+    </section>
+
+    <section id="rp-edit" hidden>
+      <header class="users-heading">
+        <div><h1 id="rp-h1">Paper</h1><p id="rp-sub"></p></div>
+        <div class="users-toolbar">
+          <a class="users-button" href="reports.html"><i class="ph ph-arrow-left" aria-hidden="true"></i> All papers</a>
+          <button type="button" id="rp-refresh" class="users-button" title="Re-read each candidate's profile">Refresh facts</button>
+          <button type="button" id="rp-save" class="users-button">Save draft</button>
+          <button type="button" id="rp-final" class="users-button users-primary">Finalise</button>
+          <button type="button" id="rp-docx" class="users-button"><i class="ph ph-file-doc" aria-hidden="true"></i> Export Word</button>
+          <button type="button" id="rp-dup" class="users-button" title="New draft with the same criteria, scope, questions and candidates">Duplicate</button>
+          <button type="button" id="rp-del" class="users-button users-danger" title="Delete this draft"><i class="ph ph-trash" aria-hidden="true"></i> Delete</button>
+        </div>
+      </header>
+
+      <div class="users-card rp-block">
+        <h2>Paper</h2>
+        <div class="rp-grid">
+          <label>Title<input id="rp-title" maxlength="200"></label>
+          <label>Role<input id="rp-role" maxlength="200" placeholder="e.g. Chairman"></label>
+          <label>Organisation<input id="rp-org" maxlength="200"></label>
+          <label>As of<input id="rp-asof" type="date"></label>
+        </div>
+        <label class="rp-wide">Scope and purpose<textarea id="rp-scope" rows="4" maxlength="6000" placeholder="Why this paper, and what the board is asked to decide."></textarea></label>
+      </div>
+
+      <div class="users-card rp-block">
+        <h2>Criteria</h2>
+        <p class="users-note">The columns candidates are rated on. Rename them to suit the role.</p>
+        <div id="rp-criteria" class="rp-chips"></div>
+        <div class="rp-inline"><input id="rp-crit-new" maxlength="80" placeholder="Add a criterion"><button type="button" id="rp-crit-add" class="users-button">Add</button></div>
+      </div>
+
+      <div class="users-card rp-block">
+        <h2>Other seats</h2>
+        <p class="users-note">Optional. If filling this role would leave another seat empty, name that seat here. Each candidate then gets a fit rating for it, and you can set out a scenario below.</p>
+        <div id="rp-seats" class="rp-chips"></div>
+        <div class="rp-inline"><input id="rp-seat-new" maxlength="120" placeholder="e.g. Prasarana Chairman"><button type="button" id="rp-seat-add" class="users-button">Add seat</button></div>
+      </div>
+
+      <div class="users-card rp-block">
+        <h2>Candidates <span id="rp-cand-count" class="users-count"></span></h2>
+        <div class="rp-inline">
+          <input id="rp-search" placeholder="Search a profile by name" autocomplete="off">
+          <select id="rp-shortlist" aria-label="Add from a shortlist"><option value="">Add from a shortlist…</option></select>
+        </div>
+        <ul id="rp-results" class="rp-results" hidden></ul>
+        <div class="rp-inline"><button type="button" id="rp-suggest" class="users-button" title="Fills blank overall ratings and tiers from the ratings you have set. You can change any of them.">Suggest overall and tier from my ratings</button>
+          <button type="button" id="rp-draftall" class="users-button" title="Fills empty position, background and education blocks from each profile. Anything you have written is kept.">Fill profile blocks from profiles</button></div>
+        <div class="users-table-scroll"><table class="rp-table rp-matrix"><thead id="rp-mhead"></thead><tbody id="rp-mbody"></tbody></table></div>
+        <label class="rp-wide rp-top">Notes under the matrix<textarea id="rp-matrix-note" rows="2" maxlength="3000" placeholder="e.g. * conflict subject to confirmation. Shown below the matrix in the Word file."></textarea></label>
+      </div>
+
+      <div class="users-card rp-block">
+        <h2>Candidate profiles</h2>
+        <p class="users-note">Current positions, career background and education can be filled from each profile. Strengths and watch points are yours to write.</p>
+        <div id="rp-profiles"></div>
+      </div>
+
+      <div class="users-card rp-block">
+        <h2>Recommendation</h2>
+        <div id="rp-tiers"></div>
+        <label class="rp-wide">Special note<textarea id="rp-special" rows="3" maxlength="3000" placeholder="e.g. an advisory role for a candidate who is not recommended as chair. Shown as a box under the recommendation."></textarea></label>
+        <h3>Questions for the board</h3>
+        <ol id="rp-questions" class="rp-questions"></ol>
+        <div class="rp-inline"><input id="rp-q-group" list="rp-q-groups" maxlength="120" placeholder="Group (optional)" style="flex:0 1 200px"><datalist id="rp-q-groups"></datalist><input id="rp-q-new" maxlength="600" placeholder="Add a question"><button type="button" id="rp-q-add" class="users-button">Add</button><button type="button" id="rp-q-std" class="users-button">Add standard questions</button></div>
+      </div>
+
+      <div class="users-card rp-block">
+        <h2>Scenarios</h2>
+        <p class="users-note">Optional. A scenario sets out what happens if a particular candidate is appointed: who could fill the seat that opens, and the sequence of moves.</p>
+        <div id="rp-scenarios"></div>
+        <div class="rp-inline"><input id="rp-sc-new" maxlength="200" placeholder="e.g. Scenario A: the first candidate moves up from another chair"><button type="button" id="rp-sc-add" class="users-button">Add scenario</button></div>
+        <datalist id="rp-cand-names"></datalist>
+      </div>
+
+      <div class="users-card rp-block" id="rp-review"></div>
+    </section>
+  </main>
+  <dialog id="rp-dialog" aria-labelledby="rp-dialog-title">
+    <form id="rp-form" method="dialog">
+      <h2 id="rp-dialog-title">New paper</h2>
+      <div class="rp-grid">
+        <label>Title<input id="rp-n-title" maxlength="200" required></label>
+        <label>Role<input id="rp-n-role" maxlength="200" required></label>
+        <label>Organisation<input id="rp-n-org" maxlength="200"></label>
+        <label>As of<input id="rp-n-asof" type="date"></label>
+      </div>
+      <p id="rp-dialog-error" class="users-form-error" role="alert"></p>
+      <div class="users-dialog-actions"><button type="button" id="rp-n-cancel" class="users-button">Cancel</button><button type="submit" class="users-button users-primary">Create draft</button></div>
+    </form>
+  </dialog>
+  <script src="auth.js?v=7"></script>
+  <script src="profile-facts.js"></script>
+  <script src="papers-core.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script src="papers-docx.js?v=4"></script>
+  <script src="reports.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Talent Intelligence</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Roboto', system-ui, sans-serif;
+      background: linear-gradient(135deg, #1a2562 0%, #2b3889 55%, #1a4080 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      width: 400px;
+      max-width: 100%;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.28);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #1a2562 0%, #2b3889 100%);
+      padding: 32px 36px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header::after {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -8%;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(80,162,65,0.25) 0%, transparent 68%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .card-header h1 {
+      color: white;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      position: relative;
+    }
+    .card-header p {
+      color: rgba(255,255,255,0.55);
+      font-size: 12px;
+      position: relative;
+    }
+
+    .card-body { padding: 32px 36px 36px; }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #7f7f7f;
+      margin-bottom: 7px;
+    }
+    .field input {
+      width: 100%;
+      border: 1.5px solid #e2e5ec;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      color: #0d0d0d;
+    }
+    .field input:focus {
+      border-color: #2b3889;
+      box-shadow: 0 0 0 3px rgba(43,56,137,0.12);
+    }
+
+    #error-msg {
+      font-size: 13px;
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .btn-login {
+      width: 100%;
+      background: #2b3889;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.01em;
+    }
+    .btn-login:hover  { background: #1e2a6b; }
+    .btn-login:active { transform: scale(0.99); }
+    .btn-login:disabled { background: #9ca3af; cursor: not-allowed; transform: none; }
+      .gbtn { display: flex; align-items: center; width: 100%; height: 44px; margin-top: 10px; padding: 0; border: 0; border-radius: 3px; overflow: hidden;
+      background: #4285f4; color: #fff; font: 500 15px Roboto, Arial, sans-serif; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+    .gbtn:hover { background: #357ae8; } .gbtn[hidden] { display: none; }
+    .gbtn .gicon { flex: none; width: 42px; height: 42px; margin: 1px; display: grid; place-items: center; background: #fff; border-radius: 2px; }
+    .gbtn .gtext { flex: 1; text-align: center; padding-right: 43px; }
+  </style>
+  <link rel="preload" href="fonts/roboto-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+</head>
+<body>
+
+  <div class="card">
+    <div class="card-header">
+      <h1>Talent Intelligence</h1>
+      <p>Sign in to access the repository</p>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Email</label>
+        <input id="email" type="email" placeholder="your@email.com" autofocus
+          onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+
+      <div id="error-msg"></div>
+
+      <button class="btn-login" id="login-btn" onclick="doLogin()">Sign in</button>
+      <button class="gbtn" id="google-btn" type="button" hidden onclick="googleStart()"><span class="gicon"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="gtext">Sign in with Google</span></button>
+    </div>
+  </div>
+
+  <script>
+    const PB_URL = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://127.0.0.1:8095' : 'https://pb.example.com';
+
+    function loginDestination() {
+      const next = new URLSearchParams(location.search).get('next') || 'directory.html';
+      try {
+        const url = new URL(next, location.href);
+        if (['http:', 'https:'].includes(url.protocol) && url.origin === location.origin) {
+          return url.href;
+        }
+      } catch { /* Invalid destinations use the directory. */ }
+      return 'directory.html';
+    }
+
+    // Redirect if already logged in
+    if (localStorage.getItem('pb_token')) {
+      location.replace(loginDestination());
+    }
+
+    // Google sign-in: PocketBase builds the Google URL; we go there and come back to this page with ?code&state.
+    // Only people who already have an account can sign in this way (the server refuses new accounts).
+    const GOOGLE_BACK = location.origin + '/login.html';
+
+    async function googleProvider() {
+      try {
+        const r = await fetch(`${PB_URL}/api/collections/users/auth-methods`);
+        if (!r.ok) return null;
+        const d = await r.json();
+        return (d.authProviders || []).find(p => p.name === 'google') || null;
+      } catch { return null; }
+    }
+
+    async function googleStart() {
+      const p = await googleProvider();
+      if (!p) { showError('Google sign-in is not available.'); return; }
+      try {
+        sessionStorage.setItem('oauth', JSON.stringify({
+          state: p.state, verifier: p.codeVerifier, next: new URLSearchParams(location.search).get('next') || ''
+        }));
+      } catch { /* the exchange will fail and ask to retry */ }
+      location.href = p.authUrl + encodeURIComponent(GOOGLE_BACK);
+    }
+
+    async function googleFinish() {
+      const q = new URLSearchParams(location.search);
+      if (!q.get('code') && !q.get('error')) return;
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem('oauth') || 'null'); sessionStorage.removeItem('oauth'); } catch { /* ignore */ }
+      history.replaceState(null, '', location.pathname + (saved && saved.next ? '?next=' + encodeURIComponent(saved.next) : ''));
+      if (!q.get('code') || !saved || saved.state !== q.get('state')) { showError('Google sign-in failed. Please try again.'); return; }
+      try {
+        const r = await fetch(`${PB_URL}/api/collections/users/auth-with-oauth2`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: 'google', code: q.get('code'), codeVerifier: saved.verifier, redirectUrl: GOOGLE_BACK })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error('This Google account has not been added. Ask the administrator for access.');
+        localStorage.setItem('pb_token', data.token);
+        localStorage.setItem('pb_user', JSON.stringify(data.record));
+        location.replace(loginDestination());
+      } catch (e) { showError(e.message); }
+    }
+
+    googleProvider().then(p => { document.getElementById('google-btn').hidden = !p; });
+    googleFinish();
+
+    async function doLogin() {
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const errEl    = document.getElementById('error-msg');
+      const btn      = document.getElementById('login-btn');
+
+      if (!email || !password) {
+        showError('Please enter your email and password.');
+        return;
+      }
+
+      errEl.style.display = 'none';
+      btn.disabled        = true;
+      btn.textContent     = 'Signing in…';
+
+      try {
+        const r = await fetch(`${PB_URL}/api/collections/users/auth-with-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identity: email, password })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.message || 'Login failed');
+
+        localStorage.setItem('pb_token', data.token);
+        localStorage.setItem('pb_user',  JSON.stringify(data.record));
+
+        location.replace(loginDestination());
+      } catch (e) {
+        showError(e.message === 'Failed to authenticate.' ? 'Incorrect email or password.' : e.message);
+        btn.disabled    = false;
+        btn.textContent = 'Sign in';
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent    = msg;
+      el.style.display  = 'block';
+    }
+  </script>
+
+</body>
+</html>

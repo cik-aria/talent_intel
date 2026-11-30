@@ -1,0 +1,16 @@
+{
+ "version":"entity-apply:v1",
+ "operations":{
+  "create_company":{"collection":"organisations","create":true,"required":["name","registration_number","registration_jurisdiction"],"fields":["name","website","leadership_url","registration_number","registration_jurisdiction","parent_company"]},
+  "update_company":{"collection":"organisations","fields":["name","website","leadership_url","parent_company"]},
+  "create_person":{"collection":"people","create":true,"required":["full_name"],"fields":["full_name","honorifics","nationality"]},
+  "update_person":{"collection":"people","fields":["full_name","honorifics","nationality"]},
+  "create_history":{"collection":"person_history","create":true,"required":["person","company","role_title","appointment_status"],"fields":["person","company","role_title","role_title_raw","role_category","start_year","start_month","start_day","start_precision","appointment_status","primary_role","concurrent"]},
+  "update_history":{"collection":"person_history","required":[],"fields":["role_title","role_title_raw","role_category","start_year","start_month","start_day","start_precision","primary_role","concurrent"]},
+  "confirm_appointment":{"collection":"person_history","required":["appointment_status"],"fields":["appointment_status"]},
+  "end_history":{"collection":"person_history","required":["appointment_status","end_year","end_precision"],"fields":["appointment_status","end_year","end_month","end_day","end_precision"]},
+  "update_membership":{"collection":"coverage_memberships","upsert":true,"required":["company","group_key","status"],"fields":["company","group_key","status","effective_from","effective_to"]},
+  "record_risk":{"collection":"risk_records","upsert":true,"required":["category","summary","case_status"],"fields":["person","company","category","summary","case_status","event_year","event_month","event_day","event_precision"]},
+  "renew_fact":{"collection":"","required":[],"fields":[]}
+ }
+}

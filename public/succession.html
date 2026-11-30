@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Succession Planning — Talent Intelligence</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;}
+    body{font-family:'Roboto',system-ui,sans-serif;background:#edf0f7;margin:0;color:#1a1a1a;}
+
+    /* Shared module top bar */
+
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 60px;}
+
+    /* Stats strip */
+    .stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+    .stat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;min-width:130px;}
+    .stat b{display:block;font-size:22px;font-weight:800;color:#1e2a6b;}
+    .stat span{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+
+    /* Controls */
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+    .search{flex:1;min-width:220px;border:1px solid #d1d5db;border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit;outline:none;}
+    .search:focus{border-color:#2b3889;box-shadow:0 0 0 3px rgba(43,56,137,.1);}
+    select{border:1px solid #d1d5db;border-radius:8px;padding:9px 10px;font-size:12px;font-family:inherit;background:#fff;outline:none;cursor:pointer;}
+    .reset-btn{border:1px solid #d1d5db;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:600;font-family:inherit;background:#fff;color:#374151;cursor:pointer;white-space:nowrap;}
+    .reset-btn:hover{border-color:#2b3889;color:#2b3889;}
+    .note{font-size:11px;color:#6b7280;margin-bottom:14px;}
+
+    /* Role card */
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+    .card-head{display:flex;align-items:flex-start;gap:12px;padding:14px 16px 8px;}
+    .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2b3889,#7c3aed);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+    .avatar img{width:100%;height:100%;object-fit:cover;}
+    .role-meta{flex:1;min-width:0;}
+    .role-title{font-size:14px;font-weight:800;color:#1e2a6b;}
+    .role-org{font-size:12px;color:#374151;}
+    .role-inc{font-size:11px;color:#6b7280;margin-top:1px;}
+    .badges{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+    .sector-tag{font-size:9px;font-weight:700;color:#fff;padding:3px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em;background:#64748b;}
+    .risk{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;}
+    .risk.High{background:#fee2e2;color:#b91c1c;}
+    .risk.Medium{background:#fef3c7;color:#92400e;}
+    .risk.Low{background:#dcfce7;color:#166534;}
+    .risk.Unknown{background:#f1f5f9;color:#64748b;}
+    .seat-warn{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;color:#92400e;background:#fef3c7;border-radius:6px;padding:2px 8px;}
+    .top-cands{list-style:none;margin:0;padding:0 16px 6px;counter-reset:c;}
+    .top-cands li{counter-increment:c;display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px solid #f3f4f6;font-size:12.5px;}
+    .top-cands li::before{content:counter(c);font-size:11px;font-weight:700;color:#9ca3af;min-width:14px;}
+    .top-cands a{font-weight:600;color:#1e2a6b;text-decoration:none;white-space:nowrap;}
+    .top-cands a:hover{text-decoration:underline;}
+    .top-role{flex:1;min-width:0;color:#6b7280;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .see-all{display:flex;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid #f3f4f6;background:#fafbfd;padding:8px 16px;font:inherit;font-size:12px;font-weight:600;color:#2f5f93;cursor:pointer;text-align:left;}
+    .see-all:hover{background:#f1f6fc;}
+    .view-tabs{display:flex;gap:4px;border-bottom:1px solid #dbe3ea;margin:0 0 16px;}
+    .view-tab{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#61748a;padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;}
+    .view-tab:hover{color:#123a6b;}
+    .view-tab.active{color:#123a6b;border-bottom-color:#123a6b;}
+    .radar-intro{font-size:13.5px;line-height:1.6;color:#4a5a6d;max-width:760px;margin:0 0 14px;}
+    .radar-form{display:flex;gap:10px;max-width:640px;margin-bottom:16px;}
+    .radar-go{border:0;background:#123a6b;color:#fff;font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:9px 18px;cursor:pointer;white-space:nowrap;}
+    .radar-go:hover{background:#0d2c52;}
+    .radar-go[disabled]{opacity:.6;cursor:wait;}
+    .radar-row{display:flex;align-items:flex-start;gap:12px;background:#fff;border:1px solid #e5e7eb;border-left:3px solid #7fb0e0;padding:12px 14px;margin-bottom:8px;}
+    .radar-rank{font-size:12px;font-weight:700;color:#9ca3af;min-width:18px;padding-top:2px;}
+    .radar-main{flex:1;min-width:0;}
+    .radar-name{font-size:14px;font-weight:600;color:#123a6b;text-decoration:none;}
+    .radar-name:hover{text-decoration:underline;}
+    .radar-sub{font-size:12.5px;color:#61748a;}
+    .radar-bar{height:3px;background:#e5e7eb;border-radius:2px;margin-top:6px;}
+    .radar-bar i{display:block;height:3px;background:#2f5f93;border-radius:2px;}
+    .radar-why{font-size:12px;color:#374151;margin-top:4px;}
+    .radar-score{font:400 18px Georgia,serif;color:#123a6b;}
+    .radar-sowhat{margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:13px;color:#374151;max-width:760px;}
+    .list-count{font-size:12px;color:#475569;margin:0 0 10px;}
+    .more-btn{display:block;margin:6px auto 0;border:1px solid #c9dcef;background:#fff;color:#2f5f93;font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:9px 18px;cursor:pointer;}
+    .more-btn:hover{background:#f1f6fc;}
+    .chev{color:#9ca3af;font-size:13px;transition:transform .15s;}
+    .card.open .chev{transform:rotate(90deg);}
+    @media(max-width:640px){.card-head{flex-wrap:wrap;}.top-cands li{flex-wrap:wrap;}.top-role{white-space:normal;flex-basis:100%;order:3;}}
+
+    .succ-body{display:none;border-top:1px solid #f3f4f6;padding:4px 16px 12px;}
+    .card.open .succ-body{display:block;}
+    .succ{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid #f3f4f6;}
+    .succ:last-child{border-bottom:none;}
+    .succ-rank{font-size:11px;font-weight:800;color:#9ca3af;min-width:18px;padding-top:10px;text-align:center;}
+    .succ-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#475569,#7c3aed);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;margin-top:2px;}
+    .succ-av img{width:100%;height:100%;object-fit:cover;}
+    .succ-main{flex:1;min-width:0;}
+    .succ-name{font-size:13px;font-weight:700;color:#1e2a6b;text-decoration:none;}
+    .succ-name:hover{text-decoration:underline;}
+    .succ-role{font-size:11px;color:#6b7280;}
+    .succ-why{font-size:11px;color:#475569;margin-top:3px;line-height:1.5;}
+    .succ-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;min-width:96px;}
+    .horizon{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+    .horizon.ready{background:#dcfce7;color:#166534;}
+    .horizon.soon{background:#dbeafe;color:#1e40af;}
+    .horizon.later{background:#f1f5f9;color:#475569;}
+    .age-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;white-space:nowrap;}
+    .age-badge.young{background:#dcfce7;color:#166534;}
+    .age-badge.mid{background:#eef2ff;color:#3730a3;}
+    .age-badge.senior{background:#fef3c7;color:#92400e;}
+    .age-badge.unknown{background:#f1f5f9;color:#94a3b8;}
+    .score-wrap{display:flex;align-items:center;gap:6px;width:90px;}
+    .score-track{flex:1;height:5px;border-radius:3px;background:#e5e7eb;overflow:hidden;}
+    .score-fill{height:100%;background:linear-gradient(90deg,#2b3889,#7c3aed);}
+    .score-num{font-size:10px;font-weight:800;color:#2b3889;min-width:20px;text-align:right;}
+    .empty{text-align:center;color:#9ca3af;padding:40px;font-size:13px;}
+    .loading{text-align:center;color:#6b7280;padding:60px;font-size:14px;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+    <nav class="tabs">
+      <a href="directory.html">Talent Directory</a>
+      <a href="company.html">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="succession.html" class="active">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn"
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+          onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="view-tabs" role="tablist">
+      <button type="button" role="tab" id="tab-plan" class="view-tab active" aria-selected="true" onclick="showView('plan')">Succession planning</button>
+      <button type="button" role="tab" id="tab-radar" class="view-tab" aria-selected="false" onclick="showView('radar')">Succession radar</button>
+    </div>
+    <div id="view-plan">
+    <div class="stats" id="stats"></div>
+    <div class="controls">
+      <input class="search" id="q" placeholder="Search by organisation, incumbent, or candidate name…"/>
+      <select id="f-role"><option value="">All roles</option><option value="Chairman">Chairman</option><option value="Group CEO / MD">Group CEO / MD</option><option value="Board Director (NED)">Board Director (NED)</option></select>
+      <select id="f-sector"><option value="">All sectors</option></select>
+      <select id="f-risk"><option value="">Any retirement risk</option><option value="High">High risk</option><option value="Medium">Medium risk</option><option value="Low">Low risk</option><option value="Unknown">Risk unknown</option></select>
+      <select id="f-horizon"><option value="">Any horizon</option><option value="Ready-now">Has a ready-now candidate</option></select>
+      <button type="button" class="reset-btn" onclick="resetFilters()">Reset filters</button>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="list-count" id="list-count"></div>
+    <div id="list"><div class="loading">Loading succession data…</div></div>
+    <div id="more"></div>
+    </div>
+
+    <div id="view-radar" hidden>
+      <p class="radar-intro">Who is closely connected to a company's current leadership, from outside it? Enter an organisation.
+        People are ranked by the strength and type of their ties (co-directors count most, then board interlocks, the same
+        organisation, shared employers). This uses the relationship network, which loads the first time you run it.</p>
+      <form class="radar-form" onsubmit="runRadar(); return false;">
+        <input class="search" id="radar-org" placeholder="Organisation, e.g. Maybank" autocomplete="off" aria-label="Organisation">
+        <button type="submit" class="radar-go">Find candidates</button>
+      </form>
+      <div id="radar-result"></div>
+    </div>
+  </div>
+
+  <script src="auth.js?v=7"></script>
+  <script>
+    const HZ = {"Ready-now":"ready","1-2 yrs":"soon","3-5 yrs":"later"};
+    const SECTOR_COLOR = {banking:"#2563eb",insurance:"#0891b2",glc:"#7c3aed",conglomerate:"#b45309",tech:"#059669",government:"#dc2626",education:"#0d9488",healthcare:"#db2777",plantation:"#65a30d",property:"#9333ea",aviation:"#0284c7",media:"#e11d48",other:"#64748b"};
+    let DATA = null;
+
+    const ageCls = a => !a ? 'unknown' : (a<=55 ? 'young' : (a<=63 ? 'mid' : 'senior'));
+    const SECTOR_LABEL = {banking:'Banking',insurance:'Insurance',glc:'GLC / GLIC',conglomerate:'Conglomerate',tech:'Technology',government:'Government',education:'Education',healthcare:'Healthcare',plantation:'Plantation',property:'Property',aviation:'Aviation',media:'Media',other:'Other'};
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const PAGE = 25;
+    let shown = PAGE;
+
+    // Retirement risk comes from the incumbent's age, so without an age it is unknown, not low.
+    const riskOf = r => r.incumbent && r.incumbent.age ? r.retirement_risk : 'Unknown';
+    const RISK_ORDER = { High: 0, Medium: 1, Low: 2, Unknown: 3 };
+    // Chairman and CEO seats hold one person; more than one recorded holder means stale data.
+    let seatHolders = {};
+
+    function renderStats(){
+      const count = k => DATA.roles.filter(r => riskOf(r) === k).length;
+      const withReady = DATA.roles.filter(r => r.successors.some(x => x.horizon === 'Ready-now')).length;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><b>${DATA.roles.length.toLocaleString()}</b><span>Key roles tracked</span></div>
+        <div class="stat"><b>${count('High').toLocaleString()}</b><span>High retirement risk</span></div>
+        <div class="stat"><b>${count('Medium').toLocaleString()}</b><span>Medium risk</span></div>
+        <div class="stat"><b>${count('Low').toLocaleString()}</b><span>Low risk</span></div>
+        <div class="stat" title="The incumbent's age is not recorded, so retirement risk can't be judged"><b>${count('Unknown').toLocaleString()}</b><span>Risk unknown</span></div>
+        <div class="stat"><b>${withReady.toLocaleString()}</b><span>Roles with a ready-now candidate</span></div>`;
+      document.getElementById('note').textContent =
+        'Candidates are ranked on relevant industry, fit for the role, ties to the organisation, availability and age. Indicative only — not a substitute for a formal review.';
+      const secs = [...new Set(DATA.roles.map(r=>r.sector))].sort((a, b) => (SECTOR_LABEL[a]||a).localeCompare(SECTOR_LABEL[b]||b));
+      document.getElementById('f-sector').insertAdjacentHTML('beforeend',
+        secs.map(x=>`<option value="${esc(x)}">${esc(SECTOR_LABEL[x]||x)}</option>`).join(''));
+      seatHolders = {};
+      DATA.roles.filter(r => r.kind !== 'board' && r.role !== 'Board Director (NED)').forEach(r => {
+        const k = r.kind + '|' + (r.org_id || r.org);
+        seatHolders[k] = (seatHolders[k] || 0) + 1;
+      });
+    }
+
+    let FILTERED = [];   // rows currently shown, indexed by card data-i
+
+    function successorHTML(r){
+      return r.successors.map((x,i)=>`
+        <div class="succ">
+          <div class="succ-rank">${i+1}</div>
+          <div class="succ-main">
+            <a class="succ-name" href="profile.html?id=${encodeURIComponent(x.id)}">${esc(x.name)}</a>
+            <div class="succ-role">${esc(x.current_role||'—')}${x.current_org?' · '+esc(x.current_org):''}</div>
+            <div class="succ-why">${esc(x.justification||(x.rationale||[]).join(' · '))}</div>
+          </div>
+          <div class="succ-right">
+            <span class="age-badge ${ageCls(x.age)}">${x.age?x.age+' yrs':'age n/a'}</span>
+            <span class="horizon ${HZ[x.horizon]||'later'}">${esc(x.horizon)}</span>
+            <div class="score-wrap"><div class="score-track"><div class="score-fill" style="width:${x.score}%"></div></div><span class="score-num">${x.score}</span></div>
+          </div>
+        </div>`).join('');
+    }
+
+    // Lazy: build the (heavy) successor list only when a card is first opened.
+    function toggleCard(head){
+      const card = head.closest('.card');
+      const open = card.classList.toggle('open');
+      head.setAttribute('aria-expanded', String(open));
+      if(open){
+        const body = card.querySelector('.succ-body');
+        if(!body.dataset.filled){
+          body.innerHTML = successorHTML(FILTERED[+card.dataset.i]);
+          body.dataset.filled = '1';
+        }
+      }
+    }
+
+    function roleHead(r,idx){
+      const inc = r.incumbent, risk = riskOf(r);
+      const holders = seatHolders[r.kind + '|' + (r.org_id || r.org)] || 1;
+      const top = r.successors.slice(0, 3).map(x => `<li><a href="profile.html?id=${encodeURIComponent(x.id)}">${esc(x.name)}</a>
+          <span class="top-role">${esc(x.current_role||'')}${x.current_org ? ' · ' + esc(x.current_org) : ''}</span>
+          <span class="horizon ${HZ[x.horizon]||'later'}">${esc(x.horizon)}</span></li>`).join('');
+      return `<div class="card" data-i="${idx}">
+        <div class="card-head">
+          <div class="role-meta">
+            <div class="role-title">${esc(r.role)} <span style="color:#9ca3af;font-weight:600">·</span> ${esc(r.org)}</div>
+            <div class="role-inc">Incumbent: ${esc(inc.name||'—')}${inc.age?', age '+inc.age:''}${inc.tenure_years?` · ${inc.tenure_years}y in role`:''}</div>
+            ${holders > 1 ? `<div class="seat-warn" title="A chairman or CEO seat should have one holder; one of these records is probably out of date">${holders} people recorded in this seat</div>` : ''}
+          </div>
+          <div class="badges">
+            <span class="sector-tag">${esc(SECTOR_LABEL[r.sector]||r.sector)}</span>
+            <span class="risk ${risk}">${risk === 'Unknown' ? 'Risk unknown' : risk + ' risk'}</span>
+          </div>
+        </div>
+        ${top ? `<ol class="top-cands">${top}</ol>` : ''}
+        <button type="button" class="see-all" aria-expanded="false" onclick="toggleCard(this)">All ${r.successors.length} candidates, with reasons <span class="chev">▶</span></button>
+        <div class="succ-body"></div>
+      </div>`;
+    }
+
+    function render(keepShown){
+      if (!keepShown) shown = PAGE;
+      const q = document.getElementById('q').value.toLowerCase().trim();
+      const fr = document.getElementById('f-role').value;
+      const fs = document.getElementById('f-sector').value;
+      const frisk = document.getElementById('f-risk').value;
+      const fh = document.getElementById('f-horizon').value;
+      FILTERED = DATA.roles.filter(r=>{
+        if(fr && r.role!==fr) return false;
+        if(fs && r.sector!==fs) return false;
+        if(frisk && riskOf(r)!==frisk) return false;
+        if(fh && !r.successors.some(x=>x.horizon===fh)) return false;
+        if(q){
+          const hay = (r.org+' '+(r.incumbent.name||'')+' '+r.successors.map(x=>x.name).join(' ')).toLowerCase();
+          if(!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => RISK_ORDER[riskOf(a)] - RISK_ORDER[riskOf(b)]
+        || (b.incumbent.age || 0) - (a.incumbent.age || 0)
+        || (b.incumbent.tenure_years || 0) - (a.incumbent.tenure_years || 0));
+      const list = document.getElementById('list');
+      const n = Math.min(shown, FILTERED.length);
+      document.getElementById('list-count').textContent = FILTERED.length
+        ? `Showing ${n.toLocaleString()} of ${FILTERED.length.toLocaleString()} roles · highest risk and oldest incumbents first` : '';
+      if(!FILTERED.length){ list.innerHTML='<div class="empty">No roles match your filters.</div>'; document.getElementById('more').innerHTML=''; return; }
+      list.innerHTML = FILTERED.slice(0, n).map((r,i)=>roleHead(r,i)).join('');
+      document.getElementById('more').innerHTML = FILTERED.length > n
+        ? `<button type="button" class="more-btn" onclick="shown += ${PAGE}; render(true)">Show ${Math.min(PAGE, FILTERED.length - n)} more roles</button>` : '';
+    }
+
+    function showView(view) {
+      for (const v of ['plan', 'radar']) {
+        document.getElementById('view-' + v).hidden = v !== view;
+        const tab = document.getElementById('tab-' + v);
+        tab.classList.toggle('active', v === view);
+        tab.setAttribute('aria-selected', String(v === view));
+      }
+      if (view === 'radar') document.getElementById('radar-org').focus();
+      history.replaceState(null, '', view === 'radar' ? '#radar' : location.pathname + location.search);
+    }
+
+    // ── Succession radar ─────────────────────────────────────────────────────
+    // Moved here from the relationship explorer. The relationship graph (12-18 MB) is fetched
+    // the first time the radar is run, not when the page opens.
+    const RADAR_TYPES = {
+      co_director:      ['Co-director (2+ boards)', '#7c3aed', 3],
+      board_interlock:  ['Board interlock', '#2b3889', 2.5],
+      same_org:         ['Same organisation (concurrent)', '#0891b2', 2],
+      shared_employer:  ['Shared employer', '#059669', 1],
+      shared_education: ['Shared education', '#d97706', 0.5],
+    };
+    let radarGraph = null;
+
+    async function runRadar() {
+      const query = document.getElementById('radar-org').value.trim().toLowerCase();
+      const box = document.getElementById('radar-result');
+      const go = document.querySelector('.radar-go');
+      if (!query) { box.innerHTML = '<div class="empty">Enter an organisation name.</div>'; return; }
+      go.disabled = true;
+      box.innerHTML = '<div class="loading">Loading the relationship network…</div>';
+      try {
+        radarGraph = radarGraph || await pbFetchDataset('relationships_graph');
+        if (!radarGraph) { location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+      } catch (e) {
+        box.innerHTML = '<div class="empty">Could not load the relationship network.</div>';
+        return;
+      } finally { go.disabled = false; }
+
+      const nodes = radarGraph.nodes, byId = new Map(nodes.map(n => [n.id, n]));
+      const leaders = nodes.filter(n => (n.org || '').toLowerCase().includes(query) || (n.role || '').toLowerCase().includes(query));
+      if (!leaders.length) { box.innerHTML = `<div class="empty">No profiles found for "${esc(query)}". Try a shorter name.</div>`; return; }
+      const leaderIds = new Set(leaders.map(n => n.id));
+      const scores = {}, reasons = {};
+      for (const e of radarGraph.edges) {
+        const w = ((RADAR_TYPES[e.type] || [])[2] || 1) * (e.weight || 0.5);
+        for (const [self, other] of [[e.source, e.target], [e.target, e.source]]) {
+          if (!leaderIds.has(other) || leaderIds.has(self)) continue;
+          scores[self] = (scores[self] || 0) + w;
+          (reasons[self] = reasons[self] || []).push({ type: e.type, peer: (byId.get(other) || {}).label });
+        }
+      }
+      const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]).slice(0, 10)
+        .map(([id, score]) => ({ node: byId.get(id), score, reasons: reasons[id] })).filter(r => r.node);
+      if (!ranked.length) { box.innerHTML = '<div class="empty">No outside candidates are connected to this organisation\'s leadership.</div>'; return; }
+      const orgName = leaders[0].org || query, max = ranked[0].score;
+      box.innerHTML = `<div class="note" style="margin-bottom:10px">Top candidates connected to <b>${esc(orgName)}</b>, from ${leaders.length} current leaders.</div>` +
+        ranked.map((r, i) => {
+          const top = r.reasons[0], t = RADAR_TYPES[top.type] || [top.type, '#64748b'];
+          return `<div class="radar-row"><span class="radar-rank">${i + 1}</span><div class="radar-main">
+            <a class="radar-name" href="profile.html?id=${encodeURIComponent(r.node.id)}" target="_blank" rel="noopener">${esc(r.node.label)} ↗</a>
+            <div class="radar-sub">${esc(r.node.role || '')}${r.node.org ? ' · ' + esc(r.node.org) : ''}</div>
+            <div class="radar-bar"><i style="width:${Math.round(100 * r.score / max)}%"></i></div>
+            <div class="radar-why"><b style="color:${t[1]}">${esc(t[0])}</b>${top.peer ? ' with ' + esc(top.peer) : ''} · ${r.reasons.length} tie${r.reasons.length === 1 ? '' : 's'}</div>
+          </div><span class="radar-score">${Math.round(r.score * 10) / 10}</span></div>`;
+        }).join('') +
+        `<div class="radar-sowhat"><b>${esc(ranked[0].node.label)}</b> has the strongest existing ties to ${esc(orgName)}'s current leadership, making them the lowest-friction outside candidate for a board or leadership seat.</div>`;
+    }
+
+    function resetFilters() {
+      ['q','f-role','f-sector','f-risk','f-horizon'].forEach(id => { document.getElementById(id).value = ''; });
+      render();
+    }
+    function loadSuccession() {
+      if (!pbIsLoggedIn()) {
+        location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+        return;
+      }
+      pbFetchDataset('succession').then(d=>{
+        if (!d) { location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+        DATA=d; renderStats(); render();
+        ['q','f-role','f-sector','f-risk','f-horizon'].forEach(id=>{
+          const el=document.getElementById(id);
+          el.addEventListener(id==='q'?'input':'change',()=>render());
+        });
+      }).catch(e=>{
+        document.getElementById('list').innerHTML='<div class="empty">Could not load succession data from PocketBase.</div>';
+      });
+    }
+    loadSuccession();
+    if (location.hash === '#radar') showView('radar');
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Cloudflare Pages response headers. Security headers only on /*; Cache-Control is set only on
+# the specific paths below, because Pages joins duplicate headers from overlapping rules.
+# The CSP keeps 'unsafe-inline' for scripts because several pages still use inline handlers; it still
+# blocks scripts from other hosts, other connect targets, plugins, <base> tricks and foreign framing.
+# Test a Pages preview deploy before promoting: a blocked request shows up in the browser console.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https:; connect-src 'self' https://talent-pb.my-app.co; frame-src https://talia.my-app.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Font files are never edited in place: to change one, add a new file name.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Referenced as tailwind.css?v=N and fonts.css?v=N. Bump N in every page that links them when
+# the file changes (build_tailwind.bat regenerates tailwind.css).
+/tailwind.css
+  Cache-Control: public, max-age=31536000, immutable
+/fonts.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Explainer narration and scene data change only when the video is regenerated.
+/explainer/voices/*
+  Cache-Control: public, max-age=86400
+/explainer/videos/*
+  Cache-Control: public, max-age=86400

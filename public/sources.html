@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sources — Talent Intel</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <link rel="stylesheet" href="users.css?v=2">
+  <link rel="stylesheet" href="sources.css?v=2">
+  <script src="workspace.js?v=47" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intel</span></div>
+    <div class="topbar-right"><div><button id="auth-btn" type="button">Sign out</button></div></div>
+  </div>
+  <main class="wrap">
+    <header class="users-heading">
+      <div><h1>Sources <span id="sources-count" class="users-count"></span></h1>
+        <p>Every site we pull from, and when each was last pulled successfully.</p></div>
+      <div class="users-toolbar">
+        <button type="button" id="sources-refresh" class="users-button"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i> Refresh</button>
+        <button type="button" id="sources-export" class="users-button"><i class="ph ph-download-simple" aria-hidden="true"></i> Export CSV</button>
+        <button type="button" id="sources-import" class="users-button" hidden><i class="ph ph-upload-simple" aria-hidden="true"></i> Import CSV</button>
+        <button type="button" id="source-add" class="users-button users-primary" hidden><i class="ph ph-plus" aria-hidden="true"></i> Add source</button>
+      </div>
+    </header>
+    <p id="sources-notice" class="users-notice" role="status" aria-live="polite">Loading sources…</p>
+    <section id="sources-content" aria-label="Sources" hidden>
+      <ul class="sources-summary" id="sources-summary" aria-label="Summary"></ul>
+      <div class="users-card">
+        <div class="sources-filters">
+          <label>Search<input id="sources-search" type="search" placeholder="Name, address or organisation id" autocomplete="off" data-autofill-guard="off"></label>
+          <label>Type<select id="sources-kind"><option value="">All types</option></select></label>
+          <label>Show<select id="sources-state">
+            <option value="active">Active</option><option value="removed">Removed</option><option value="all">All</option></select></label>
+          <label>Pulled<select id="sources-pull">
+            <option value="">Any time</option><option value="recent">In the last 30 days</option>
+            <option value="never">No pull recorded</option><option value="blocked">Blocked at last attempt</option></select></label>
+          <label>Sort<select id="sources-sort">
+            <option value="name">Name</option><option value="oldest">Oldest pull first</option><option value="newest">Newest pull first</option></select></label>
+        </div>
+        <div class="users-table-scroll">
+          <table id="sources-table">
+            <thead><tr><th scope="col" class="sources-number">No.</th><th scope="col">Source</th><th scope="col">Type</th><th scope="col">Address</th><th scope="col">Last pulled</th><th scope="col">Added by</th><th scope="col" class="sources-admin-col" hidden>Actions</th></tr></thead>
+            <tbody id="sources-body"></tbody>
+          </table>
+        </div>
+        <div class="users-pagination">
+          <span id="sources-range" aria-live="polite"></span>
+          <div><button type="button" id="sources-prev" class="users-button" disabled>Previous</button><button type="button" id="sources-next" class="users-button" disabled>Next</button></div>
+        </div>
+        <p class="users-note">Last pulled is the last time the page was fetched and read successfully, taken from the pull receipt the program wrote. “Not recorded” means no receipt exists yet. A page can be listed and still blocked: the status shows why.
+          Removing a source keeps its record and the evidence that cites it; it only stops being read, and it can be restored.</p>
+      </div>
+    </section>
+  </main>
+  <dialog id="source-dialog" aria-labelledby="source-dialog-title" aria-describedby="source-dialog-note">
+    <form id="source-form" autocomplete="off">
+      <h2 id="source-dialog-title"></h2>
+      <p id="source-target" class="users-dialog-target" hidden></p>
+      <p id="source-dialog-note" class="users-note"></p>
+      <div class="users-form-grid" id="source-fields">
+        <label id="field-source-name">Name<input id="source-name" name="source_name" type="text" maxlength="200" autocomplete="off" data-autofill-guard="off"></label>
+        <label id="field-source-url">Address<input id="source-url" name="source_address" type="url" maxlength="500" placeholder="https://" autocomplete="off" data-autofill-guard="off"></label>
+        <label id="field-source-kind">Type<select id="source-kind" name="source_type"></select></label>
+        <label id="field-source-org">Organisation id<input id="source-org" name="source_org" type="text" maxlength="100" placeholder="ORG00300" autocomplete="off" data-autofill-guard="off"></label>
+        <label id="field-source-scope">Page covers<select id="source-scope" name="source_scope">
+          <option value="both">Board and management</option><option value="board">Board only</option><option value="management">Management only</option></select></label>
+        <label id="field-source-notes">Note (optional)<input id="source-notes" name="source_notes" type="text" maxlength="500" autocomplete="off" data-autofill-guard="off"></label>
+      </div>
+      <p id="source-kind-help" class="users-note"></p>
+      <p id="source-dialog-error" class="users-form-error" role="alert"></p>
+      <div class="users-dialog-actions"><button type="button" id="source-cancel" class="users-button">Cancel</button><button type="submit" id="source-save" class="users-button users-primary">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Import sources from CSV</h2>
+    <p class="users-note">Columns: <b>name</b>, <b>url</b>, <b>kind</b> are required; <b>org_id</b>, <b>scope</b>, <b>notes</b> are optional. Kind is one of
+      company_page, bursa, annual_report, news, regulator, registry, other. A company_page needs an org_id; scope is board, management or both (default both).
+      Up to 500 rows and 1 MB. Other columns, such as those in an export, are ignored. Every row is checked by the server first; nothing is added until you confirm,
+      and addresses already in the list are skipped. <button type="button" id="import-template" class="sources-link">Download a template</button></p>
+    <label class="import-file">CSV file<input id="import-file" type="file" accept=".csv,text/csv"></label>
+    <div id="import-result" aria-live="polite"></div>
+    <p id="import-error" class="users-form-error" role="alert"></p>
+    <div class="users-dialog-actions"><button type="button" id="import-cancel" class="users-button">Close</button><button type="button" id="import-confirm" class="users-button users-primary" disabled>Import</button></div>
+  </dialog>
+  <script src="auth.js?v=7"></script>
+  <script src="sources.js?v=6"></script>
+</body>
+</html>

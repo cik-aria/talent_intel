@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="role-groups.js?v=1"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Directory — Talent Intelligence</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    body { font-family: 'Roboto', system-ui, sans-serif; background: #edf0f7; }
+    table { border-collapse: collapse; width: 100%; }
+    th { position: sticky; top: 0; background: white; z-index: 10; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 14px; border-bottom: 2px solid #e5e7eb; text-align: left; cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: #374151; }
+    th .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.4; }
+    th.sorted .sort-icon { opacity: 1; color: #2b3889; }
+    td { padding: 10px 14px; font-size: 13px; color: #374151; border-bottom: 1px solid #f3f4f6; max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    tr:hover td { background: #eef0f8; }
+    input[type=search] { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px 8px 34px; font-size: 13px; background: white; outline: none; width: 100%; transition: border-color 0.15s, box-shadow 0.15s; }
+    input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    input[type=search]:focus { border-color: #2b3889; box-shadow: 0 0 0 3px rgba(43,56,137,0.12); }
+    .sector-dropdown-btn { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 11px; font-size: 12.5px; background: white; cursor: pointer; color: #374151; display: flex; align-items: center; gap: 6px; transition: border-color 0.15s; white-space: nowrap; }
+    .sector-dropdown-btn:hover { border-color: #2b3889; }
+    .sector-dropdown-btn.active { border-color: #2b3889; color: #2b3889; font-weight: 600; background: #eef0f8; }
+    .reset-btn { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; background: white; color: #374151; cursor: pointer; white-space: nowrap; }
+    .reset-btn:hover { border-color: #2b3889; color: #2b3889; }
+    .sector-panel { position: absolute; z-index: 50; background: white; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 4px 24px rgba(0,0,0,0.12); margin-top: 4px; padding: 6px; max-height: 320px; overflow-y: auto; min-width: 260px; }
+    .sector-panel label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #374151; }
+    .sector-panel label:hover { background: #f9fafb; }
+    .sector-panel input[type=checkbox] { accent-color: #2b3889; width: 14px; height: 14px; flex-shrink: 0; cursor: pointer; }
+    .pagination button { border: 1px solid #e5e7eb; border-radius: 6px; padding: 4px 12px; font-size: 13px; background: white; cursor: pointer; }
+    .pagination button:hover { background: #f3f4f6; }
+    .pagination button.active { background: #2b3889; color: white; border-color: #2b3889; }
+    .pagination button:disabled { opacity: 0.4; cursor: default; }
+    #loading { display: flex; align-items: center; justify-content: center; height: 300px; color: #6b7280; font-size: 15px; }
+
+    .app-shell { padding: 22px 24px 40px; }
+    .main-col { max-width: 1180px; margin: 0 auto; }
+    .page-title { font-size: 24px; font-weight: 800; color: #111827; letter-spacing: -0.01em; }
+    .page-subtitle { font-size: 13.5px; color: #6b7280; margin-top: 3px; margin-bottom: 20px; }
+    .stat-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat-card2 { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+    .stat-card2-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stat-card2-num { font-size: 24px; font-weight: 800; color: #111827; line-height: 1.15; }
+    .stat-card2-label { font-size: 12px; color: #6b7280; font-weight: 500; }
+    .dir-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .dir-toolbar .search-block { flex: 1; min-width: 200px; max-width: 340px; }
+    .tb-filter { position: relative; }
+    .company-cell { font-weight: 700; color: #111827; }
+    .company-full-name { font-size: 11.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+    .sector-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eef0f8; color: #2b3889; white-space: nowrap; }
+
+    @media (max-width: 760px) {
+      .stat-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+      .company-link{color:#123a6b;font-weight:600;text-decoration:none;}.company-link:hover{text-decoration:underline;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+  <link rel="stylesheet" href="tailwind.css?v=1">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+    <nav class="tabs">
+      <a href="directory.html">Talent Directory</a>
+      <a href="company.html" class="active">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="succession.html">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn"
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+          onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <main class="main-col">
+      <h1 class="page-title">Company Directory</h1>
+      <p class="page-subtitle">Browse organisations tracked across the talent database.</p>
+
+      <div id="stats-wrap" class="hidden">
+        <div id="stats-row" class="stat-cards-grid"></div>
+      </div>
+
+      <div class="dir-toolbar">
+        <div class="search-block relative">
+          <svg class="absolute" style="left:10px;top:50%;transform:translateY(-50%);" width="14" height="14" fill="none" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" stroke="#9ca3af" stroke-width="1.8"/><path d="M15 15l-3-3" stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="search" id="filter-name" placeholder="Search companies by name…" autocomplete="off" oninput="applyFilters()" style="width:100%;" />
+        </div>
+        <div class="tb-filter" id="sector-wrap">
+          <button class="sector-dropdown-btn" id="sector-dropdown-btn" onclick="toggleSectorPanel(event)">
+            <span id="sector-btn-label">All sectors</span>
+            <svg width="10" height="10" fill="none" viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div id="sector-panel" class="sector-panel" style="display:none;"></div>
+        </div>
+        <button type="button" class="reset-btn" onclick="resetFilters()">Reset filters</button>
+        <span id="result-count" class="ui-muted" style="font-size:12.5px;color:#6b7280;"></span>
+        <span id="pick-summary" class="pick-summary" hidden><b></b> selected for TALIA · <button type="button" onclick="clearPicks()">Clear</button></span>
+      </div>
+
+      <div id="loading">Loading companies…</div>
+      <div id="table-wrap" style="display:none;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="pick-col"><input type="checkbox" id="pick-page" aria-label="Select all companies on this page" onchange="pickPage(this.checked)"></th>
+                <th data-sort="name" onclick="setSort('name')">Company <span class="sort-icon">↕</span></th>
+                <th data-sort="sector" onclick="setSort('sector')">Sector <span class="sort-icon">↕</span></th>
+                <th data-sort="talents" onclick="setSort('talents')" class="num-col sorted" title="People with a current role at this organisation">Total talents <span class="sort-icon">↕</span></th>
+                <th data-sort="board" onclick="setSort('board')" class="num-col split-col" title="Directors, chairmen and non-executive directors. Someone with a board and a management role counts in both.">Board <span class="sort-icon">↕</span></th>
+                <th data-sort="mgmt" onclick="setSort('mgmt')" class="num-col split-col" title="CEO, C-suite, heads of function and senior management. Someone with a board and a management role counts in both.">Management <span class="sort-icon">↕</span></th>
+                <th data-sort="other" onclick="setSort('other')" class="num-col split-col" title="Advisory, committee and other roles">Other <span class="sort-icon">↕</span></th>
+                <th data-sort="country" onclick="setSort('country')" class="country-col">Country <span class="sort-icon">↕</span></th>
+                <th class="site-col">Site</th>
+              </tr>
+            </thead>
+            <tbody id="company-tbody"></tbody>
+          </table>
+        </div>
+        <div id="pagination" class="pagination" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-top:1px solid #f0f1f5;"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let allCompanies = [];
+    let filtered = [];
+    let selectedSectors = new Set();
+    let sortKey = 'talents';
+    let sortDir = -1;
+    let page = 1;
+    const PAGE_SIZE = 25;
+    // org_id -> {talents, board, mgmt, other}: people holding a current role there, in total
+    // and by role group (a person can sit in more than one group). null until loaded.
+    let talentCounts = null;
+    // Ticked companies (record ids). Kept across pages and filters so TALIA gets all of them.
+    const picked = new Set();
+
+    function redirectToLogin() {
+      location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+    }
+
+    function sectorLabel(s) {
+      return (s || 'unspecified').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    // The recorded sectors overlap (bank / central_bank, property / real estate / reit, …).
+    // Display and filter use these families; organisation records are unchanged.
+    const SECTOR_FAMILY = {
+      bank: 'Banking & Finance', central_bank: 'Banking & Finance', exchange: 'Banking & Finance',
+      insurance: 'Insurance',
+      government: 'Government & Regulators', 'government agency': 'Government & Regulators', regulator: 'Government & Regulators',
+      regulator_subsidiary: 'Government & Regulators', judiciary: 'Government & Regulators',
+      energy: 'Energy & Utilities', energy_infra: 'Energy & Utilities', 'oil & gas': 'Energy & Utilities',
+      utility: 'Energy & Utilities', infrastructure: 'Energy & Utilities',
+      property: 'Property & Construction', 'real estate': 'Property & Construction', reit: 'Property & Construction',
+      construction: 'Property & Construction', 'construction materials': 'Property & Construction',
+      technology: 'Technology & Telco', telco: 'Technology & Telco',
+      agriculture: 'Plantation & Agriculture', plantation: 'Plantation & Agriculture',
+      investment: 'Investment & Funds', 'asset management': 'Investment & Funds', pension_fund: 'Investment & Funds',
+      sovereign_wealth: 'Investment & Funds',
+      consumer: 'Consumer & Retail', gaming: 'Consumer & Retail',
+      manufacturing: 'Manufacturing',
+      logistics: 'Transport & Logistics', aviation: 'Transport & Logistics',
+    };
+    const sectorFamily = s => SECTOR_FAMILY[(s || '').toLowerCase()] || 'Other';
+
+    async function loadCompanies() {
+      const r = await fetch(
+        `${PB_URL}/api/collections/organisations/records?perPage=500&sort=name` +
+        `&fields=id,org_id,name,full_name,sector,country,website`,
+        { headers: { 'Authorization': `Bearer ${pbGetToken()}` } }
+      );
+      if (r.status === 401 || r.status === 403) { await pbClearAuth(); redirectToLogin(); return; }
+      if (!r.ok) { document.getElementById('loading').textContent = 'Failed to load companies.'; return; }
+      const data = await r.json();
+      allCompanies = data.items;
+      renderStats();
+      populateSectorPanel();
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('table-wrap').style.display = 'block';
+      document.getElementById('stats-wrap').classList.remove('hidden');
+      applyFilters();
+      loadTalentCounts();
+    }
+
+    async function loadTalentCounts() {
+      const counts = {}, industryVotes = {}, knownOrgs = new Set(allCompanies.map(c => c.org_id));
+      let people = 0;
+      for (let p = 1; ; p++) {
+        const r = await fetch(`${PB_URL}/api/collections/people/records?page=${p}&perPage=500&skipTotal=1&fields=roles,current_primary_org_id,org_industry`,
+          { headers: { 'Authorization': `Bearer ${pbGetToken()}` } });
+        if (!r.ok) return;
+        const data = await r.json();
+        for (const person of data.items) {
+          if (person.org_industry && person.current_primary_org_id) {
+            const tally = industryVotes[person.current_primary_org_id] = industryVotes[person.current_primary_org_id] || {};
+            tally[person.org_industry] = (tally[person.org_industry] || 0) + 1;
+          }
+          const seen = {};
+          for (const r of person.roles || []) {
+            if (!r.is_current || !r.org_id) continue;
+            (seen[r.org_id] = seen[r.org_id] || new Set()).add(roleGroup(r));
+          }
+          if (Object.keys(seen).some(id => knownOrgs.has(id))) people++;
+          for (const [id, groups] of Object.entries(seen)) {
+            const c = counts[id] = counts[id] || { talents: 0, board: 0, mgmt: 0, other: 0 };
+            c.talents++;
+            groups.forEach(g => c[g]++);
+          }
+        }
+        if (data.items.length < 500) break;
+      }
+      talentCounts = counts;
+      totalTalents = people;
+      orgIndustry = Object.fromEntries(Object.entries(industryVotes).map(([id, tally]) =>
+        [id, Object.entries(tally).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]]));
+      renderStats();
+      applyFilters();
+    }
+
+    function countOf(c, key) { return talentCounts ? ((talentCounts[c.org_id] || {})[key] || 0) : null; }
+    function talentsOf(c) { return countOf(c, 'talents'); }
+    const COUNT_KEYS = ['talents', 'board', 'mgmt', 'other'];
+
+    function pickPage(on) {
+      pageSlice().forEach(c => on ? picked.add(c.id) : picked.delete(c.id));
+      renderTable(); updatePicks();
+    }
+    function togglePick(id, on) {
+      on ? picked.add(id) : picked.delete(id);
+      syncPageBox(); updatePicks();
+    }
+    function clearPicks() { picked.clear(); renderTable(); updatePicks(); }
+    function syncPageBox() {
+      const slice = pageSlice(), box = document.getElementById('pick-page');
+      const n = slice.filter(c => picked.has(c.id)).length;
+      box.checked = slice.length > 0 && n === slice.length;
+      box.indeterminate = n > 0 && n < slice.length;
+    }
+    // The header's Ask TALIA button asks about the ticked companies.
+    function updatePicks() {
+      const names = allCompanies.filter(c => picked.has(c.id)).map(c => c.full_name || c.name);
+      const summary = document.getElementById('pick-summary');
+      summary.hidden = !names.length;
+      summary.querySelector('b').textContent = names.length;
+      if (!window.setTaliaContext) return;
+      if (!names.length) window.setTaliaContext('Ask TALIA about organisations', 'Who sits on the board of ');
+      else if (names.length === 1) window.setTaliaContext('Ask TALIA about this company',
+        `Tell me about the leadership of ${names[0]}: board, senior management and recent changes.`);
+      else window.setTaliaContext(`Ask TALIA about ${names.length} companies`,
+        `Compare the boards and senior management of ${names.join('; ')}. Who sits on more than one of them, and what changed recently?`);
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-name').value = '';
+      selectedSectors.clear();
+      document.querySelectorAll('#sector-panel input[type=checkbox]').forEach(cb => { cb.checked = false; });
+      document.getElementById('sector-btn-label').textContent = 'All sectors';
+      document.getElementById('sector-dropdown-btn').classList.remove('active');
+      page = 1;
+      applyFilters();
+    }
+
+    // Industry isn't stored on organisations; each company takes the industry most often given
+    // on its people's records (current primary organisation). Filled in with the talent counts.
+    let orgIndustry = null;
+    let totalTalents = null;
+
+    function statCard(icon, value, label, hint) {
+      return `<div class="stat-card2"${hint ? ` title="${escapeHtml(hint)}"` : ''}>
+          <div class="stat-card2-icon"><i class="ph ph-${icon}" aria-hidden="true"></i></div>
+          <div><div class="stat-card2-num">${value === null ? '…' : value.toLocaleString()}</div><div class="stat-card2-label">${label}</div></div>
+        </div>`;
+    }
+
+    function renderStats() {
+      const sectors = new Set(allCompanies.map(c => sectorFamily(c.sector))).size;
+      const countries = new Set(allCompanies.map(c => c.country).filter(Boolean)).size;
+      const industries = orgIndustry ? new Set(allCompanies.map(c => orgIndustry[c.org_id]).filter(Boolean)).size : null;
+      const unclassified = orgIndustry ? allCompanies.filter(c => !orgIndustry[c.org_id]).length : 0;
+      document.getElementById('stats-row').innerHTML =
+        statCard('buildings', allCompanies.length, 'Companies') +
+        statCard('squares-four', sectors, 'Sectors') +
+        statCard('factory', industries, 'Industries',
+          `Taken from each company's people records. ${unclassified} companies have no industry recorded.`) +
+        statCard('users-three', totalTalents, 'Talents', 'People with a current role at any of these companies, each counted once. The Talent Directory total is higher: it also includes people whose current employer is not a tracked company, or who have no current role.') +
+        // 2. A country figure only says something once there is more than one.
+        (countries > 1 ? statCard('globe-hemisphere-east', countries, 'Countries') : '');
+    }
+
+    function populateSectorPanel() {
+      const families = [...new Set(allCompanies.map(c => sectorFamily(c.sector)))]
+        .sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b));
+      const panel = document.getElementById('sector-panel');
+      panel.innerHTML = families.map(f => `
+        <label><input type="checkbox" value="${escapeHtml(f)}" onchange="toggleSector(this.value)"> ${escapeHtml(f)}</label>
+      `).join('');
+    }
+
+    function toggleSector(s) {
+      if (selectedSectors.has(s)) selectedSectors.delete(s); else selectedSectors.add(s);
+      const btn = document.getElementById('sector-dropdown-btn');
+      const label = document.getElementById('sector-btn-label');
+      if (selectedSectors.size === 0) { label.textContent = 'All sectors'; btn.classList.remove('active'); }
+      else { label.textContent = selectedSectors.size + ' sector' + (selectedSectors.size > 1 ? 's' : ''); btn.classList.add('active'); }
+      page = 1;
+      applyFilters();
+    }
+
+    function toggleSectorPanel(e) {
+      e.stopPropagation();
+      const panel = document.getElementById('sector-panel');
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
+    document.addEventListener('click', e => {
+      const wrap = document.getElementById('sector-wrap');
+      if (wrap && !wrap.contains(e.target)) document.getElementById('sector-panel').style.display = 'none';
+    });
+
+    function setSort(key) {
+      if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = COUNT_KEYS.includes(key) ? -1 : 1; }
+      document.querySelectorAll('th[data-sort]').forEach(th => th.classList.toggle('sorted', th.dataset.sort === sortKey));
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const term = document.getElementById('filter-name').value.trim().toLocaleLowerCase();
+      filtered = allCompanies.filter(c => {
+        if (selectedSectors.size && !selectedSectors.has(sectorFamily(c.sector))) return false;
+        if (!term) return true;
+        return [c.name, c.full_name].join(' ').toLocaleLowerCase().includes(term);
+      });
+      filtered.sort((a, b) => {
+        const byName = String(a.name || '').localeCompare(String(b.name || ''));
+        if (COUNT_KEYS.includes(sortKey)) return ((countOf(a, sortKey) || 0) - (countOf(b, sortKey) || 0)) * sortDir || byName;
+        if (sortKey === 'sector') return sectorFamily(a.sector).localeCompare(sectorFamily(b.sector)) * sortDir || byName;
+        const av = String(a[sortKey] || ''), bv = String(b[sortKey] || '');
+        return av.localeCompare(bv) * sortDir;
+      });
+      document.getElementById('result-count').textContent = filtered.length.toLocaleString() + ' companies';
+      document.body.classList.toggle('one-country', new Set(allCompanies.map(c => c.country).filter(Boolean)).size <= 1);
+      page = Math.min(page, Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)));
+      renderTable();
+    }
+
+    function pageSlice() {
+      const start = (page - 1) * PAGE_SIZE;
+      return filtered.slice(start, start + PAGE_SIZE);
+    }
+
+    function renderTable() {
+      const slice = pageSlice();
+      const tbody = document.getElementById('company-tbody');
+      if (!slice.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#9ca3af;padding:32px;">No companies match these filters.</td></tr>`;
+      } else {
+        tbody.innerHTML = slice.map(c => `
+          <tr class="${picked.has(c.id) ? 'picked' : ''}">
+            <td class="pick-col"><input type="checkbox" aria-label="Select ${escapeHtml(c.name || c.full_name || 'company')}" ${picked.has(c.id) ? 'checked' : ''}
+              onchange="togglePick('${c.id}', this.checked); this.closest('tr').classList.toggle('picked', this.checked)"></td>
+            <td><div class="company-cell"><a class="company-link" href="company-profile.html?org=${encodeURIComponent(c.org_id)}" title="Open the company profile">${escapeHtml(c.name || c.full_name || '—')}</a></div>
+              ${c.full_name && c.full_name !== c.name ? `<div class="company-full-name">${escapeHtml(c.full_name)}</div>` : ''}</td>
+            <td><span class="sector-pill" title="Recorded sector: ${escapeHtml(sectorLabel(c.sector))}">${escapeHtml(sectorFamily(c.sector))}</span></td>
+            <td class="num-col">${talentsOf(c) === null ? '<span class="ui-muted">…</span>' : (talentsOf(c) ? `<a class="talent-link" href="directory.html?org_id=${encodeURIComponent(c.org_id)}&org=${encodeURIComponent(c.full_name || c.name)}" title="Show these people in the Talent Directory">${talentsOf(c).toLocaleString()}</a>` : '0')}</td>
+            ${['board', 'mgmt', 'other'].map(k => `<td class="num-col split-col">${countOf(c, k) === null ? '' : countOf(c, k)
+              ? `<a class="talent-link" href="directory.html?org_id=${encodeURIComponent(c.org_id)}&org=${encodeURIComponent(c.full_name || c.name)}&group=${k}" title="Show ${ROLE_GROUP_LABELS[k].toLowerCase()} people in the Talent Directory">${countOf(c, k)}</a>`
+              : '<span class="zero">–</span>'}</td>`).join('')}
+            <td class="country-col">${escapeHtml(c.country || '—')}</td>
+            <td class="site-col">${c.website ? `<a class="site-link" href="${escapeHtml(safeUrl(c.website))}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(c.website)}" aria-label="Website of ${escapeHtml(c.name || c.full_name || 'company')}"><i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>` : ''}</td>
+          </tr>`).join('');
+      }
+      renderPagination();
+      syncPageBox();
+    }
+
+    function renderPagination() {
+      const total = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      const el = document.getElementById('pagination');
+      if (total <= 1) { el.innerHTML = ''; return; }
+      let html = `<button ${page === 1 ? 'disabled' : ''} onclick="gotoPage(${page - 1})">Previous</button>`;
+      html += `<span style="font-size:13px;color:#6b7280;">Page ${page} of ${total}</span>`;
+      html += `<button ${page === total ? 'disabled' : ''} onclick="gotoPage(${page + 1})">Next</button>`;
+      el.innerHTML = html;
+    }
+    function gotoPage(p) { page = p; renderTable(); }
+
+    function safeUrl(value) {
+      try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.href : '#'; }
+      catch { return '#'; }
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!pbIsLoggedIn()) redirectToLogin(); else loadCompanies();
+    });
+  </script>
+  <script src="auth.js?v=7"></script>
+</body>
+</html>

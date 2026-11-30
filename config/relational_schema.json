@@ -1,0 +1,1726 @@
+{
+  "version": 2,
+  "phase": "shadow",
+  "pocketbase_version": "0.22.14",
+  "authority": "legacy_until_explicit_cutover",
+  "preserve_existing_schema": true,
+  "new_collection_rules": {
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null
+  },
+  "collections": {
+    "people": {
+      "existing": true,
+      "fields": [
+        {
+          "name": "revision",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "is_manually_edited",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "honorifics",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "nationality",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": []
+    },
+    "organisations": {
+      "existing": true,
+      "fields": [
+        {
+          "name": "org_id",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "revision",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "is_manually_edited",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "registration_number",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "registration_jurisdiction",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "parent_company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "scan_enabled",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "scan_priority",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "refresh_interval_days",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "next_due_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "last_success_at",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_organisations_org_id ON organisations (org_id) WHERE org_id != ''"
+      ]
+    },
+    "person_history": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "person",
+          "type": "relation",
+          "required": true,
+          "target": "people",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "company_resolution",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "resolved",
+              "unresolved",
+              "ambiguous"
+            ]
+          }
+        },
+        {
+          "name": "company_name_raw",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "role_title_raw",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "role_title",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "role_category",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "role_subcategory",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "seniority",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "employment_type",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "move_type",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "sector_transition",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "migration_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "start_year",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "start_month",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "start_day",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "end_year",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "end_month",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "end_day",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "start_precision",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "day",
+              "month",
+              "year",
+              "estimated_year",
+              "unknown"
+            ]
+          }
+        },
+        {
+          "name": "end_precision",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "day",
+              "month",
+              "year",
+              "estimated_year",
+              "unknown"
+            ]
+          }
+        },
+        {
+          "name": "appointment_status",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "current",
+              "ended",
+              "future",
+              "uncertain"
+            ]
+          }
+        },
+        {
+          "name": "primary_role",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "true",
+              "false",
+              "unknown"
+            ]
+          }
+        },
+        {
+          "name": "concurrent",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "true",
+              "false",
+              "unknown"
+            ]
+          }
+        },
+        {
+          "name": "verification_status",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "legacy_unverified",
+              "verified",
+              "disputed"
+            ]
+          }
+        },
+        {
+          "name": "first_observed_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "last_verified_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "revision",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "is_manually_edited",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "legacy_payload",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "legacy_payload_json",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_person_history_key ON person_history (migration_key) WHERE migration_key != ''"
+      ]
+    },
+    "risk_records": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "person",
+          "type": "relation",
+          "required": false,
+          "target": "people",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "migration_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "event_year",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "event_month",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "event_day",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "event_precision",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "day",
+              "month",
+              "year",
+              "estimated_year",
+              "unknown"
+            ]
+          }
+        },
+        {
+          "name": "case_status",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "unknown",
+              "alleged",
+              "investigating",
+              "confirmed_finding",
+              "dismissed",
+              "resolved"
+            ]
+          }
+        },
+        {
+          "name": "verification_status",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "legacy_unverified",
+              "unverified",
+              "corroborated",
+              "contradicted"
+            ]
+          }
+        },
+        {
+          "name": "first_observed_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "last_verified_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "next_review_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "revision",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "is_manually_edited",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "legacy_payload",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        }
+      ],
+      "indexes": []
+    },
+    "source_registry": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "discovery_scope",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "access_method",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "adapter_version",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "allowed_facts",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "authority_class",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "primary",
+              "secondary"
+            ]
+          }
+        },
+        {
+          "name": "usability",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "pending_verification",
+              "usable",
+              "needs_repair",
+              "unsuitable"
+            ]
+          }
+        },
+        {
+          "name": "refresh_interval_days",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "last_attempt_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "last_success_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "next_due_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "replaces",
+          "type": "relation",
+          "required": false,
+          "target": "source_registry",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "revision",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "is_manually_edited",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "registry_key",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": []
+    },
+    "sources": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "registry",
+          "type": "relation",
+          "required": false,
+          "target": "source_registry",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "source_kind",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "web_capture",
+              "legacy_import"
+            ]
+          }
+        },
+        {
+          "name": "url_raw",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "url_canonical",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "publisher",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "document_title",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "content_sha256",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "artifact_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "media_type",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "capture_status",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "capture_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "published_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "fetched_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "manifest_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "registry_fingerprint",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_sources_key ON sources (capture_key) WHERE capture_key != ''"
+      ]
+    },
+    "entity_aliases": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "person",
+          "type": "relation",
+          "required": false,
+          "target": "people",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "context_company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "alias_raw",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "alias_search_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "namespace",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "jurisdiction",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "alias_type",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "name",
+              "former_name",
+              "abbreviation",
+              "verified_external_identifier"
+            ]
+          }
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "candidate",
+              "accepted",
+              "rejected",
+              "retired"
+            ]
+          }
+        },
+        {
+          "name": "resolution_decision",
+          "type": "relation",
+          "required": false,
+          "target": "identity_resolutions",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        }
+      ],
+      "indexes": []
+    },
+    "identity_resolutions": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "entity_type",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "observation_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "model_version",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "prompt_version",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "policy_version",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "input_fingerprint",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "selected_person",
+          "type": "relation",
+          "required": false,
+          "target": "people",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "selected_company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "outcome",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "matched",
+              "new_candidate",
+              "uncertain",
+              "rejected"
+            ]
+          }
+        },
+        {
+          "name": "candidate_revisions",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "evidence_ids",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "contradictions",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "usage",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "decision_json",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": []
+    },
+    "coverage_memberships": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "company",
+          "type": "relation",
+          "required": true,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "group_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "membership_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "effective_from",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "effective_to",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "provisional",
+              "verified",
+              "disputed",
+              "ended"
+            ]
+          }
+        },
+        {
+          "name": "revision",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "is_manually_edited",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "periods",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 1000000
+          }
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_coverage_memberships_key ON coverage_memberships (membership_key) WHERE membership_key != ''"
+      ]
+    },
+    "record_evidence": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "source",
+          "type": "relation",
+          "required": true,
+          "target": "sources",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "person",
+          "type": "relation",
+          "required": false,
+          "target": "people",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "history",
+          "type": "relation",
+          "required": false,
+          "target": "person_history",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "risk",
+          "type": "relation",
+          "required": false,
+          "target": "risk_records",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "alias",
+          "type": "relation",
+          "required": false,
+          "target": "entity_aliases",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "membership",
+          "type": "relation",
+          "required": false,
+          "target": "coverage_memberships",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "field_path",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "quote",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "extraction_method",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "extraction_version",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "dedup_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "raw_value",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "quote_start",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "quote_end",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "claim_status",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "supports",
+              "contradicts",
+              "superseded",
+              "legacy_unverified"
+            ]
+          }
+        },
+        {
+          "name": "observed_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "fact_kind",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "target_context_fingerprint",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_record_evidence_key ON record_evidence (dedup_key) WHERE dedup_key != ''"
+      ]
+    },
+    "fact_verifications": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "person",
+          "type": "relation",
+          "required": false,
+          "target": "people",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "company",
+          "type": "relation",
+          "required": false,
+          "target": "organisations",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "history",
+          "type": "relation",
+          "required": false,
+          "target": "person_history",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "risk",
+          "type": "relation",
+          "required": false,
+          "target": "risk_records",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "membership",
+          "type": "relation",
+          "required": false,
+          "target": "coverage_memberships",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "field_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "value_fingerprint",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "policy_version",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "evidence",
+          "type": "relation",
+          "required": true,
+          "target": "record_evidence",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "verified_at",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "valid_until",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "outcome",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "confirmed",
+              "unverified",
+              "disputed",
+              "expired"
+            ]
+          }
+        },
+        {
+          "name": "fact_kind",
+          "type": "select",
+          "required": false,
+          "options": {
+            "maxSelect": 1,
+            "values": [
+              "current",
+              "historical"
+            ]
+          }
+        },
+        {
+          "name": "verification_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "target_context_fingerprint",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": []
+    },
+    "migration_batches": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "snapshot_sha256",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "manifest_sha256",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "authority_mode",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "summary",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_migration_batches_key ON migration_batches (snapshot_sha256) WHERE snapshot_sha256 != ''"
+      ]
+    },
+    "migration_checkpoints": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "batch",
+          "type": "relation",
+          "required": true,
+          "target": "migration_batches",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "person",
+          "type": "relation",
+          "required": true,
+          "target": "people",
+          "options": {
+            "cascadeDelete": false,
+            "minSelect": null,
+            "maxSelect": 1
+          }
+        },
+        {
+          "name": "checkpoint_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "payload_sha256",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "history_count",
+          "type": "number",
+          "required": false,
+          "options": {
+            "noDecimal": true,
+            "min": 0,
+            "max": null
+          }
+        },
+        {
+          "name": "legacy_person",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "exceptions",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 10000000
+          }
+        },
+        {
+          "name": "legacy_person_json",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_migration_checkpoints_key ON migration_checkpoints (checkpoint_key) WHERE checkpoint_key != ''"
+      ]
+    },
+    "entity_write_state": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "mode",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "generation",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "read_epoch",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "v2_activated",
+          "type": "bool",
+          "required": false
+        }
+      ],
+      "indexes": []
+    },
+    "entity_write_plans": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "actor",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "payload_json",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "payload_hash",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "expires_at",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "indexes": []
+    },
+    "entity_apply_audit": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "actor",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "operation_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "payload_hash",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "result_json",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "before_json",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "after_json",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "plan_id",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_entity_operation_key ON entity_apply_audit (operation_key) WHERE operation_key != ''"
+      ]
+    },
+    "entity_unique_keys": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "key_hash",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "target_collection",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "target_id",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_entity_unique_key ON entity_unique_keys (key_hash) WHERE key_hash != ''"
+      ]
+    },
+    "coverage_groups": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "group_key",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "selected",
+          "type": "bool",
+          "required": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_coverage_group ON coverage_groups (group_key) WHERE group_key != ''"
+      ]
+    },
+    "coverage_seed_receipts": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "company",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "policy_fingerprint",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "groups",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 1000000
+          }
+        },
+        {
+          "name": "classification",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "indexes": []
+    },
+    "company_discovery_runs": {
+      "existing": false,
+      "fields": [
+        {
+          "name": "status",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "company",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "membership",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "pending_phase",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "pending_payload",
+          "type": "json",
+          "required": false,
+          "options": {
+            "maxSize": 1000000
+          }
+        },
+        {
+          "name": "enrichment_source",
+          "type": "text"
+        }
+      ],
+      "indexes": []
+    }
+  },
+  "invariants": {
+    "entity_aliases": "exactly one of person/company",
+    "record_evidence": "exactly one target; field allowlist and source binding in v2 writer",
+    "risk_records": "at least one person/company; legacy rating is not a case",
+    "fact_verifications": "one target; 30 days only for confirmed current facts",
+    "migration": "isolated shadow only; immutable input and manifest hashes; no authority switch",
+    "access": "new shadow collections admin-only pending S06/S11 permissions; preserve existing rules",
+    "uniqueness": "verified external identifiers indexed only after collision analysis; names and appointment titles not unique"
+  }
+}

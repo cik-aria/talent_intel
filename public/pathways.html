@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Career Pathways — Talent Intelligence</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;}
+    body{font-family:'Roboto',system-ui,sans-serif;background:#edf0f7;margin:0;color:#1a1a1a;}
+
+
+    .wrap{max-width:1100px;margin:0 auto;padding:18px 20px 60px;}
+    .intro{font-size:13px;color:#475569;margin-bottom:14px;line-height:1.5;}
+
+    .view-tabs{display:flex;gap:4px;border-bottom:1px solid #dbe3ea;margin:0 0 16px;}
+    .view-tab{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#61748a;padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;}
+    .view-tab:hover{color:#123a6b;}
+    .view-tab.active{color:#123a6b;border-bottom-color:#123a6b;}
+    .lf-intro{font-size:13.5px;line-height:1.6;color:#4a5a6d;max-width:780px;margin:0 0 12px;}
+    .lf-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+    .lf-presets button{border:1px solid #c9dcef;background:#fff;color:#2f5f93;font:inherit;font-size:13px;font-weight:600;border-radius:18px;padding:7px 14px;cursor:pointer;}
+    .lf-presets button.on{background:#123a6b;border-color:#123a6b;color:#fff;}
+    .lf-filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;background:#fff;border-left:3px solid #7fb0e0;padding:12px 16px;margin-bottom:10px;}
+    .lf-filters label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#61748a;}
+    .lf-filters select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:#1c2b3d;border:1px solid #dbe3ea;border-radius:8px;padding:6px 8px;background:#fff;}
+    .lf-chips{display:flex;flex-wrap:wrap;gap:6px;text-transform:none;letter-spacing:0;font-weight:400;}
+    .lf-chips button{border:1px solid #dbe3ea;background:#fff;color:#33445a;font:inherit;font-size:12.5px;border-radius:14px;padding:4px 10px;cursor:pointer;}
+    .lf-chips button.on{background:#e4eef8;border-color:#7fb0e0;color:#123a6b;font-weight:600;}
+    .lf-bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#33445a;margin:0 0 8px;}
+    .lf-actions button{border:1px solid #c9dcef;background:#fff;color:#2f5f93;font:inherit;font-size:12.5px;font-weight:600;border-radius:8px;padding:5px 12px;cursor:pointer;}
+    .lf-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1.2fr) 110px;gap:14px;align-items:start;background:#fff;border:1px solid #e5e7eb;border-left:3px solid #7fb0e0;padding:12px 14px;margin-bottom:8px;}
+    .lf-head{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#61748a;background:transparent;border:0;padding:0 14px;margin-bottom:4px;}
+    .lf-name{font-size:14.5px;font-weight:600;color:#123a6b;text-decoration:none;}
+    .lf-name:hover{text-decoration:underline;}
+    .lf-sub{font-size:12.5px;color:#61748a;}
+    .lf-role{font-size:13px;color:#1c2b3d;}
+    .lf-when{font-size:12px;color:#61748a;}
+    .lf-tags{display:flex;flex-wrap:wrap;gap:4px;}
+    .lf-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:#e4eef8;color:#123a6b;white-space:nowrap;cursor:help;}
+    .lf-tag.climbing{background:#e3f3ea;color:#1f6b43;font-weight:600;}
+    .lf-tag.nearing_exit,.lf-tag.between_roles{background:#fef3c7;color:#92400e;}
+    .lf-reach{font-size:12px;color:#33445a;}
+    .lf-reach b{font:400 17px Georgia,serif;color:#123a6b;}
+    .lf-reach i{display:block;height:3px;border-radius:2px;background:#dbe3ea;margin-top:4px;}
+    .lf-reach i span{display:block;height:3px;border-radius:2px;background:#2f5f93;}
+    .lf-more{display:block;margin:8px auto 0;border:1px solid #c9dcef;background:#fff;color:#2f5f93;font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:9px 18px;cursor:pointer;}
+    .lf-note{font-size:12px;color:#61748a;margin-top:14px;max-width:780px;line-height:1.6;}
+    @media(max-width:900px){.lf-row{grid-template-columns:1fr;gap:6px}.lf-head{display:none}}
+    .switch{display:flex;gap:8px;margin-bottom:18px;}
+    .switch button{flex:0 0 auto;padding:10px 18px;font-size:13px;font-weight:700;font-family:inherit;border:1px solid #d1d5db;background:#fff;color:#475569;border-radius:10px;cursor:pointer;transition:all .15s;}
+    .switch button.active{background:linear-gradient(135deg,#2b3889,#7c3aed);color:#fff;border-color:transparent;}
+
+    .headline{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+    .hl{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:13px 18px;min-width:150px;}
+    .hl b{display:block;font-size:24px;font-weight:800;color:#1e2a6b;}
+    .hl span{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+    @media(max-width:780px){.grid{grid-template-columns:1fr;}}
+    .panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;}
+    .panel h3{font-size:12px;font-weight:800;color:#1e2a6b;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px;}
+
+    .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;}
+    .bar-label{flex:0 0 46%;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .bar-track{flex:1;height:16px;background:#f1f5f9;border-radius:4px;overflow:hidden;}
+    .bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#2b3889,#7c3aed);}
+    .bar-fill.alt{background:linear-gradient(90deg,#0e7490,#059669);}
+    .bar-fill.sector{background:linear-gradient(90deg,#7fb0e0,#2f5f93);}
+    .bar-count{flex:0 0 28px;text-align:right;font-weight:800;color:#2b3889;font-size:11px;}
+
+    .chips{display:flex;flex-wrap:wrap;gap:7px;}
+    .chip{font-size:11px;font-weight:700;color:#fff;padding:5px 11px;border-radius:20px;}
+
+    .exemplars{margin-top:4px;}
+    .ex{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+    .ex-name{font-size:13px;font-weight:800;color:#1e2a6b;text-decoration:none;}
+    .ex-name:hover{text-decoration:underline;}
+    .path{display:flex;align-items:stretch;gap:0;margin-top:10px;overflow-x:auto;padding-bottom:4px;}
+    .step{flex:0 0 auto;max-width:200px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:8px 11px;position:relative;}
+    .step:not(:last-child){margin-right:26px;}
+    .step:not(:last-child)::after{content:'→';position:absolute;right:-21px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:15px;font-weight:700;}
+    .step.target{background:linear-gradient(135deg,#ede9fe,#f5f3ff);border-color:#c4b5fd;}
+    .step-year{font-size:10px;font-weight:800;color:#7c3aed;}
+    .step-role{font-size:11px;font-weight:700;color:#1e2a6b;line-height:1.3;margin:2px 0;}
+    .step-org{font-size:10px;color:#6b7280;line-height:1.3;}
+    .more-ex > summary{cursor:pointer;color:#2f5f93;font-weight:600;font-size:13px;margin:4px 0 10px;}
+    .full-career{margin-top:8px;font-size:12px;}
+    .full-career summary{cursor:pointer;color:#2f5f93;font-weight:600;}
+    .full-career ol{list-style:none;padding:0;margin:8px 0 0;columns:2;column-gap:28px;}
+    .full-career li{break-inside:avoid;padding:3px 0;color:#1c2b3d;}
+    .fc-year{display:inline-block;width:44px;color:#6b7280;font-variant-numeric:tabular-nums;}
+    .fc-org{color:#6b7280;}
+    @media(max-width:700px){.full-career ol{columns:1;}}
+    .section-title{font-size:12px;font-weight:800;color:#1e2a6b;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 12px;}
+    .loading{text-align:center;color:#6b7280;padding:60px;font-size:14px;}
+    .note{font-size:11px;color:#6b7280;margin-top:10px;line-height:1.5;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+    <nav class="tabs">
+      <a href="directory.html">Talent Directory</a>
+      <a href="company.html">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html" class="active">Pathways</a>
+      <a href="succession.html">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn"
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+          onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="view-tabs" role="tablist">
+      <button type="button" role="tab" id="tab-finder" class="view-tab active" aria-selected="true" onclick="showView('finder')">Leader finder</button>
+      <button type="button" role="tab" id="tab-routes" class="view-tab" aria-selected="false" onclick="showView('routes')">Routes to the top</button>
+    </div>
+
+    <div id="view-finder">
+      <p class="lf-intro">Leaders whose record shows a move, and how far their network reaches. A flag means the record shows a move; it does not say what the person intends.</p>
+      <div class="lf-presets" id="lf-presets" role="group" aria-label="Views"></div>
+      <div class="lf-filters">
+        <label>Flags <span class="lf-chips" id="lf-tags"></span></label>
+        <label>Reach <select id="lf-reach"><option value="">Any</option><option value="wide">Wide</option><option value="medium">Wide or medium</option></select></label>
+        <label>Came from <select id="lf-from"><option value="">Any sector</option></select></label>
+        <label>Earlier career in <select id="lf-theme"><option value="">Any theme</option></select></label>
+        <label>Now in <select id="lf-now"><option value="">Any sector</option></select></label>
+        <label>Sort <select id="lf-sort"><option value="reach">Widest reach</option><option value="recent">Most recent move</option><option value="name">Name</option></select></label>
+      </div>
+      <div class="lf-bar"><span id="lf-count"></span><span class="lf-actions"><button type="button" onclick="exportFinder()">Export CSV</button></span></div>
+      <div id="lf-list"><div class="loading">Loading leaders…</div></div>
+      <div id="lf-more"></div>
+      <p class="lf-note" id="lf-note"></p>
+    </div>
+
+    <div id="view-routes" hidden>
+      <div class="switch" id="switch"></div>
+      <div id="body"><div class="loading">Loading pathways data…</div></div>
+    </div>
+  </div>
+
+  <script src="auth.js?v=7"></script>
+  <script>
+    const SECTOR_COLOR = {banking:"#2563eb",insurance:"#0891b2",glc:"#7c3aed",conglomerate:"#b45309",tech:"#059669",government:"#dc2626",education:"#0d9488",healthcare:"#db2777",plantation:"#65a30d",property:"#9333ea",aviation:"#0284c7",media:"#e11d48",other:"#64748b"};
+    let DATA=null, CUR=0;
+
+    const SECTOR_LABEL = {banking:'Banking',insurance:'Insurance',glc:'GLC / GLIC',conglomerate:'Conglomerate',tech:'Technology',government:'Government',education:'Education',healthcare:'Healthcare',plantation:'Plantation',property:'Property',aviation:'Aviation',media:'Media',other:'Other'};
+    // Some source names carry invisible zero-width characters; strip them for display.
+    const clean = v => String(v ?? '').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+    const esc = v => clean(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    function bars(items, key, valKey, alt, unit){
+      const max = Math.max(1,...items.map(i=>i[valKey]));
+      return items.map(i=>`
+        <div class="bar-row">
+          <span class="bar-label" title="${esc(i[key])}">${esc(i[key])}</span>
+          <div class="bar-track"><div class="bar-fill ${alt||''}" style="width:${Math.round(100*i[valKey]/max)}%"></div></div>
+          <span class="bar-count" title="${i[valKey]} ${unit||''}">${i[valKey]}</span>
+        </div>`).join('');
+    }
+
+    // Specific stepping-stone roles first; the catch-all bucket goes last as "Other".
+    function steppingStones(list){
+      const other = list.filter(x => /^other senior role$/i.test(x.role)).map(x => ({...x, role:'Other'}));
+      return list.filter(x => !/^other senior role$/i.test(x.role)).concat(other);
+    }
+
+    // An exemplar as a short card: the last few distinct dated steps, then the destination.
+    // The destination is the path's last entry; the full career is one click away.
+    function exemplarCard(e){
+      const path = e.path || [];
+      const dest = path[path.length - 1] || {};
+      const seen = new Set();
+      const distinct = path.slice(0, -1).filter(p => {
+        const k = clean(p.role).toLowerCase() + '|' + clean(p.org).toLowerCase();
+        if (seen.has(k)) return false; seen.add(k); return true;
+      });
+      const dated = distinct.filter(p => p.year);
+      const lead = dated.slice(-4);
+      const step = (p, target) => `<div class="step ${target ? 'target' : ''}">
+          <div class="step-year">${target ? 'Reached' : (p.year || '')}</div>
+          <div class="step-role">${esc(p.role) || '—'}</div>
+          <div class="step-org">${esc(p.org)}</div>
+        </div>`;
+      const full = distinct.map(p => `<li><span class="fc-year">${p.year || '—'}</span>${esc(p.role)}${p.org ? ` · <span class="fc-org">${esc(p.org)}</span>` : ''}</li>`).join('');
+      return `<div class="ex">
+        <a class="ex-name" href="profile.html?id=${encodeURIComponent(e.id)}">${esc(e.name)}</a>
+        <div class="path">${lead.map(p => step(p, false)).join('')}${step(dest, true)}</div>
+        ${distinct.length > lead.length ? `<details class="full-career"><summary>Show full career (${distinct.length} roles)</summary><ol>${full}</ol></details>` : ''}
+      </div>`;
+    }
+
+    function render(){
+      const t = DATA.targets[CUR];
+      document.querySelectorAll('.switch button').forEach((b,i)=>b.classList.toggle('active',i===CUR));
+      const sectors = t.sector_origins.map(x => ({ sector: SECTOR_LABEL[x.sector] || clean(x.sector), count: x.count }));
+      const knownSector = t.sector_origins.reduce((a, x) => a + x.count, 0);
+
+      document.getElementById('body').innerHTML = `
+        <div class="headline">
+          <div class="hl"><b>${t.n_people.toLocaleString()}</b><span>Leaders analysed</span></div>
+          <div class="hl"><b>${t.median_years_to_target ?? '—'}</b><span>Median years to reach</span></div>
+          ${t.n_with_timing !== t.n_people ? `<div class="hl" title="The median is based on these leaders, whose first and destination roles are both dated"><b>${t.n_with_timing.toLocaleString()}</b><span>With dated careers</span></div>` : ''}
+        </div>
+        <div class="grid">
+          <div class="panel"><h3>Feeder organisations</h3>${bars(t.feeder_orgs,'org','count','','leaders')}
+            <div class="note">Number of leaders who worked there immediately before becoming ${esc(t.target_role)}.</div></div>
+          <div class="panel"><h3>Stepping-stone roles</h3>${bars(steppingStones(t.stepping_stones),'role','count','alt','leaders')}
+            <div class="note">The role held immediately before arriving.</div></div>
+        </div>
+        <div class="panel"><h3>Sector of origin</h3>${bars(sectors,'sector','count','sector','leaders')}
+          <div class="note">Sector of each leader's earliest recorded role, for the ${knownSector.toLocaleString()} of ${t.n_people.toLocaleString()} leaders where it is known.</div></div>
+        <div class="section-title">Example career paths</div>
+        <div class="exemplars">${t.exemplars.slice(0, 4).map(exemplarCard).join('')}</div>
+        ${t.exemplars.length > 4 ? `<details class="more-ex"><summary>Show ${t.exemplars.length - 4} more examples</summary><div class="exemplars">${t.exemplars.slice(4).map(exemplarCard).join('')}</div></details>` : ''}`;
+    }
+
+    // ── Leader finder ────────────────────────────────────────────────────────
+    const TAGS = {
+      climbing:      'Climbing',
+      recent_move:   'Recent move',
+      cross_sector:  'Changed sector',
+      exec_to_board: 'Executive to board',
+      adding_boards: 'Adding boards',
+      nearing_exit:  'Nearing exit',
+      between_roles: 'Between roles',
+    };
+    const THEME_LABEL = {digital_tech:'Digital & technology', sustainability:'Sustainability', islamic_finance:'Islamic finance', data_ai:'Data & AI'};
+    const PRESETS = [
+      {id:'rising',   label:'Rising with reach',  tags:['climbing'], reach:'medium', sort:'reach'},
+      {id:'climbing', label:'All climbing',       tags:['climbing'], reach:'',       sort:'reach'},
+      {id:'moved',    label:'Moved recently',     tags:['recent_move'], reach:'',    sort:'recent'},
+      {id:'board',    label:'Executive to board', tags:['exec_to_board'], reach:'',  sort:'reach'},
+      {id:'exit',     label:'Nearing exit',       tags:['nearing_exit'], reach:'',   sort:'reach'},
+    ];
+    let MOVES = null, FOUND = [], shownRows = 25, activeTags = new Set(), preset = 'rising';
+    const PAGE_ROWS = 25;
+
+    function loadFinder() {
+      if (!pbIsLoggedIn()) { location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+      pbFetchDataset('leader_moves').then(d => {
+        if (!d) { location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+        MOVES = d;
+        const opts = (id, items) => document.getElementById(id).insertAdjacentHTML('beforeend',
+          items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''));
+        const sectors = key => [...new Set(d.leaders.map(r => (r[key] || {}).sector).filter(Boolean))]
+          .sort((a, b) => (SECTOR_LABEL[a] || a).localeCompare(SECTOR_LABEL[b] || b)).map(s => [s, SECTOR_LABEL[s] || s]);
+        opts('lf-from', sectors('from')); opts('lf-now', sectors('now'));
+        opts('lf-theme', d.themes.map(t => [t, THEME_LABEL[t] || t]));
+        document.getElementById('lf-tags').innerHTML = Object.entries(TAGS).map(([k, l]) =>
+          `<button type="button" data-tag="${k}" onclick="toggleTag('${k}')">${esc(l)} <span>${d.counts[k] || 0}</span></button>`).join('');
+        document.getElementById('lf-presets').innerHTML = PRESETS.map(p =>
+          `<button type="button" data-preset="${p.id}" onclick="applyPreset('${p.id}')">${esc(p.label)}</button>`).join('');
+        ['lf-reach', 'lf-from', 'lf-theme', 'lf-now', 'lf-sort'].forEach(id =>
+          document.getElementById(id).addEventListener('change', () => { preset = ''; runFinder(); }));
+        const c = d.coverage;
+        document.getElementById('lf-note').textContent =
+          `Based on the ${c.with_dated_current_role.toLocaleString()} of ${c.people.toLocaleString()} people whose current role has a start year; people without one cannot be placed in time, so this shows only part of the people in motion. ` +
+          `A move counts as recent if it began in the last ${d.recent_years} years. Reach is the number of people someone is linked to through shared boards and careers (confidence 0.7 or higher); wide means the top quarter of the network, medium the middle.`;
+        applyPreset('rising');
+      }).catch(() => {
+        document.getElementById('lf-list').innerHTML = '<div class="loading">Could not load the leader data.</div>';
+      });
+    }
+
+    function applyPreset(id) {
+      const p = PRESETS.find(x => x.id === id);
+      preset = id; activeTags = new Set(p.tags);
+      document.getElementById('lf-reach').value = p.reach;
+      document.getElementById('lf-sort').value = p.sort;
+      ['lf-from', 'lf-theme', 'lf-now'].forEach(x => { document.getElementById(x).value = ''; });
+      runFinder();
+    }
+    function toggleTag(k) {
+      activeTags.has(k) ? activeTags.delete(k) : activeTags.add(k);
+      preset = ''; runFinder();
+    }
+
+    function finderRows() {
+      const reach = document.getElementById('lf-reach').value, from = document.getElementById('lf-from').value,
+            theme = document.getElementById('lf-theme').value, now = document.getElementById('lf-now').value,
+            sort = document.getElementById('lf-sort').value;
+      let rows = MOVES.leaders.filter(r =>
+        (!activeTags.size || [...activeTags].some(t => r.tags[t])) &&
+        (!reach || (reach === 'wide' ? r.reach_tier === 'wide' : ['wide', 'medium'].includes(r.reach_tier))) &&
+        (!from || (r.from && r.from.sector === from)) &&
+        (!now || (r.now && r.now.sector === now)) &&
+        (!theme || r.themes_before.includes(theme)));
+      const yr = r => (r.now && r.now.year) || 0;
+      rows = rows.slice().sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name)
+        : sort === 'recent' ? (a, b) => yr(b) - yr(a) || (b.reach || 0) - (a.reach || 0)
+        : (a, b) => (b.reach || 0) - (a.reach || 0) || yr(b) - yr(a));
+      return rows;
+    }
+
+    function runFinder(keepShown) {
+      if (!keepShown) shownRows = PAGE_ROWS;
+      FOUND = finderRows();
+      document.querySelectorAll('#lf-presets button').forEach(b => b.classList.toggle('on', b.dataset.preset === preset));
+      document.querySelectorAll('#lf-tags button').forEach(b => b.classList.toggle('on', activeTags.has(b.dataset.tag)));
+      const n = Math.min(shownRows, FOUND.length);
+      document.getElementById('lf-count').textContent = FOUND.length
+        ? `${FOUND.length.toLocaleString()} ${FOUND.length === 1 ? 'person' : 'people'}${FOUND.length > n ? ` · showing ${n}` : ''}` : '';
+      const maxReach = Math.max(1, ...MOVES.leaders.map(r => r.reach || 0));
+      const brief = (b, showYear) => b
+        ? `<div class="lf-role">${esc(b.role)}</div><div class="lf-sub">${esc(b.org)}${b.sector && b.sector !== 'other' ? ' · ' + esc(SECTOR_LABEL[b.sector] || b.sector) : ''}</div>${showYear && b.year ? `<div class="lf-when">since ${b.year}</div>` : (!showYear && b.year ? `<div class="lf-when">${b.year}</div>` : '')}`
+        : '<div class="lf-sub">—</div>';
+      document.getElementById('lf-list').innerHTML = FOUND.length
+        ? `<div class="lf-row lf-head"><span>Person</span><span>Now</span><span>Came from</span><span>Flags</span><span>Reach</span></div>` +
+          FOUND.slice(0, n).map(r => `<div class="lf-row">
+            <div><a class="lf-name" href="profile.html?id=${encodeURIComponent(r.id)}">${esc(r.name)}</a>
+              <div class="lf-sub">${r.age ? 'Age ' + r.age : ''}${r.age && r.stage ? ' · ' : ''}${esc(r.stage)}</div></div>
+            <div>${brief(r.now, true)}</div>
+            <div>${brief(r.from, false)}</div>
+            <div class="lf-tags">${Object.entries(r.tags).map(([k, why]) => `<span class="lf-tag ${k}" title="${esc(why)}">${esc(TAGS[k] || k)}</span>`).join('')}</div>
+            <div class="lf-reach">${r.reach ? `<b>${r.reach}</b> ${esc(r.reach_tier || '')}<i><span style="width:${Math.round(100 * r.reach / maxReach)}%"></span></i>` : '<span class="lf-sub">no links</span>'}</div>
+          </div>`).join('')
+        : '<div class="loading">No one matches these filters. Loosen a filter or pick another view.</div>';
+      document.getElementById('lf-more').innerHTML = FOUND.length > n
+        ? `<button type="button" class="lf-more" onclick="shownRows += ${PAGE_ROWS}; runFinder(true)">Show ${Math.min(PAGE_ROWS, FOUND.length - n)} more</button>` : '';
+      if (window.setTaliaContext && FOUND.length) {
+        const names = FOUND.slice(0, 8).map(r => `${r.name} (${(r.now || {}).org || ''})`).join('; ');
+        window.setTaliaContext('Ask TALIA about these leaders',
+          `Tell me about these leaders and what they have in common: ${names}. Include each person's recent move and network.`);
+      }
+    }
+
+    function exportFinder() {
+      const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const head = ['Name', 'Age', 'Current role', 'Current organisation', 'Since', 'Came from role', 'Came from organisation', 'Came from sector', 'Flags', 'Reach', 'Reach tier', 'Profile'];
+      const lines = FOUND.map(r => [r.name, r.age, (r.now || {}).role, (r.now || {}).org, (r.now || {}).year, (r.from || {}).role, (r.from || {}).org,
+        (r.from || {}).sector, Object.keys(r.tags).map(k => TAGS[k] || k).join('; '), r.reach, r.reach_tier,
+        location.origin + '/profile?id=' + r.id].map(q).join(','));
+      const blob = new Blob(['﻿' + [head.map(q).join(',')].concat(lines).join('\n')], {type: 'text/csv;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'leaders.csv'; a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    let routesLoaded = false;
+    function showView(view) {
+      for (const v of ['finder', 'routes']) {
+        document.getElementById('view-' + v).hidden = v !== view;
+        const tab = document.getElementById('tab-' + v);
+        tab.classList.toggle('active', v === view);
+        tab.setAttribute('aria-selected', String(v === view));
+      }
+      if (view === 'routes' && !routesLoaded) { routesLoaded = true; loadPathways(); }
+      if (view === 'finder' && window.setTaliaContext && MOVES) runFinder(true);
+      history.replaceState(null, '', view === 'routes' ? '#routes' : location.pathname + location.search);
+    }
+
+    function loadPathways() {
+      if (!pbIsLoggedIn()) {
+        location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+        return;
+      }
+      pbFetchDataset('pathways').then(d=>{
+        if (!d) { location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+        DATA=d;
+        document.getElementById('switch').innerHTML =
+          d.targets.map((t,i)=>`<button onclick="CUR=${i};render()">${esc(t.target_role)}</button>`).join('');
+        render();
+      }).catch(e=>{
+        document.getElementById('body').innerHTML='<div class="loading">Could not load pathways data from PocketBase.</div>';
+      });
+    }
+    loadFinder();
+    if (location.hash === '#routes') showView('routes');
+  </script>
+</body>
+</html>

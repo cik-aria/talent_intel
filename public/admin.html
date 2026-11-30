@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — Talent Intelligence</title>
+  <link rel="preload" href="fonts/roboto-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'Roboto', system-ui, sans-serif; background: #edf0f7; margin: 0; color: #1a1a1a; }
+
+    /* Layout */
+    .container { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+    .section { background: white; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 20px; overflow: hidden; }
+    .section-header { padding: 16px 22px; border-bottom: 1px solid #f0f0f0; background: linear-gradient(90deg, #eef0f8, #f5f6fb); display: flex; align-items: center; gap: 10px; }
+    .section-title { font-size: 14px; font-weight: 800; color: #1e2a6b; }
+    .section-body { padding: 20px 22px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; text-decoration: none; }
+    .btn-primary { background: #2b3889; color: white; }
+    .btn-primary:hover { background: #1e2a6b; }
+    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-ghost { background: white; color: #374151; border: 1px solid #e5e7eb; }
+    .btn-ghost:hover { border-color: #9ca3af; }
+    .btn-success { background: #059669; color: white; }
+    .btn-success:hover { background: #047857; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* Job log */
+    #log-box { font-family: 'Courier New', monospace; font-size: 12px; background: #0d1117; color: #c9d1d9; border-radius: 10px; padding: 14px 16px; height: 280px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; line-height: 1.5; display: none; margin-top: 14px; }
+    #log-box.visible { display: block; }
+    .log-line-ok   { color: #56d364; }
+    .log-line-warn { color: #e3b341; }
+    .log-line-err  { color: #f85149; }
+    .log-line-info { color: #79c0ff; }
+
+    /* Status badge */
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; border-radius: 20px; padding: 3px 10px; }
+    .badge-idle    { background: #f3f4f6; color: #6b7280; }
+    .badge-running { background: #fef3c7; color: #d97706; }
+    .badge-ok      { background: #d1fae5; color: #059669; }
+    .badge-fail    { background: #fee2e2; color: #dc2626; }
+
+    /* Misc */
+    .info-text { font-size: 12px; color: #6b7280; line-height: 1.6; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: currentColor; }
+    .pulse { animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .divider { border: none; border-top: 1px solid #f3f4f6; margin: 16px 0; }
+    select, input[type=text], input[type=password] { font-family: inherit; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 700; background: #eef0f8; color: #2b3889; border-radius: 4px; padding: 1px 6px; }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<div class="topbar">
+  <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+  <nav class="tabs">
+    <a href="directory.html">Talent Directory</a>
+    <a href="company.html">Company Directory</a>
+    <a href="relationships.html">Relationships</a>
+    <a href="pathways.html">Pathways</a>
+    <a href="succession.html">Succession</a>
+  </nav>
+  <div class="topbar-right">
+    <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+    <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+      <button id="auth-btn"
+        style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+        onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+        Logout
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ── Report cache ──────────────────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-header">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 1.5 4.7" stroke="#2b3889" stroke-width="2" stroke-linecap="round"/><path d="M4 16.5V12H8" stroke="#2b3889" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="section-title">Report cache</div>
+      </div>
+      <div style="margin-left:auto;" id="job-badge"><span class="badge badge-idle"><span class="dot" style="color:#9ca3af"></span>Idle</span></div>
+    </div>
+    <div class="section-body">
+
+      <p class="info-text" style="margin-bottom:16px;">
+        Talent records are updated only by the monthly scheduled scan. This rebuilds the report caches
+        from PocketBase without changing any talent record.
+      </p>
+
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="push-only-btn" onclick="startPushOnly()" title="Rebuild report caches from PocketBase without changing talent records">
+          Refresh report cache
+        </button>
+        <button class="btn btn-danger btn-sm" id="cancel-btn" onclick="cancelJob()" style="display:none;">
+          ✕ Cancel
+        </button>
+      </div>
+
+      <!-- Live log -->
+      <div id="log-box"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;display:none;" id="log-footer">
+        <span id="log-status" style="font-size:11px;color:#6b7280;"></span>
+        <button class="btn btn-ghost btn-sm" onclick="clearLog()">Clear log</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="auth.js?v=7"></script>
+<script>
+  const ADMIN_API = '/admin-api';   // proxied by Caddy → admin_server.py:8099
+
+  // ── Auth gate ─────────────────────────────────────────────────────────────
+  (function() {
+    const id   = new URLSearchParams(location.search).get('id') || '';
+    const next = encodeURIComponent(location.pathname + location.search);
+    if (!pbIsLoggedIn()) {
+      location.replace('login.html?next=' + next);
+    }
+  })();
+
+  // ── Job control ───────────────────────────────────────────────────────────
+  let _pollTimer = null;
+  let _logLine   = 0;
+
+  function authHeaders() {
+    return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pbGetToken() };
+  }
+
+  async function startPushOnly() {
+    try {
+      const r = await fetch(`${ADMIN_API}/job/push`, { method: 'POST', headers: authHeaders(), body: '{}' });
+      const d = await r.json();
+      if (d.error) { alert(d.error); return; }
+      showLog();
+      startPolling();
+    } catch(e) { alert('Error: ' + e.message); }
+  }
+
+  async function cancelJob() {
+    await fetch(`${ADMIN_API}/job/cancel`, { method: 'POST', headers: authHeaders(), body: '{}' });
+  }
+
+  function showLog() {
+    _logLine = 0;
+    const box = document.getElementById('log-box');
+    box.innerHTML = '';
+    box.classList.add('visible');
+    document.getElementById('log-footer').style.display = 'flex';
+    document.getElementById('cancel-btn').style.display = 'inline-flex';
+    document.getElementById('push-only-btn').disabled = true;
+  }
+
+  function clearLog() {
+    document.getElementById('log-box').innerHTML = '';
+  }
+
+  function startPolling() {
+    if (_pollTimer) clearInterval(_pollTimer);
+    _pollTimer = setInterval(pollLog, 1500);
+    pollLog();
+  }
+
+  function classifyLine(line) {
+    const l = line.toLowerCase();
+    if (l.includes('error') || l.includes('failed') || l.includes('traceback')) return 'log-line-err';
+    if (l.includes('warn') || l.includes('skip')) return 'log-line-warn';
+    if (l.includes('✓') || l.includes('ok') || l.includes('done') || l.includes('success') || l.includes('pushed')) return 'log-line-ok';
+    if (l.includes('phase') || l.includes('running') || l.includes('starting') || l.startsWith('[')) return 'log-line-info';
+    return '';
+  }
+
+  async function pollLog() {
+    try {
+      const r = await fetch(`${ADMIN_API}/job/log?since=${_logLine}`, { headers: authHeaders() });
+      const d = await r.json();
+      const box = document.getElementById('log-box');
+
+      d.lines.forEach(line => {
+        const span = document.createElement('div');
+        const cls  = classifyLine(line);
+        if (cls) span.className = cls;
+        span.textContent = line;
+        box.appendChild(span);
+        _logLine++;
+      });
+
+      if (d.lines.length) box.scrollTop = box.scrollHeight;
+
+      // Update badge
+      const badge = document.getElementById('job-badge');
+      if (d.done) {
+        clearInterval(_pollTimer);
+        _pollTimer = null;
+        document.getElementById('cancel-btn').style.display   = 'none';
+        document.getElementById('push-only-btn').disabled     = false;
+        const ok   = d.rc === 0;
+        badge.innerHTML = ok
+          ? `<span class="badge badge-ok"><span class="dot" style="color:#059669"></span>Done</span>`
+          : `<span class="badge badge-fail"><span class="dot" style="color:#dc2626"></span>Failed (rc=${d.rc})</span>`;
+        document.getElementById('log-status').textContent = ok ? `Finished successfully.` : `Exited with code ${d.rc}.`;
+      } else {
+        badge.innerHTML = `<span class="badge badge-running"><span class="dot pulse" style="color:#d97706"></span>Running…</span>`;
+      }
+    } catch(e) { /* network hiccup — keep polling */ }
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Check job status on load
+    try {
+      const r  = await fetch(`${ADMIN_API}/job/status`, { headers: authHeaders() });
+      const d  = await r.json();
+      if (d.running) { showLog(); startPolling(); }
+    } catch(e) {}
+  });
+</script>
+</body>
+</html>

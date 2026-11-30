@@ -1,0 +1,8 @@
+{
+  "version": "entity-match:v1",
+  "max_candidates": 12,
+  "max_evidence": 8,
+  "max_quote_chars": 12000,
+  "honorifics": ["dr", "prof", "dato", "datuk", "tan sri", "tun", "datin", "ir", "haji", "hajah"],
+  "ai": {"enabled": false, "model": "", "token_budget": 0, "max_input_chars": 24000, "max_output_tokens": 1000, "prompt_version": "identity:v1", "schema_version": 1}
+}

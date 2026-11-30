@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>User Management — Talent Intel</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <link rel="stylesheet" href="users.css?v=2">
+  <script src="workspace.js?v=47" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intel</span></div>
+    <div class="topbar-right"><div><button id="auth-btn" type="button">Sign out</button></div></div>
+  </div>
+  <main class="wrap">
+    <header class="users-heading">
+      <div><h1>User Management <span id="users-count" class="users-count"></span></h1>
+        <p>Manage access to Talent Intel and set account passwords.</p></div>
+      <div class="users-toolbar">
+        <button type="button" id="users-refresh" class="users-button"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i> Refresh users</button>
+        <button type="button" id="user-add" class="users-button users-primary" disabled><i class="ph ph-user-plus" aria-hidden="true"></i> Add user</button>
+      </div>
+    </header>
+    <p id="users-notice" class="users-notice" role="status" aria-live="polite">Checking administrator access…</p>
+    <section class="users-card" id="users-content" aria-label="Current users" hidden>
+      <div class="users-table-scroll">
+        <table id="users-table">
+          <thead><tr><th scope="col">No.</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Email verified</th><th scope="col">Created</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="users-body"></tbody>
+        </table>
+      </div>
+      <div class="users-pagination">
+        <span id="users-range" aria-live="polite"></span>
+        <div><button type="button" id="users-prev" class="users-button" disabled>Previous</button><button type="button" id="users-next" class="users-button" disabled>Next</button></div>
+      </div>
+      <p class="users-note">Service accounts support automated workflows and are protected here. You cannot change your own role or remove your own account.</p>
+    </section>
+  </main>
+  <dialog id="user-dialog" aria-labelledby="user-dialog-title" aria-describedby="user-dialog-note">
+    <form id="user-form" autocomplete="off">
+      <h2 id="user-dialog-title"></h2>
+      <p id="user-target" class="users-dialog-target"></p>
+      <p id="user-dialog-note" class="users-note"></p>
+      <div class="users-form-grid">
+        <label id="field-name">Name<input id="user-name" name="account_name" type="text" maxlength="150" autocomplete="off" data-autofill-guard="off"></label>
+        <label id="field-email">Email<input id="user-email" name="account_email" type="email" maxlength="254" autocomplete="off" data-autofill-guard="off"></label>
+        <label id="field-role">Role<select id="user-role" name="role"><option value="user">User</option><option value="admin">Admin</option></select></label>
+        <label id="field-password">New password<input id="user-password" name="new_password" type="password" minlength="12" maxlength="72" autocomplete="new-password"></label>
+        <label id="field-confirm">Confirm password<input id="user-password-confirm" name="confirm_password" type="password" minlength="12" maxlength="72" autocomplete="new-password"></label>
+        <label id="field-remove-email" hidden>Type the account email to confirm removal<input id="user-remove-email" name="remove_confirmation" type="email" maxlength="254" autocomplete="off" data-autofill-guard="off" disabled></label>
+      </div>
+      <p id="dialog-error" class="users-form-error" role="alert"></p>
+      <div class="users-dialog-actions"><button type="button" id="user-cancel" class="users-button">Cancel</button><button type="submit" id="user-save" class="users-button users-primary">Save</button></div>
+    </form>
+  </dialog>
+  <script src="auth.js?v=7"></script>
+  <script src="users.js?v=2"></script>
+</body>
+</html>

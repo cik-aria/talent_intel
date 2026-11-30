@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="profile-facts.js?v=1"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talent Profile</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --line: #e2e5ec;
+      --accent: #2b3889;
+      --accent-light: #eef0f8;
+      --green: #50a241;
+      --green-light: #eef7ec;
+      --text: #0d0d0d;
+      --text-2: #404040;
+      --text-3: #7f7f7f;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Nav */
+    .top-nav { background: var(--surface); border-bottom: 1px solid var(--line); padding: 0 32px 0 32px; display: flex; align-items: stretch; justify-content: flex-end; font-size: 12px; color: var(--text-3); min-height: 48px; }
+    .dq-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+    /* Hero */
+    .hero { max-width: 1120px; margin: 0 auto; padding: 32px 32px 0; }
+    .hero-inner { display: flex; align-items: flex-start; gap: 28px; }
+    .hero-avatar { width: 132px; height: 132px; border-radius: 50%; flex-shrink: 0; background: linear-gradient(135deg, #2b3889 0%, #7c3aed 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 42px; font-weight: 800; letter-spacing: -0.02em; overflow: hidden; box-shadow: 0 8px 24px rgba(43,56,137,0.18); position: relative; }
+    .hero-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-avatar .photo-src { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.55); color: white; font-size: 8px; padding: 1px 4px; text-align: center; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .avatar-circle { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: white; flex-shrink: 0; background: var(--accent); }
+    .hero-text { flex: 1; min-width: 0; }
+    .honorific { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 4px; }
+    .hero-name { font-size: 36px; font-weight: 900; line-height: 1.1; color: var(--text); margin-bottom: 8px; font-family: 'Roboto', sans-serif; }
+    .hero-role { font-size: 17px; color: var(--text-2); margin-bottom: 5px; }
+    .hero-role strong { color: var(--text); font-weight: 600; }
+    .hero-location { font-size: 14px; color: var(--text-3); margin-bottom: 14px; }
+    .suited-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .suited-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-right: 2px; }
+    .tag { display: inline-block; border-radius: 999px; padding: 4px 13px; font-size: 14px; font-weight: 500; }
+    .tag-outline { border: 1px solid var(--line); color: var(--text-2); background: transparent; }
+    .tag-accent { background: var(--green-light); color: var(--green); border: 1px solid #b8deb2; }
+    .tag-avail-none { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .tag-avail-verylow { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+    .tag-avail-low { background: #fefce8; color: #ca8a04; border: 1px solid #fde68a; }
+    .tag-avail-medlow { background: #fffbeb; color: #d97706; border: 1px solid #fcd34d; }
+    .tag-avail-limited { background: #f9fafb; color: #6b7280; border: 1px solid #e5e7eb; }
+    .tag-avail-high { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .tag-avail-medium { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+
+    /* Stats strip — lives in nav bar */
+    .stats-strip { display: flex; gap: 0; border-left: 1px solid var(--line); }
+    .stat-cell { text-align: center; padding: 6px 18px; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; }
+    .stat-cell .val { font-size: 30px; font-weight: 800; color: var(--text); line-height: 1; }
+    .stat-cell .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-top: 5px; }
+
+
+    /* Content layout */
+    .content { max-width: 1120px; margin: 28px auto 48px; padding: 0 32px; display: grid; grid-template-columns: 1fr 360px; gap: 20px; }
+    @media (max-width: 860px) { .content { grid-template-columns: 1fr; } }
+
+    /* Section cards */
+    .section-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+    .section-header { display: flex; align-items: center; gap: 10px; padding: 13px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .section-bar { width: 3px; height: 18px; background: var(--green); border-radius: 2px; flex-shrink: 0; }
+    .section-num { font-size: 10px; font-weight: 800; color: var(--accent); letter-spacing: 0.1em; font-family: 'Roboto Condensed', sans-serif; }
+    .section-title-txt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text); }
+    .section-body { padding: 20px; }
+    .section-right-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-3); }
+
+    /* Career summary text */
+    .summary-text { font-size: 14px; line-height: 1.7; color: var(--text-2); }
+    .summary-text.collapsed { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .read-more { font-size: 12px; font-weight: 600; color: var(--green); cursor: pointer; margin-top: 10px; display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 0; }
+
+    /* Achievements */
+    .ach-item { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .ach-item:last-child { border-bottom: none; }
+    .ach-num { font-size: 11px; font-weight: 800; color: var(--green); min-width: 22px; padding-top: 2px; font-family: 'Roboto Condensed', sans-serif; }
+    .ach-text { font-size: 13px; line-height: 1.55; color: var(--text-2); }
+
+    /* Media/Published sub-box */
+    .sub-box { background: #faf9f7; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+    .sub-box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 6px; }
+    .sub-box-text { font-size: 12px; line-height: 1.5; color: var(--text-2); }
+
+    /* Risk */
+    .risk-none { color: #16a34a; }
+    .risk-low { color: #ca8a04; }
+    .risk-medium { color: #d97706; }
+    .risk-high { color: #dc2626; }
+    .risk-badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .risk-badge-none { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .risk-badge-low { background: #fefce8; color: #ca8a04; border: 1px solid #fde68a; }
+    .risk-badge-medium { background: #fff7ed; color: #d97706; border: 1px solid #fed7aa; }
+    .risk-badge-high { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+    /* Industry pills */
+    .ind-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--text-2); margin: 4px 4px 4px 0; }
+    .ind-pill .yrs { color: var(--text-3); font-size: 11px; }
+
+    /* Career Stats */
+    .stats-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stats-box { background: #faf9f7; border: 1px solid var(--line); border-radius: 8px; padding: 14px; text-align: center; }
+    .stats-box .v { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1; }
+    .stats-box .l { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-top: 4px; }
+
+    /* Timeline */
+    .tl-item { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; position: relative; }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot-row { display: flex; align-items: flex-start; gap: 12px; }
+    .tl-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+    .tl-dot.current { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    .tl-dot.past { background: transparent; border: 2px solid #d1d5db; }
+    .tl-body { flex: 1; min-width: 0; }
+    .tl-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .tl-role { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .tl-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; }
+    .tl-badge-exec { background: var(--accent-light); color: var(--accent); }
+    .tl-badge-board { background: #d1fae5; color: #065f46; }
+    .tl-badge-advisory { background: #fef3c7; color: #92400e; }
+    .tl-badge-gov { background: #dbeafe; color: #1e40af; }
+    .tl-org { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+    .tl-meta { font-size: 11px; color: var(--text-3); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .tl-current-badge { background: #d1fae5; color: #065f46; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tl-notes { font-size: 11px; color: var(--text-3); margin-top: 6px; line-height: 1.45; }
+
+    /* Quick-reading layout */
+    .hero-facts { font-size:14px; color:var(--text-2); margin:6px 0 8px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .hero-facts .tag { font-size:12px; padding:2px 10px; }
+    .hero-suited { font-size:13.5px; color:var(--text-2); }
+    .hero-suited .suited-label { margin-right:6px; }
+    .stats-wrap { max-width:1120px; margin:20px auto 0; padding:0 32px; }
+    #stats-strip { display:flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface); }
+    #stats-strip:empty { display:none; }
+    #stats-strip .stat-cell { flex:1 1 110px; }
+    #stats-strip .stat-cell:last-child { border-right:none; }
+    .role-row { display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+    .role-row:last-child { border-bottom:none; }
+    .role-main { flex:1; min-width:0; }
+    .role-title { font-size:14.5px; font-weight:600; color:var(--text); }
+    .role-org { font-size:13.5px; color:var(--text-2); }
+    .role-meta { display:flex; align-items:center; gap:10px; flex-shrink:0; font-size:12.5px; color:var(--text-3); white-space:nowrap; }
+    .role-src { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; }
+    .role-src:hover { text-decoration:underline; }
+    .role-list.past .role-row { padding:8px 0; align-items:baseline; }
+    .role-list.past .role-title { font-size:13.5px; font-weight:500; }
+    .role-years { width:78px; flex-shrink:0; font-size:12.5px; color:var(--text-3); font-variant-numeric:tabular-nums; }
+    .muted-note { font-size:13px; color:var(--text-3); margin:0; }
+    .thin-note { font-size:13.5px; line-height:1.6; color:var(--text-2); }
+    .sub-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+    .sub-grid:empty { display:none; }
+    .kv + .kv { margin-top:14px; }
+    .kv .sub-box-label { margin-bottom:6px; }
+    .kv-text { font-size:13.5px; color:var(--text-2); line-height:1.55; }
+    @media (max-width:640px) { .role-row { flex-wrap:wrap; } .role-meta { width:100%; } .role-years { width:auto; } }
+    a.back { text-decoration: none; font-size: 12px; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+    a.back:hover { color: var(--accent); }
+
+    .skill-pill { display: inline-block; background: var(--accent-light); color: var(--accent); border: 1px solid #c5cae9; border-radius: 4px; padding: 4px 12px; font-size: 12px; font-weight: 500; margin: 3px; }
+    .lang-pill { display: inline-block; background: var(--green-light); border: 1px solid #b8deb2; color: var(--green); border-radius: 4px; padding: 4px 12px; font-size: 12px; font-weight: 500; margin: 3px; }
+  </style>
+  <link rel="stylesheet" href="tailwind.css?v=1">
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+    <nav class="tabs">
+      <a href="directory.html">Talent Directory</a>
+      <a href="company.html">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="succession.html">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn"
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+          onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page context bar: this person's data quality, LinkedIn, edit/print/relationships -->
+  <nav class="top-nav">
+    <div style="display:flex;align-items:center;gap:14px;padding: 0 4px;">
+      <span id="nav-dq"></span>
+      <span id="nav-updated" style="color:var(--text-3)"></span>
+      <span id="nav-linkedin"></span>
+      <button onclick="window.print()" style="display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:6px;padding:4px 11px;font-size:11px;font-weight:600;color:var(--text-2);background:white;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--text-2)'">
+        <svg width="12" height="12" fill="none" viewBox="0 0 20 20"><path d="M5 7V3h10v4M5 15H3a1 1 0 01-1-1V9a1 1 0 011-1h14a1 1 0 011 1v5a1 1 0 01-1 1h-2M5 11h10v6H5v-6z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Print / PDF
+      </button>
+      <a id="nav-relationships" href="#" target="_blank" style="display:none;align-items:center;gap:5px;border:1px solid #7c3aed;border-radius:6px;padding:4px 11px;font-size:11px;font-weight:600;color:#7c3aed;background:#f5f3ff;text-decoration:none;transition:all 0.15s;"
+        onmouseover="this.style.background='#ede9fe'" onmouseout="this.style.background='#f5f3ff'">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="5" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="19" r="2" stroke="currentColor" stroke-width="1.8"/><path d="M7 11l10-5M7 13l10 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Relationships
+      </a>
+    </div>
+  </nav>
+  <style>
+    @media print {
+      .topbar, .top-nav, #loading { display: none !important; }
+      body { background: white; }
+      .content { display: block !important; }
+      .section-card { break-inside: avoid; }
+    }
+  </style>
+
+  <div id="loading" style="text-align:center;padding:80px;color:var(--text-3);font-size:14px;">Loading profile...</div>
+
+  <div id="content" style="display:none;">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-avatar" id="hero-avatar"><img src="assets/profile-placeholder.svg" alt="Profile placeholder"></div>
+        <div class="hero-text">
+          <div class="honorific" id="honorific"></div>
+          <div class="hero-name" id="full-name"></div>
+          <div class="hero-role" id="role-org"></div>
+          <div class="hero-facts" id="hero-facts"></div>
+          <div class="hero-suited" id="hero-suited"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats: counted from the role list so they always agree with it -->
+    <div class="stats-wrap"><div id="stats-strip"></div></div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- LEFT: who they are now, then where they've been -->
+      <div>
+        <div class="section-card" id="sec-summary">
+          <div class="section-header"><span class="section-title-txt">Career Summary</span></div>
+          <div class="section-body">
+            <div class="summary-text collapsed" id="summary-text"></div>
+            <button class="read-more" id="read-more-btn" onclick="toggleSummary()">Read more ▾</button>
+          </div>
+        </div>
+
+        <div class="section-card" id="sec-current">
+          <div class="section-header" style="justify-content:space-between;">
+            <span class="section-title-txt">Current roles</span><span class="section-right-label" id="current-count"></span>
+          </div>
+          <div class="section-body role-list" id="current-roles"></div>
+        </div>
+
+        <div class="section-card" id="sec-past">
+          <div class="section-header" style="justify-content:space-between;">
+            <span class="section-title-txt">Past roles</span><span class="section-right-label" id="past-count"></span>
+          </div>
+          <div class="section-body role-list past" id="past-roles"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: background detail, each card only when there is something real to show -->
+      <div>
+        <div class="section-card" id="sec-thin">
+          <div class="section-body thin-note">Background details not yet researched — roles are verified from official sources.</div>
+        </div>
+
+        <div class="section-card" id="sec-risk">
+          <div class="section-header"><span class="section-title-txt">Risk Profile</span></div>
+          <div class="section-body">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+              <span id="risk-badge"></span>
+              <span style="font-size:12px;color:var(--text-3);" id="risk-scan-date"></span>
+            </div>
+            <div style="font-size:13px;line-height:1.6;color:var(--text-2);" id="risk-notes-text"></div>
+          </div>
+        </div>
+
+        <div class="section-card" id="sec-industry">
+          <div class="section-header"><span class="section-title-txt">Industry Experience</span></div>
+          <div class="section-body" id="industry-pills"></div>
+        </div>
+
+        <div class="section-card" id="sec-achievements">
+          <div class="section-header"><span class="section-title-txt">Notable Achievements</span></div>
+          <div class="section-body">
+            <div id="achievements-list"></div>
+            <div class="sub-grid" id="achievement-extras"></div>
+          </div>
+        </div>
+
+        <div class="section-card" id="sec-edu">
+          <div class="section-header"><span class="section-title-txt">Education &amp; Qualifications</span></div>
+          <div class="section-body" id="edu-body"></div>
+        </div>
+
+        <div class="section-card" id="sec-skills">
+          <div class="section-header"><span class="section-title-txt">Skills &amp; Languages</span></div>
+          <div class="section-body" id="skills-body"></div>
+        </div>
+
+        <div class="section-card" id="sec-papers" style="display:none">
+          <div class="section-header"><span class="section-title-txt">Appears in talent sourcing papers</span></div>
+          <div class="section-body" id="papers-body"></div>
+        </div>
+      </div>
+    </div><!-- /content -->
+
+  </div><!-- /#content -->
+
+  <script>
+    const COLORS = ['#3b3a8e','#1e6b5e','#6b3a8e','#8e3a4a','#3a5e8e','#6b5e1e','#1e3a6b'];
+    function avatarColor(name) {
+      let h = 0;
+      for (let c of (name||'X')) h = c.charCodeAt(0) + ((h<<5)-h);
+      return COLORS[Math.abs(h) % COLORS.length];
+    }
+    function initials(name) {
+      const p = (name||'').trim().split(/\s+/);
+      return p.length >= 2 ? (p[0][0]+p[1][0]).toUpperCase() : (p[0]||'X')[0].toUpperCase();
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function availTagClass(a) {
+      return { 'None':'tag-avail-none','Very Low':'tag-avail-verylow','Low':'tag-avail-low','Med-Low':'tag-avail-medlow','Limited':'tag-avail-limited','High':'tag-avail-high','Medium':'tag-avail-medium' }[a] || 'tag-avail-limited';
+    }
+    function tlBadgeClass(cat) {
+      return { executive:'tl-badge-exec', board:'tl-badge-board', advisory:'tl-badge-advisory', government:'tl-badge-gov' }[(cat||'').toLowerCase()] || 'tl-badge-exec';
+    }
+    function riskBadgeClass(r) {
+      return { none:'risk-badge-none', low:'risk-badge-low', medium:'risk-badge-medium', high:'risk-badge-high' }[(r||'').toLowerCase()] || 'risk-badge-low';
+    }
+    function dqColor(dq) {
+      const d = (dq||'').toLowerCase();
+      if (d==='high') return '#16a34a';
+      if (d==='medium') return '#d97706';
+      return '#dc2626';
+    }
+
+    let summaryExpanded = false;
+    function toggleSummary() {
+      summaryExpanded = !summaryExpanded;
+      const el = document.getElementById('summary-text');
+      const btn = document.getElementById('read-more-btn');
+      if (summaryExpanded) {
+        el.classList.remove('collapsed');
+        btn.textContent = 'Show less ▴';
+      } else {
+        el.classList.add('collapsed');
+        btn.textContent = 'Read more ▾';
+      }
+    }
+
+
+
+    let _person = null;
+    let _pbId   = null;
+
+    // Talent sourcing papers this person is a candidate in. Quietly absent when there are none or the feature is not set up.
+    async function showPapers(id) {
+      try {
+        const q = encodeURIComponent('member_ids ~ "' + String(id).replace(/[^A-Za-z0-9_-]/g, '') + '"');
+        const r = await fetch(`${PB_URL}/api/collections/board_papers/records?perPage=20&sort=-updated&fields=id,title,role,status&filter=${q}`,
+          {headers: {Authorization: 'Bearer ' + pbGetToken()}, cache: 'no-store'});
+        if (!r.ok) return;
+        const items = (await r.json()).items || [];
+        if (!items.length) return;
+        const body = document.getElementById('papers-body');
+        body.replaceChildren(...items.map(p => {
+          const row = document.createElement('div'); row.style.margin = '6px 0';
+          const a = document.createElement('a'); a.href = 'reports.html?id=' + encodeURIComponent(p.id); a.textContent = p.title;
+          row.append(a, document.createTextNode(' · ' + (p.role || '') + ' · ' + (p.status === 'final' ? 'Final' : 'Draft')));
+          return row;
+        }));
+        document.getElementById('sec-papers').style.display = '';
+      } catch { /* the profile does not depend on papers */ }
+    }
+
+    function render(p) {
+      // Nav
+      const conf = p.extraction_confidence ? Math.round(p.extraction_confidence * 100) : null;
+      document.getElementById('nav-dq').innerHTML = `<span class="dq-dot" style="background:${dqColor(p.data_quality)}"></span><span style="font-weight:600;text-transform:uppercase;letter-spacing:0.05em;font-size:11px;color:${dqColor(p.data_quality)}">Data Quality: ${(p.data_quality||'Not rated').toUpperCase()}${conf?' ('+conf+'%)':''}</span>`;
+      const upd = talentLatestUpdated(p);
+      document.getElementById('nav-updated').textContent = upd ? '· Updated: ' + upd : '';
+      document.getElementById('nav-linkedin').innerHTML = p.source_linkedin
+        ? `<a href="${esc(/^https?:\/\//i.test(p.source_linkedin) ? p.source_linkedin : '#')}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;font-size:11px;text-decoration:none;">LinkedIn ↗</a>`
+        : '';
+
+      // Relationship map link
+      // By id, so the page loads only this person's network (not the whole graph by name).
+      const relUrl = 'relationships.html?person=' + encodeURIComponent(p.slug);
+      document.getElementById('nav-relationships').href = relUrl;
+      document.getElementById('nav-relationships').style.display = 'inline-flex';
+      // The header's Ask TALIA button asks about this person (workspace.js may load after this).
+      window.TALIA_CONTEXT = ['Ask TALIA about this person', `Tell me about ${p.full_name}${p.current_primary_org ? ' (' + p.current_primary_org + ')' : ''}: current roles, career history and board links.`];
+      if (window.setTaliaContext) window.setTaliaContext(...window.TALIA_CONTEXT);
+
+      // Use a consistent local placeholder; profile data is retained in PocketBase.
+      document.getElementById('hero-avatar').innerHTML = '<img src="assets/profile-placeholder.svg" alt="Profile placeholder">';
+      document.getElementById('honorific').textContent = p.honorifics || '';
+      document.getElementById('full-name').textContent = p.full_name;
+      document.getElementById('role-org').innerHTML = p.current_primary_role
+        ? `<strong>${esc(p.current_primary_role)}</strong>${p.current_primary_org ? ' · ' + esc(p.current_primary_org) : ''}`
+        : esc(p.current_primary_org || '');
+
+      // Facts as one plain line; availability is the only coloured pill.
+      // The stored age is valid for age_valid_year; bring it forward when that year has passed, and say where it came from.
+      const thisYear = new Date().getFullYear(), validYear = +p.age_valid_year || 0;
+      const birth = talentBirthDate(p.date_of_birth);
+      const age = talentAge(p);
+      let ageHtml = '';
+      if (age !== null) {
+        const note = birth ? 'Calculated from date of birth' : +p.age_printed > 0 && +p.age_source_year > 0
+          ? `Printed as ${p.age_printed} in a ${p.age_source_year} source` + (validYear && validYear < thisYear ? `, brought forward to ${thisYear}` : validYear > +p.age_source_year ? `, brought forward to ${validYear}` : '')
+          : 'The date of the source for this age was not recorded';
+        ageHtml = `<span title="${esc(note)}" style="border-bottom:1px dotted #94a3b8;cursor:help">${birth ? '' : '~'}${age}</span>`;
+      }
+      const facts = [ageHtml, birth ? 'Date of birth: ' + esc(birth.label) : '', ...[p.gender, p.nationality, p.career_stage, p.location,
+        p.public_presence_level ? 'Public presence: ' + p.public_presence_level : ''].filter(Boolean).map(esc)].filter(Boolean);
+      const norm = p.availability_normalized || (p.availability_signal||'').split('(')[0].trim();
+      document.getElementById('hero-facts').innerHTML = facts.join(' · ') +
+        (norm ? ` <span class="tag ${availTagClass(norm)}">${esc('Availability: ' + (p.availability_signal||norm))}</span>` : '');
+      if (birth) {
+        try {
+          const source = new URL(p.date_of_birth_evidence?.fact?.source_url || '');
+          if (source.protocol === 'https:' && !source.username && !source.password) {
+            const link = document.createElement('a');
+            link.id = 'birth-source'; link.href = source.href; link.target = '_blank';
+            link.rel = 'noopener noreferrer'; link.textContent = 'DOB source ↗';
+            document.getElementById('hero-facts').append(' · ', link);
+          }
+        } catch { /* Missing or invalid source URL: keep the verified date visible. */ }
+      }
+      const suited = p.suited_for || [];
+      document.getElementById('hero-suited').innerHTML = suited.length
+        ? `<span class="suited-label">Suited for</span> ${suited.map(esc).join(' · ')}` : '';
+
+      // Roles: current first (newest first), then past. Unknown years stay blank rather than "?".
+      const byNewest = (a, b) => (b.year_from||0) - (a.year_from||0);
+      const roles = p.roles || [];
+      const current = roles.filter(r => r.is_current).sort(byNewest);
+      const past = roles.filter(r => !r.is_current).sort((a, b) => (b.year_to||b.year_from||0) - (a.year_to||a.year_from||0));
+      const sourceLink = r => /^https?:\/\//.test(r.source || '')
+        ? `<a class="role-src" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer" title="${esc(r.source)}">Source ↗</a>` : '';
+      const badge = r => r.role_category ? `<span class="tl-badge ${tlBadgeClass(r.role_category)}">${esc(r.role_category)}</span>` : '';
+      document.getElementById('current-count').textContent = current.length || '';
+      document.getElementById('current-roles').innerHTML = current.length
+        ? current.map(r => `<div class="role-row">
+            <div class="role-main"><div class="role-title">${esc(r.role_title)}</div><div class="role-org">${esc(r.organization)}</div></div>
+            <div class="role-meta">${badge(r)}${r.year_from ? `<span>since ${r.year_from}</span>` : ''}${sourceLink(r)}</div>
+          </div>`).join('')
+        : '<p class="muted-note">No current role on record.</p>';
+      document.getElementById('sec-past').style.display = past.length ? '' : 'none';
+      document.getElementById('past-count').textContent = past.length || '';
+      document.getElementById('past-roles').innerHTML = past.map(r => {
+        const years = r.year_from && r.year_to ? `${r.year_from}–${r.year_to}` : (r.year_to || r.year_from || '');
+        return `<div class="role-row"><span class="role-years">${years}</span>
+          <div class="role-main"><span class="role-title">${esc(r.role_title)}</span> · <span class="role-org">${esc(r.organization)}</span></div>
+          <div class="role-meta">${sourceLink(r)}</div></div>`;
+      }).join('');
+
+      // Stats strip, counted from the roles; figures that are unknown are left out, not shown as 0.
+      const orgs = new Set(roles.map(r => r.org_id || r.organization).filter(Boolean)).size;
+      const cells = [
+        [p.years_total_experience > 0 ? p.years_total_experience : null, 'Yrs experience'],
+        [current.length, current.length === 1 ? 'Current role' : 'Current roles'],
+        [past.length || null, past.length === 1 ? 'Past role' : 'Past roles'],
+        [orgs || null, orgs === 1 ? 'Organisation' : 'Organisations'],
+        [p.longest_tenure_years > 0 ? p.longest_tenure_years : null, 'Longest tenure (yrs)'],
+        [p.last_job_change_year || null, 'Last change'],
+      ].filter(([v]) => v !== null && v !== '');
+      document.getElementById('stats-strip').innerHTML = cells.map(([v, l]) =>
+        `<div class="stat-cell"><div class="val">${esc(String(v))}</div><div class="lbl">${l}</div></div>`).join('');
+
+      // Summary
+      const sum = (p.career_trajectory_summary||'').trim();
+      document.getElementById('summary-text').textContent = sum;
+      document.getElementById('sec-summary').style.display = sum ? '' : 'none';
+      if (sum.length < 300) document.getElementById('read-more-btn').style.display = 'none';
+
+      // Placeholder text the generator wrote when it had nothing is treated as empty.
+      const EMPTY = /^(none identified|not available|n\/a|none|unknown|-)$/i;
+      const real = v => { const t = (v || '').trim(); return t && !EMPTY.test(t) && !/estimated/i.test(t) ? t : ''; };
+      // Re-case only text written all in one case; mixed-case text ("CPA Australia", "MBA") is left alone.
+      const toTitleCase = s => {
+        const t = s || '';
+        return t === t.toLowerCase() || t === t.toUpperCase()
+          ? t.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()) : t;
+      };
+
+      // Achievements, without generic lines such as "40+ years industry experience".
+      const achLines = (p.notable_achievements||'').split('\n').map(l => l.replace(/^[-•*\d.]\s*/, '').trim())
+        .filter(l => l && !/^\d+\+?\s*years?\b/i.test(l) && !EMPTY.test(l));
+      const extras = [['Media visibility', real(p.media_visibility)], ['Published works', real(p.published_works)]].filter(([, v]) => v);
+      document.getElementById('achievements-list').innerHTML = achLines.map((l, i) =>
+        `<div class="ach-item"><span class="ach-num">${String(i+1).padStart(2,'0')}</span><span class="ach-text">${esc(l)}</span></div>`).join('');
+      document.getElementById('achievement-extras').innerHTML = extras.map(([k, v]) =>
+        `<div class="sub-box"><div class="sub-box-label">${k}</div><div class="sub-box-text">${esc(v)}</div></div>`).join('');
+      document.getElementById('sec-achievements').style.display = achLines.length || extras.length ? '' : 'none';
+
+      // Industry
+      const inds = p.industry_experience || [];
+      const rawParts = (p.industry_experience_raw||'').split(',');
+      document.getElementById('industry-pills').innerHTML = inds.map((ind, i) => {
+        const yrs = (rawParts[i] || '').match(/(\d+)/);
+        return `<span class="ind-pill">${esc(ind)}${yrs ? ' <span class="yrs">· '+yrs[1]+'y</span>' : ''}</span>`;
+      }).join('');
+      document.getElementById('sec-industry').style.display = inds.length ? '' : 'none';
+
+      // Risk
+      const risk = (p.risk_level||'').trim(), riskNotes = (p.risk_notes||'').trim();
+      document.getElementById('sec-risk').style.display = risk || riskNotes ? '' : 'none';
+      if (risk || riskNotes) {
+        document.getElementById('risk-badge').innerHTML = risk
+          ? `<span class="risk-badge ${riskBadgeClass(risk)}">${esc(risk.toUpperCase())} RISK</span>`
+          : '<span class="risk-badge risk-badge-low">UNASSESSED</span>';
+        document.getElementById('risk-scan-date').textContent = p.risk_scanned_date ? 'Scanned: ' + p.risk_scanned_date.slice(0,10) : '';
+        document.getElementById('risk-notes-text').textContent = riskNotes;
+      }
+
+      // Education & qualifications (speculative "(estimated)" entries are left out)
+      const quals = real(p.key_qualifications);
+      const edu = [['Education', real(p.education_summary)], ['Key qualifications', quals && toTitleCase(quals)]].filter(([, v]) => v);
+      document.getElementById('edu-body').innerHTML = edu.map(([k, v]) =>
+        `<div class="kv"><div class="sub-box-label">${k}</div><div class="kv-text">${esc(v)}</div></div>`).join('');
+      document.getElementById('sec-edu').style.display = edu.length ? '' : 'none';
+
+      // Skills & languages
+      const skills = p.core_skills || [], langs = p.languages || [];
+      document.getElementById('skills-body').innerHTML =
+        (skills.length ? `<div class="kv"><div class="sub-box-label">Core skills</div>${skills.map(x => `<span class="skill-pill">${esc(toTitleCase(x))}</span>`).join('')}</div>` : '') +
+        (langs.length ? `<div class="kv"><div class="sub-box-label">Languages</div>${langs.map(x => `<span class="lang-pill">${esc(toTitleCase(x))}</span>`).join('')}</div>` : '');
+      document.getElementById('sec-skills').style.display = skills.length || langs.length ? '' : 'none';
+
+      // Thin record: one plain note instead of a column of empty boxes.
+      const hasBackground = sum || inds.length || achLines.length || extras.length || edu.length || skills.length || langs.length || risk || riskNotes;
+      document.getElementById('sec-thin').style.display = hasBackground ? 'none' : '';
+    }
+  </script>
+  <script src="auth.js?v=7"></script>
+  <script>
+    // Init profile load — runs after auth.js is guaranteed loaded
+    (function () {
+      if (!pbIsLoggedIn()) {
+        location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+        return;
+      }
+      const id = new URLSearchParams(location.search).get('id');
+      if (!id) {
+        document.getElementById('loading').textContent = 'No profile ID specified.';
+        return;
+      }
+      pbFindBySlug(id).then(async rec => {
+        if (!rec) rec = await pbFindById(id);
+        if (!rec) { document.getElementById('loading').textContent = 'Profile not found.'; return; }
+        _person = rec;
+        _pbId   = rec.id;
+        render(rec);
+        showPapers(rec.id);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+        document.title = rec.full_name + ' — Talent Profile';
+      }).catch(err => {
+        console.error('Profile load error:', err);
+        document.getElementById('loading').textContent = 'Failed to load profile.';
+      });
+
+      document.addEventListener('profileEdited', e => {
+        Object.assign(_person, e.detail);
+        render(_person);
+      });
+    })();
+  </script>
+</body>
+</html>

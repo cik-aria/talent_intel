@@ -1,0 +1,13 @@
+{
+  "_comment": "Example only. Add your own companies.",
+  "ORG00001": {
+    "company": "Example Company",
+    "type": "Example",
+    "pages": [
+      {
+        "url": "https://example.org/leadership",
+        "scope": "both"
+      }
+    ]
+  }
+}

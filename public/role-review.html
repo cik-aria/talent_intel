@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Role Decisions — Talent Intelligence</title>
+  <link rel="preload" href="fonts/roboto-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Roboto', system-ui, sans-serif; background: #f4f5f7; color: #0d0d0d; min-height: 100vh; }
+
+    .page { max-width: 980px; margin: 0 auto; padding: 28px 20px 120px; }
+
+    .card { background: white; border-radius: 12px; border: 1px solid #e2e5ec; overflow: hidden; margin-bottom: 16px; }
+    .card-header { padding: 14px 22px; border-bottom: 1px solid #e2e5ec; display: flex; align-items: center; gap: 10px; background: #fafbff; }
+    .card-bar { width: 3px; height: 16px; border-radius: 2px; background: #2b3889; flex-shrink: 0; }
+    .card-header-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #2b3889; }
+    .card-body { padding: 20px 22px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7f7f7f; }
+    input[type=text], input[type=date], input[type=url], select, textarea {
+      width: 100%; border: 1.5px solid #e2e5ec; border-radius: 8px; padding: 9px 12px;
+      font-size: 13px; font-family: inherit; outline: none; background: white; color: #0d0d0d;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #2b3889; box-shadow: 0 0 0 3px rgba(43,56,137,0.10); }
+    textarea { resize: vertical; min-height: 56px; }
+    input.invalid, select.invalid { border-color: #dc2626; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 9px 16px;
+           font-size: 13px; font-weight: 700; cursor: pointer; border: 1.5px solid transparent; }
+    .btn-primary { background: #2b3889; color: white; }
+    .btn-primary:hover { background: #1e2a6b; }
+    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-outline { background: white; border-color: #e2e5ec; color: #0d0d0d; }
+    .btn-outline:hover { border-color: #2b3889; color: #2b3889; }
+    .btn-danger { background: white; border-color: #fca5a5; color: #dc2626; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-small { padding: 5px 10px; font-size: 11px; }
+
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+             font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge-pending { background: #f3f4f6; color: #6b7280; }
+    .badge-decided { background: #eef0f8; color: #2b3889; }
+    .badge-reject  { background: #fef2f2; color: #dc2626; }
+    .badge-board   { background: #ede9fe; color: #6d28d9; }
+    .badge-management { background: #dbeafe; color: #1d4ed8; }
+
+    .row-card { border: 1.5px solid #e2e5ec; border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+    .row-card.decided { border-color: #c7d2fe; }
+    .row-head { padding: 12px 16px; background: #fafbff; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .row-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row-person { font-size: 14px; font-weight: 800; color: #0d0d0d; }
+    .row-body { padding: 16px; display: none; }
+    .row-body.open { display: block; }
+
+    .evidence-box { background: #f9fafb; border: 1px solid #eef0f4; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 12px; color: #404040; }
+    .evidence-box a { color: #2b3889; }
+    .before-roles-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .before-role-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border: 1.5px solid #e2e5ec; border-radius: 8px; font-size: 12px; cursor: default; }
+    .before-role-item.selectable { cursor: pointer; }
+    .before-role-item.selected { border-color: #2b3889; background: #f5f6ff; }
+    .before-role-item input[type=radio] { margin-top: 2px; accent-color: #2b3889; }
+
+    .evidence-url-row { display: flex; gap: 8px; margin-bottom: 6px; }
+    .evidence-url-row input { flex: 1; }
+
+    .preview-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 12px; font-size: 11px; font-family: ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; color: #166534; margin-top: 10px; }
+    .error-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #b91c1c; margin-top: 10px; }
+    .error-box ul { margin: 4px 0 0 18px; }
+
+    .summary-bar { position: sticky; bottom: 0; background: white; border-top: 1px solid #e2e5ec;
+                   padding: 14px 22px; display: flex; align-items: center; justify-content: space-between;
+                   box-shadow: 0 -4px 16px rgba(0,0,0,0.06); border-radius: 12px 12px 0 0; margin: 0 -20px; gap: 14px; flex-wrap: wrap; }
+    .summary-count { font-size: 12px; color: #404040; font-weight: 600; }
+
+    .log-box { display: none; background: #0d1030; border-radius: 8px; padding: 12px 14px; font-family: ui-monospace, monospace;
+               font-size: 11px; max-height: 260px; overflow-y: auto; margin-top: 12px; }
+    .log-box.visible { display: block; }
+    .log-line { color: #d1d5db; padding: 1px 0; }
+    .log-line-err  { color: #f87171; }
+    .log-line-warn { color: #fbbf24; }
+    .log-line-ok   { color: #4ade80; }
+    .log-line-info { color: #93c5fd; }
+
+    .pending-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1.5px solid #e2e5ec; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+    .empty-note { color: #7f7f7f; font-size: 12px; padding: 10px 0; }
+    .not-observed-note { font-size: 11px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 8px 10px; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span><span class="brand-sub" style="margin-left:6px;">Role Decisions</span></div>
+    <nav class="tabs">
+      <a href="directory.html">Talent Directory</a>
+      <a href="company.html">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="succession.html">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;border:none;">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="card">
+      <div class="card-header"><div class="card-bar"></div><div class="card-header-title">1. Choose an identity decision ready for role review</div></div>
+      <div class="card-body">
+        <div id="pending-list"><div class="empty-note">Loading…</div></div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-outline btn-small" onclick="loadPendingDecisions()">Refresh list</button>
+        </div>
+        <div style="margin-top:16px; border-top:1px solid #eef0f4; padding-top:16px;">
+          <label>Or load a saved role-decision template (JSON) from disk</label>
+          <input type="file" id="file-input" accept="application/json" style="margin-top:8px;">
+        </div>
+      </div>
+    </div>
+
+    <div id="editor" style="display:none;">
+      <div class="card">
+        <div class="card-header"><div class="card-bar"></div><div class="card-header-title">2. Reviewer</div></div>
+        <div class="card-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Your name / email</label>
+              <input type="text" id="reviewer-name" placeholder="e.g. Jane Doe" oninput="onReviewerChange()" autocomplete="off">
+            </div>
+            <div class="field">
+              <label>Organisation</label>
+              <input type="text" id="org-id-display" disabled autocomplete="off">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="not-observed-panel"></div>
+      <div class="card">
+        <div class="card-header"><div class="card-bar"></div><div class="card-header-title">3. Candidate role decisions</div></div>
+        <div class="card-body" id="rows-container"></div>
+      </div>
+    </div>
+
+    <div id="log-panel" class="card" style="display:none;">
+      <div class="card-header"><div class="card-bar"></div><div class="card-header-title">Job output</div></div>
+      <div class="card-body">
+        <div id="job-log" class="log-box"></div>
+        <div id="job-result" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-bar" id="summary-bar" style="display:none;">
+    <div class="summary-count" id="summary-count"></div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#404040; text-transform:none; letter-spacing:0;">
+        <input type="checkbox" id="dry-run-toggle" style="accent-color:#2b3889;"> Dry run (record + live-check only)
+      </label>
+      <button class="btn btn-outline" onclick="downloadJSON()">Download JSON</button>
+      <button class="btn btn-primary" id="apply-btn" onclick="submitApply()">Record &amp; Apply</button>
+    </div>
+  </div>
+
+  <script src="auth.js?v=7"></script>
+  <script>
+    const ADMIN_API = '/admin-api';
+    let currentTemplate = null;
+    let personCache = {};
+    let openRowIndex = null;
+    let pollTimer = null;
+    let logLine = 0;
+
+    function authHeaders() {
+      return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pbGetToken() };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!pbIsLoggedIn()) {
+        location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+        return;
+      }
+      loadPendingDecisions();
+      document.getElementById('file-input').addEventListener('change', onFileChosen);
+    });
+
+    // ── Step 1: pick a decision ────────────────────────────────────────────────
+
+    async function loadPendingDecisions() {
+      const box = document.getElementById('pending-list');
+      box.innerHTML = '<div class="empty-note">Loading…</div>';
+      try {
+        const r = await fetch(`${ADMIN_API}/role-decisions/pending`, { headers: authHeaders() });
+        if (r.status === 401 || r.status === 403) { box.innerHTML = '<div class="empty-note">Not authorised — an admin-role account is required.</div>'; return; }
+        const d = await r.json();
+        const decisions = d.decisions || [];
+        if (!decisions.length) { box.innerHTML = '<div class="empty-note">No identity decisions are currently waiting for role review.</div>'; return; }
+        box.innerHTML = decisions.map((dec, i) => `
+          <div class="pending-item">
+            <div>
+              <div style="font-weight:700;">${esc(dec.org_id || 'Unknown org')}</div>
+              <div style="font-size:11px;color:#7f7f7f;">Identity-reviewed by ${esc(dec.reviewer || 'unknown')} · ${esc(fmtDMY(dec.created_at) || dec.created_at || '')}</div>
+            </div>
+            <button class="btn btn-primary btn-small" onclick="loadTemplateFor(${i})">Load</button>
+          </div>`).join('');
+        window._pendingDecisions = decisions;
+      } catch (e) {
+        box.innerHTML = '<div class="empty-note">Could not reach the admin server: ' + esc(e.message) + '</div>';
+      }
+    }
+
+    async function loadTemplateFor(index) {
+      const dec = window._pendingDecisions[index];
+      try {
+        const r = await fetch(`${ADMIN_API}/role-decisions/template`, {
+          method: 'POST', headers: authHeaders(), body: JSON.stringify({ decision_path: dec.decision_path })
+        });
+        const d = await r.json();
+        if (!r.ok) { alert(d.error || 'Could not generate the role-decision template.'); return; }
+        setTemplate(d);
+      } catch (e) { alert('Error: ' + e.message); }
+    }
+
+    function onFileChosen(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { setTemplate(JSON.parse(reader.result)); }
+        catch (e) { alert('That file is not valid JSON.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function setTemplate(template) {
+      currentTemplate = template;
+      document.getElementById('reviewer-name').value = template.reviewer || '';
+      document.getElementById('org-id-display').value = template.rows[0]?.org_id || '';
+      document.getElementById('editor').style.display = 'block';
+      document.getElementById('summary-bar').style.display = 'flex';
+      renderNotObserved();
+      renderAllRows();
+      resolvePersonNames();
+      document.getElementById('editor').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function onReviewerChange() {
+      currentTemplate.reviewer = document.getElementById('reviewer-name').value;
+    }
+
+    // ── Person name resolution (read-only PocketBase lookups, best-effort) ─────
+
+    async function resolvePersonNames() {
+      const ids = [...new Set(currentTemplate.rows.map(r => r.person_ref))];
+      for (const id of ids) {
+        if (personCache[id]) continue;
+        try {
+          const r = await fetch(`${PB_URL}/api/collections/people/records/${id}`, { headers: { Authorization: 'Bearer ' + pbGetToken() } });
+          if (r.ok) personCache[id] = await r.json();
+        } catch { /* best-effort display only */ }
+        const el = document.getElementById('person-name-' + id);
+        if (el && personCache[id]) el.textContent = personCache[id].full_name;
+      }
+    }
+
+    // ── Row rendering ───────────────────────────────────────────────────────────
+
+    const ROLE_CATEGORY_LABEL = { board: 'Board', executive: 'Executive' };
+
+    function renderNotObserved() {
+      const panel = document.getElementById('not-observed-panel');
+      const list = currentTemplate.not_observed_reference || [];
+      if (!list.length) { panel.innerHTML = ''; return; }
+      panel.innerHTML = `
+        <div class="card"><div class="card-body">
+          <div class="not-observed-note">
+            <strong>Not observed on this source (${list.length}):</strong> absence alone is never grounds
+            to end a role. Listed for awareness only — ending a role still requires explicit
+            departure evidence recorded against a specific candidate above.
+          </div>
+        </div></div>`;
+    }
+
+    function renderAllRows() {
+      const container = document.getElementById('rows-container');
+      container.innerHTML = currentTemplate.rows.map((row, i) => rowCardHTML(row, i)).join('');
+      currentTemplate.rows.forEach((_, i) => updateRowValidation(i));
+      updateSummary();
+    }
+
+    function rowCardHTML(row, i) {
+      const decided = row.action && row.action !== 'pending';
+      const section = row.source_row?.section || '';
+      const badgeClass = section === 'board' ? 'badge-board' : 'badge-management';
+      return `
+        <div class="row-card ${decided ? 'decided' : ''}" id="row-card-${i}">
+          <div class="row-head" onclick="toggleRow(${i})" style="cursor:pointer;">
+            <div class="row-head-left">
+              <span class="row-person" id="person-name-${row.person_ref}">${esc(row.person_ref)}</span>
+              ${section ? `<span class="badge ${badgeClass}">${esc(section)}</span>` : ''}
+              <span class="badge ${decided ? 'badge-decided' : 'badge-pending'}">${decided ? esc(row.action) : 'pending'}</span>
+            </div>
+            <div style="font-size:11px;color:#7f7f7f;">${esc(row.source_row?.source_position || '')}</div>
+          </div>
+          <div class="row-body ${openRowIndex === i ? 'open' : ''}" id="row-body-${i}">
+            ${rowBodyHTML(row, i)}
+          </div>
+        </div>`;
+    }
+
+    function toggleRow(i) {
+      openRowIndex = openRowIndex === i ? null : i;
+      renderAllRows();
+    }
+
+    function rowBodyHTML(row, i) {
+      const sr = row.source_row || {};
+      const beforeRoles = row.before_roles || [];
+      return `
+        <div class="evidence-box">
+          <div><strong>Source claims:</strong> ${esc(sr.source_display_name || '')} — ${esc(sr.source_position || '')}</div>
+          ${sr.source_profile_url ? `<div style="margin-top:4px;"><a href="${escAttr(/^https?:\/\//i.test(sr.source_profile_url) ? sr.source_profile_url : '#')}" target="_blank" rel="noopener">${esc(sr.source_profile_url)}</a></div>` : ''}
+          ${sr.evidence?.observed_at ? `<div style="margin-top:4px;color:#7f7f7f;">Observed ${esc(fmtDMY(sr.evidence.observed_at))}</div>` : ''}
+        </div>
+
+        ${beforeRoles.length ? `
+          <label>Existing roles on record (select one for change title / end role)</label>
+          <div class="before-roles-list">
+            ${beforeRoles.map((br, idx) => `
+              <label class="before-role-item selectable ${row.role_index === idx ? 'selected' : ''}" onclick="event.stopPropagation()">
+                <input type="radio" name="role-index-${i}" value="${idx}" ${row.role_index === idx ? 'checked' : ''}
+                       onchange="onRoleIndexChange(${i}, ${idx})">
+                <span>#${idx} — ${esc(br.role_title || '')} at ${esc(br.org_id || '')}
+                  ${br.is_current ? '<strong style="color:#059669;">(current)</strong>' : '(ended)'}
+                  · from ${esc(br.year_from ?? '?')}${br.year_to ? ' to ' + esc(br.year_to) : ''}</span>
+              </label>`).join('')}
+          </div>` : `<div class="empty-note">No existing roles on record for this person — only "Add role" applies.</div>`}
+
+        <div class="grid2" style="margin-top:14px;">
+          <div class="field">
+            <label>Decision</label>
+            <select id="action-${i}" onchange="onActionChange(${i})">
+              <option value="pending" ${row.action==='pending'?'selected':''}>— Not yet decided —</option>
+              <option value="add_role" ${row.action==='add_role'?'selected':''}>Add role</option>
+              ${beforeRoles.length ? `<option value="change_title" ${row.action==='change_title'?'selected':''}>Change title</option>` : ''}
+              ${beforeRoles.length ? `<option value="end_role" ${row.action==='end_role'?'selected':''}>End role</option>` : ''}
+              <option value="reject" ${row.action==='reject'?'selected':''}>Reject (no supported change)</option>
+              <option value="defer" ${row.action==='defer'?'selected':''}>Defer (needs more evidence)</option>
+              <option value="no_role_change" ${row.action==='no_role_change'?'selected':''}>No role change</option>
+            </select>
+          </div>
+          <div class="field" id="effective-on-field-${i}" style="${needsTerminalFields(row.action) ? '' : 'display:none;'}">
+            <label>Effective date</label>
+            <input type="text" id="effective-on-${i}" value="${escAttr(row.effective_on || '')}" placeholder="YYYY-MM-DD or unknown"
+                   oninput="onFieldChange(${i}, 'effective_on', this.value)" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px; ${needsTerminalFields(row.action) ? '' : 'display:none;'}" id="evidence-field-${i}">
+          <label>Evidence URLs</label>
+          <div id="evidence-urls-${i}">${evidenceUrlsHTML(row, i)}</div>
+          <button class="btn btn-outline btn-small" style="align-self:flex-start; margin-top:4px;" onclick="addEvidenceUrl(${i})">+ Add URL</button>
+        </div>
+
+        <div class="field" style="margin-top:14px; ${row.action && row.action !== 'pending' ? '' : 'display:none;'}" id="rationale-field-${i}">
+          <label>Rationale</label>
+          <textarea id="rationale-${i}" oninput="onFieldChange(${i}, 'rationale', this.value)">${esc(row.rationale || '')}</textarea>
+        </div>
+
+        <div id="row-feedback-${i}"></div>
+      `;
+    }
+
+    function needsTerminalFields(action) {
+      return action === 'add_role' || action === 'change_title' || action === 'end_role';
+    }
+
+    function evidenceUrlsHTML(row, i) {
+      const urls = row.evidence_urls && row.evidence_urls.length ? row.evidence_urls : [''];
+      return urls.map((u, j) => `
+        <div class="evidence-url-row">
+          <input type="url" value="${escAttr(u)}" placeholder="https://…" oninput="onEvidenceUrlChange(${i}, ${j}, this.value)">
+          <button class="btn btn-outline btn-small" onclick="removeEvidenceUrl(${i}, ${j})">✕</button>
+        </div>`).join('');
+    }
+
+    function addEvidenceUrl(i) {
+      const row = currentTemplate.rows[i];
+      row.evidence_urls = row.evidence_urls || [];
+      row.evidence_urls.push('');
+      document.getElementById('evidence-urls-' + i).innerHTML = evidenceUrlsHTML(row, i);
+    }
+
+    function removeEvidenceUrl(i, j) {
+      const row = currentTemplate.rows[i];
+      row.evidence_urls.splice(j, 1);
+      document.getElementById('evidence-urls-' + i).innerHTML = evidenceUrlsHTML(row, i);
+      updateRowValidation(i);
+    }
+
+    function onEvidenceUrlChange(i, j, value) {
+      const row = currentTemplate.rows[i];
+      row.evidence_urls = row.evidence_urls || [];
+      row.evidence_urls[j] = value;
+      updateRowValidation(i);
+    }
+
+    function onRoleIndexChange(i, idx) {
+      currentTemplate.rows[i].role_index = idx;
+      updateRowValidation(i);
+    }
+
+    function onFieldChange(i, field, value) {
+      currentTemplate.rows[i][field] = value;
+      updateRowValidation(i);
+    }
+
+    function onActionChange(i) {
+      const row = currentTemplate.rows[i];
+      row.action = document.getElementById('action-' + i).value;
+      if (row.action !== 'change_title' && row.action !== 'end_role') row.role_index = null;
+      if (needsTerminalFields(row.action) && (!row.evidence_urls || !row.evidence_urls.length) && row.source_row?.source_profile_url) {
+        row.evidence_urls = [row.source_row.source_profile_url];
+      }
+      document.getElementById('row-body-' + i).innerHTML = rowBodyHTML(row, i);
+      updateRowValidation(i);
+      renderRowHead(i);
+      updateSummary();
+    }
+
+    function renderRowHead(i) {
+      const card = document.getElementById('row-card-' + i);
+      const row = currentTemplate.rows[i];
+      const decided = row.action && row.action !== 'pending';
+      card.classList.toggle('decided', decided);
+      const badge = card.querySelector('.row-head-left .badge:last-child');
+      if (badge) {
+        badge.className = 'badge ' + (decided ? 'badge-decided' : 'badge-pending');
+        badge.textContent = decided ? row.action : 'pending';
+      }
+    }
+
+    // ── Client-side validation mirroring talent_ingest/role_decisions.py:validate_row ──────────
+    // Preview only - the server (record_role_decisions) is the sole authority and re-validates
+    // everything independently. A bug here can only produce a confusing UI, never a bad write.
+
+    function validateRowClientSide(row) {
+      const errors = [];
+      const action = row.action;
+      const VALID = ['pending', 'no_role_change', 'reject', 'defer', 'add_role', 'change_title', 'end_role'];
+      if (!VALID.includes(action)) { errors.push('Invalid action.'); return errors; }
+      if (action === 'pending') return errors;
+      if (!row.rationale || !row.rationale.trim()) errors.push('Rationale is required.');
+      if (action === 'defer' || action === 'reject' || action === 'no_role_change') return errors;
+
+      const urls = (row.evidence_urls || []).filter(u => u && u.trim());
+      if (!urls.length) errors.push('At least one evidence URL is required.');
+      for (const u of urls) {
+        try {
+          const parsed = new URL(u);
+          if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
+            errors.push('Evidence URL must be HTTP(S) without embedded credentials: ' + u);
+          }
+        } catch { errors.push('Not a valid URL: ' + u); }
+      }
+
+      const eff = row.effective_on || '';
+      if (eff !== 'unknown') {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(eff)) errors.push('Effective date must be YYYY-MM-DD or the word "unknown".');
+      }
+
+      if (action === 'add_role') {
+        if (row.role_index !== null && row.role_index !== undefined) errors.push('Add role must not select an existing role.');
+      } else {
+        const idx = row.role_index;
+        if (typeof idx !== 'number' || idx < 0 || idx >= (row.before_roles || []).length) {
+          errors.push('Select which existing role this decision applies to.');
+        }
+      }
+      return errors;
+    }
+
+    // Mirrors talent_ingest/role_decisions.py:build_after - PREVIEW ONLY, see note above.
+    function buildAfterPreview(row) {
+      if (row.action === 'add_role') {
+        return {
+          org_id: row.org_id, role_title: row.source_row?.source_position,
+          role_category: row.source_row?.section === 'board' ? 'board' : 'executive',
+          source: row.source_row?.source_profile_url || '',
+          is_current: true, status: 'current', effective_on: row.effective_on,
+          evidence_urls: (row.evidence_urls || []).filter(u => u && u.trim()),
+        };
+      }
+      if (row.role_index === null || row.role_index === undefined) return null;
+      const before = row.before_roles[row.role_index];
+      if (!before) return null;
+      const after = { ...before };
+      delete after.last_checked_at;
+      if (row.action === 'change_title') {
+        Object.assign(after, { role_title: row.source_row?.source_position, effective_on: row.effective_on,
+                               evidence_urls: (row.evidence_urls || []).filter(u => u && u.trim()) });
+      } else if (row.action === 'end_role') {
+        Object.assign(after, { is_current: false, status: 'ended', effective_to: row.effective_on,
+                               evidence_urls: (row.evidence_urls || []).filter(u => u && u.trim()) });
+      } else {
+        return null;
+      }
+      return after;
+    }
+
+    function updateRowValidation(i) {
+      const row = currentTemplate.rows[i];
+      const errors = validateRowClientSide(row);
+      const box = document.getElementById('row-feedback-' + i);
+      if (!box) return;
+      let html = '';
+      if (errors.length) {
+        html += `<div class="error-box"><strong>Incomplete:</strong><ul>${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+      } else if (needsTerminalFields(row.action)) {
+        const after = buildAfterPreview(row);
+        html += `<div class="preview-box">Will record as ${esc(row.action)}:\n${esc(JSON.stringify(after, null, 2))}</div>`;
+      }
+      box.innerHTML = html;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      if (!currentTemplate) return;
+      const rows = currentTemplate.rows;
+      const decided = rows.filter(r => r.action && r.action !== 'pending' && validateRowClientSide(r).length === 0).length;
+      const incomplete = rows.length - decided;
+      document.getElementById('summary-count').textContent =
+        `${decided} of ${rows.length} rows ready${incomplete ? ` — ${incomplete} still need attention` : ''}`;
+      const applyBtn = document.getElementById('apply-btn');
+      const reviewerOk = (currentTemplate.reviewer || '').trim().length > 0;
+      applyBtn.disabled = incomplete > 0 || rows.length === 0 || (decided > 0 && !reviewerOk);
+      applyBtn.title = !reviewerOk && decided > 0 ? 'Enter your name/email above first' :
+                       incomplete > 0 ? 'Every row must reach a decision before submitting' : '';
+    }
+
+    // ── Export / submit ─────────────────────────────────────────────────────────
+
+    function downloadJSON() {
+      const blob = new Blob([JSON.stringify(currentTemplate, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'role_decision_input.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function submitApply() {
+      const dryRun = document.getElementById('dry-run-toggle').checked;
+      const verb = dryRun ? 'record and live-check (no apply)' : 'RECORD AND APPLY to the canonical database';
+      if (!confirm(`This will ${verb} for ${currentTemplate.rows.filter(r=>r.action!=='pending').length} decided row(s). Continue?`)) return;
+
+      document.getElementById('apply-btn').disabled = true;
+      document.getElementById('log-panel').style.display = 'block';
+      const logBox = document.getElementById('job-log');
+      logBox.classList.add('visible');
+      logBox.innerHTML = '';
+      document.getElementById('job-result').innerHTML = '';
+      logLine = 0;
+
+      try {
+        const r = await fetch(`${ADMIN_API}/role-decisions/apply`, {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({ spec: currentTemplate, dry_run: dryRun })
+        });
+        const d = await r.json();
+        if (d.error) { alert(d.error); document.getElementById('apply-btn').disabled = false; return; }
+        startPolling();
+      } catch (e) {
+        alert('Error: ' + e.message);
+        document.getElementById('apply-btn').disabled = false;
+      }
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pollJob, 1500);
+      pollJob();
+    }
+
+    function classifyLine(line) {
+      const l = line.toLowerCase();
+      if (l.includes('error') || l.includes('failed') || l.includes('traceback')) return 'log-line-err';
+      if (l.includes('warn')) return 'log-line-warn';
+      if (l.includes('applied') || l.includes('ok') || l.includes('done')) return 'log-line-ok';
+      return 'log-line-info';
+    }
+
+    async function pollJob() {
+      try {
+        const r = await fetch(`${ADMIN_API}/job/log?since=${logLine}`, { headers: authHeaders() });
+        const d = await r.json();
+        const box = document.getElementById('job-log');
+        d.lines.forEach(line => {
+          const div = document.createElement('div');
+          div.className = 'log-line ' + classifyLine(line);
+          div.textContent = line;
+          box.appendChild(div);
+          logLine++;
+        });
+        box.scrollTop = box.scrollHeight;
+        if (d.done) {
+          clearInterval(pollTimer);
+          document.getElementById('apply-btn').disabled = false;
+          renderJobResult(d.rc, d.lines);
+        }
+      } catch { /* keep polling on transient network errors */ }
+    }
+
+    function renderJobResult(rc, lines) {
+      const box = document.getElementById('job-result');
+      const jsonText = lines.join('\n');
+      let parsed = null;
+      try {
+        const start = jsonText.indexOf('{');
+        if (start >= 0) parsed = JSON.parse(jsonText.slice(start));
+      } catch { /* fall through to raw display */ }
+
+      const outcomeLabel = {
+        0: 'Completed', 1: 'Some rows rejected', 2: 'Nothing applied', 3: 'Applied, cache refresh failed',
+        4: 'Applied WITH DISCREPANCY — inspect before doing anything else', 5: 'Recorded, not yet ready to apply',
+        6: 'Recording failed',
+      }[rc] ?? ('Exit code ' + rc);
+      const tone = rc === 0 ? '#166534' : (rc === 4 || rc === 6) ? '#b91c1c' : '#92400e';
+      box.innerHTML = `<div style="font-weight:800;color:${tone};margin-bottom:8px;">${esc(outcomeLabel)}</div>` +
+        (parsed ? `<pre style="font-size:11px;background:#f9fafb;border:1px solid #eef0f4;border-radius:8px;padding:12px;overflow-x:auto;">${esc(JSON.stringify(parsed, null, 2))}</pre>`
+                : `<div class="empty-note">See the job output above for details.</div>`);
+    }
+
+    // ── Utilities ─────────────────────────────────────────────────────────────
+
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function escAttr(s) { return esc(s); }
+  </script>
+</body>
+</html>

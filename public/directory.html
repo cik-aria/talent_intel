@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="profile-facts.js?v=1"></script>
+  <script src="role-groups.js?v=1"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talent Intelligence</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    body { font-family: 'Roboto', system-ui, sans-serif; background: #edf0f7; }
+    .stat-card { background: white; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .stat-card-g { border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); color: white; position: relative; overflow: hidden; }
+    .stat-card-g::after { content:''; position:absolute; top:-30%; right:-10%; width:90px; height:90px; background:rgba(255,255,255,0.12); border-radius:50%; pointer-events:none; }
+    /* Row stage indicators */
+    tr.row-pinnacle td:first-child { box-shadow: inset 3px 0 0 #7c3aed; }
+    tr.row-portfolio td:first-child { box-shadow: inset 3px 0 0 #d97706; }
+    tr.row-senior td:first-child { box-shadow: inset 3px 0 0 #2563eb; }
+    tr.row-executive td:first-child { box-shadow: inset 3px 0 0 #059669; }
+    table { border-collapse: collapse; width: 100%; }
+    th { position: sticky; top: 0; background: white; z-index: 10; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 14px; border-bottom: 2px solid #e5e7eb; text-align: left; cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: #374151; }
+    th .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.4; }
+    th.sorted .sort-icon { opacity: 1; color: #2b3889; }
+    td { padding: 10px 14px; font-size: 13px; color: #374151; border-bottom: 1px solid #f3f4f6; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    tr:hover td { background: #eef0f8; cursor: pointer; }
+    .stage-pinnacle { color: #7c3aed; font-weight: 600; }
+    .stage-portfolio { color: #d97706; font-weight: 600; }
+    .stage-senior { color: #2563eb; font-weight: 600; }
+    .stage-executive { color: #059669; font-weight: 600; }
+    input[type=text], input[type=search] { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px 8px 34px; font-size: 13px; background: white; outline: none; width: 100%; transition: border-color 0.15s, box-shadow 0.15s; -webkit-appearance: none; appearance: none; }
+    /* Hide Chrome's native search-input ::after clear button — we use our own */
+    input[type=search]::-webkit-search-cancel-button,
+    input[type=search]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+    /* ── Shortlists ─────────────────────────────────────────────────────── */
+    .sl-drawer { position:fixed; top:0; right:0; height:100vh; width:360px; background:white; box-shadow:-4px 0 24px rgba(0,0,0,0.13); z-index:1000; transform:translateX(100%); transition:transform 0.25s ease; display:flex; flex-direction:column; }
+    .sl-drawer.open { transform:translateX(0); }
+    .sl-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.18); z-index:999; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+    .sl-overlay.open { opacity:1; pointer-events:auto; }
+    .sl-drawer-header { padding:16px 20px; border-bottom:1px solid #f3f4f6; display:flex; align-items:center; justify-content:space-between; background:linear-gradient(90deg,#eef0f8,#f5f6fb); }
+    .sl-drawer-body { flex:1; overflow-y:auto; padding:12px 14px; }
+    .sl-drawer-footer { padding:12px 14px; border-top:1px solid #f3f4f6; }
+    .sl-item { border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px; margin-bottom:8px; cursor:pointer; transition:all 0.15s; }
+    .sl-item:hover { border-color:#2b3889; background:#f8f9ff; }
+    .sl-item.sl-active { border-color:#2b3889; background:#eef0f8; }
+    .sl-member-row { display:flex; align-items:center; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6; font-size:13px; }
+    .sl-member-row:last-child { border-bottom:none; }
+    .sl-float-bar { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); background:#1e2a5e; color:white; border-radius:12px; padding:11px 22px; display:flex; align-items:center; gap:14px; z-index:1001; box-shadow:0 4px 24px rgba(0,0,0,0.22); transition:opacity 0.2s; white-space:nowrap; }
+    .sl-float-bar.hidden { display:none; }
+    .sl-modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.28); z-index:1100; display:flex; align-items:center; justify-content:center; }
+    .sl-modal { background:white; border-radius:14px; padding:26px 28px; width:380px; box-shadow:0 8px 40px rgba(0,0,0,0.16); }
+    .sl-cb { width:16px; height:16px; cursor:pointer; accent-color:#2b3889; flex-shrink:0; }
+    .sl-bm { cursor:pointer; font-size:15px; opacity:0.28; transition:opacity 0.15s,color 0.15s; line-height:1; background:none; border:none; padding:0; }
+    .sl-bm:hover { opacity:0.8; }
+    .sl-bm.sl-bm-on { opacity:1; color:#2b3889; }
+    th.sl-col, td.sl-col { width:30px; min-width:30px; max-width:30px; text-align:center !important; padding:6px 2px !important; }
+    th.sl-bm-col, td.sl-bm-col { width:26px; min-width:26px; max-width:26px; text-align:center !important; padding:6px 0 !important; }
+    .sl-tag { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; background:#eef0f8; color:#2b3889; border-radius:6px; padding:2px 7px; }
+    input[type=text]:focus, input[type=search]:focus { border-color: #2b3889; box-shadow: 0 0 0 3px rgba(43,56,137,0.12); }
+    /* Stage pills */
+    .stage-btn { border: 1px solid #e5e7eb; border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; background: white; color: #6b7280; transition: all 0.15s; white-space: nowrap; }
+    .stage-btn:hover { border-color: #9ca3af; }
+    .stage-btn.active-all { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+    .stage-btn.active-pinnacle { background: #ede9fe; color: #7c3aed; border-color: #c4b5fd; }
+    .stage-btn.active-portfolio { background: #fef3c7; color: #d97706; border-color: #fcd34d; }
+    .stage-btn.active-senior { background: #dbeafe; color: #2563eb; border-color: #93c5fd; }
+    .stage-btn.active-executive { background: #d1fae5; color: #059669; border-color: #6ee7b7; }
+    .stage-btn.active { background: #2b3889; color: white; border-color: #2b3889; }
+    /* Gender pills */
+    .gender-btn { border: 1px solid #e5e7eb; border-radius: 6px; padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; background: white; color: #6b7280; transition: all 0.15s; }
+    .gender-btn:hover { border-color: #9ca3af; }
+    .gender-btn.active { background: #2b3889; color: white; border-color: #2b3889; }
+    /* Availability pills */
+    .avail-btn { border: 1px solid #e5e7eb; border-radius: 6px; padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; background: white; color: #6b7280; transition: all 0.15s; }
+    .avail-btn:hover { border-color: #9ca3af; }
+    .avail-btn.active-low { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+    .avail-btn.active-mid { background: #fef3c7; color: #d97706; border-color: #fcd34d; }
+    .avail-btn.active-high { background: #d1fae5; color: #059669; border-color: #6ee7b7; }
+    /* Experience pills */
+    .exp-btn { border: 1px solid #e5e7eb; border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; background: white; color: #6b7280; transition: all 0.15s; white-space: nowrap; }
+    .exp-btn:hover { border-color: #9ca3af; }
+    .exp-btn.active { background: #2b3889; color: white; border-color: #2b3889; }
+    /* Suited-for pills */
+    .pill-btn { border: 1px solid #e5e7eb; border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 500; cursor: pointer; background: white; color: #6b7280; transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .pill-btn:hover { border-color: #2b3889; color: #2b3889; background: #eef0f8; }
+    .pill-btn.active { background: #2b3889; color: white; border-color: #2b3889; }
+    .pill-btn .cnt { font-size: 10px; background: rgba(255,255,255,0.25); border-radius: 999px; padding: 1px 6px; }
+    .pill-btn:not(.active) .cnt { background: #f3f4f6; color: #9ca3af; }
+    /* Common */
+    .filter-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #9ca3af; margin-bottom: 6px; }
+    .filter-divider { width: 1px; background: #f3f4f6; align-self: stretch; margin: 0 4px; }
+    .pagination button { border: 1px solid #e5e7eb; border-radius: 6px; padding: 4px 12px; font-size: 13px; background: white; cursor: pointer; }
+    .pagination button:hover { background: #f3f4f6; }
+    .pagination button.active { background: #2b3889; color: white; border-color: #2b3889; }
+    .pagination button:disabled { opacity: 0.4; cursor: default; }
+    #loading { display: flex; align-items: center; justify-content: center; height: 300px; color: #6b7280; font-size: 15px; }
+    /* Sector multi-select dropdown */
+    .sector-dropdown-btn { border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px 10px; font-size: 13px; background: white; cursor: pointer; color: #374151; display: flex; align-items: center; gap: 6px; transition: border-color 0.15s; white-space: nowrap; }
+    .sector-dropdown-btn:hover { border-color: #2b3889; }
+    .sector-dropdown-btn.active { border-color: #2b3889; color: #2b3889; font-weight: 600; background: #eef0f8; }
+    .sector-panel { position: absolute; z-index: 50; background: white; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 4px 24px rgba(0,0,0,0.12); margin-top: 4px; padding: 6px; max-height: 260px; overflow-y: auto; min-width: 240px; }
+    .sector-panel label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #374151; transition: background 0.1s; }
+    .sector-panel label:hover { background: #f9fafb; }
+    .sector-panel input[type=checkbox] { accent-color: #2b3889; width: 14px; height: 14px; flex-shrink: 0; cursor: pointer; }
+
+
+    /* ── Directory redesign: two-column shell ─────────────────────────────── */
+    .app-shell { display: flex; align-items: flex-start; gap: 22px; padding: 22px 24px 40px; }
+    .filter-rail { width: 272px; flex-shrink: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; position: sticky; top: 74px; max-height: calc(100vh - 96px); display: flex; flex-direction: column; overflow: hidden; }
+    .filter-rail-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #f0f1f5; }
+    .filter-rail-title { font-size: 11px; font-weight: 800; letter-spacing: 0.07em; color: #6b7280; }
+    .filter-rail-clear { font-size: 12px; font-weight: 600; color: #2b3889; background: none; border: none; cursor: pointer; }
+    .reset-btn { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; background: white; color: #374151; cursor: pointer; white-space: nowrap; }
+    .reset-btn:hover { border-color: #2b3889; color: #2b3889; }
+    .filter-rail-clear:hover { text-decoration: underline; }
+    .filter-rail-count { display: flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 12px; font-weight: 600; color: #6b7280; border-bottom: 1px solid #f0f1f5; }
+    .filter-rail-body { overflow-y: auto; padding: 6px 16px 18px; }
+    .rail-section { padding: 14px 0; border-bottom: 1px solid #f3f4f6; }
+    .rail-section:last-child { border-bottom: none; }
+    .rail-section-title { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 10px; cursor: default; }
+    .rail-section .flex.gap-2 { row-gap: 6px; }
+    .main-col { flex: 1; min-width: 0; }
+    .page-title { font-size: 24px; font-weight: 800; color: #111827; letter-spacing: -0.01em; }
+    .page-subtitle { font-size: 13.5px; color: #6b7280; margin-top: 3px; margin-bottom: 20px; }
+
+    /* Stat cards (soft, white) */
+    .stat-cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .stat-card2 { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+    .stat-card2-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stat-card2-num { font-size: 24px; font-weight: 800; color: #111827; line-height: 1.15; }
+    .stat-card2-label { font-size: 12px; color: #6b7280; font-weight: 500; }
+
+    /* Chip row (stage / suitability quick filters) */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip-item { border: 1px solid #e5e7eb; background: #fff; border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; color: #4b5563; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all .12s; white-space: nowrap; }
+    .chip-item:hover { border-color: #c5cae9; }
+    .chip-item .chip-count { font-weight: 800; color: #111827; }
+    .chip-item.chip-active { border-color: #2b3889; background: #eef0f8; color: #2b3889; }
+    .chip-item.chip-active .chip-count { color: #2b3889; }
+
+    /* Toolbar above the table */
+    .dir-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .dir-toolbar .search-block { flex: 1; min-width: 200px; max-width: 340px; }
+
+    /* Toolbar filter dropdowns (relocated from the rail) */
+    .tb-filter { position: relative; }
+    .tb-panel { right: auto; left: 0; }
+    .dir-toolbar .sector-dropdown-btn { padding: 8px 11px; font-size: 12.5px; }
+
+    /* Table cell content (talent name block) */
+    .talent-cell { display: flex; align-items: center; gap: 10px; }
+    .avatar-badge { width: 34px; height: 34px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+    .talent-name-wrap { min-width: 0; }
+    .talent-name-line { display: flex; align-items: center; gap: 5px; font-weight: 700; color: #111827; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .talent-role-line { font-size: 11.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .li-badge { display: inline-flex; flex-shrink: 0; }
+
+    .stage-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .stage-pill.stage-pinnacle { background: #ede9fe; color: #7c3aed; }
+    .stage-pill.stage-portfolio { background: #fef3c7; color: #d97706; }
+    .stage-pill.stage-senior { background: #dbeafe; color: #2563eb; }
+    .stage-pill.stage-executive { background: #d1fae5; color: #059669; }
+
+    .avail-dot-row { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12.5px; }
+    .avail-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+
+    @media (max-width: 980px) {
+      /* align-items:flex-start makes column-direction children shrink to their
+         content width, so the table's intrinsic width leaked out to the whole
+         column and overflowed the viewport. Stretch them instead. */
+      .app-shell { flex-direction: column; align-items: stretch; }
+      .filter-rail { width: 100%; position: static; max-height: none; }
+      .main-col { width: 100%; }
+      .stat-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+  <link rel="stylesheet" href="tailwind.css?v=1">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+    <nav class="tabs">
+      <a href="directory.html" class="active">Talent Directory</a>
+      <a href="company.html">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="succession.html">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+      <!-- Auth + hamburger combined pill -->
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn"
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+          onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          Login
+        </button>
+        <!-- Hamburger menu (admin) — shown only when logged in -->
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- Filter rail -->
+    <aside class="filter-rail">
+      <div class="filter-rail-header">
+        <span class="filter-rail-title">FILTERS</span>
+      </div>
+      <div id="filter-rail-count-wrap" class="filter-rail-count hidden">
+        <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M6 10h8M9 15h2" stroke="#6b7280" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span id="active-filter-count">0</span>&nbsp;filters active
+      </div>
+      <div class="filter-rail-body">
+
+        <!-- Search & data -->
+        <div class="rail-section">
+          <div class="rail-section-title">Organisation</div>
+          <div class="relative" style="position:relative;margin-bottom:10px;">
+            <!-- Decoy inputs absorb Chrome's autofill attempt — kept off-screen -->
+            <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
+            <input type="password" name="password" autocomplete="current-password" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
+            <svg class="absolute" style="left:10px;top:14px;z-index:2;" width="14" height="14" fill="none" viewBox="0 0 20 20"><rect x="2" y="7" width="16" height="11" rx="1" stroke="#9ca3af" stroke-width="1.7"/><path d="M7 7V5a3 3 0 016 0v2" stroke="#9ca3af" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input type="search" id="filter-org" placeholder="Search organisation…" autocomplete="new-password" name="x_orgsearch_nonce" data-lpignore="true" data-1p-ignore="true" data-form-type="other" role="searchbox" aria-autocomplete="list" oninput="onOrgInput(this.value)" onfocus="showOrgDropdown(this.value)" style="width:100%;" />
+            <button type="button" id="filter-org-clear" onclick="clearOrgFilter()" style="display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:#9ca3af;cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:4px;">×</button>
+            <div id="org-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.1);max-height:300px;overflow-y:auto;z-index:50;margin-top:2px;font-size:12px;"></div>
+          </div>
+          <div class="filter-label" hidden>Profile photo</div>
+          <div class="flex gap-2 flex-wrap" style="margin-bottom:10px;" hidden>
+            <button class="stage-btn active-all" id="photo-all"  onclick="setPhotoFilter('all')">All</button>
+            <button class="stage-btn"            id="photo-with" onclick="setPhotoFilter('with')">📷 With</button>
+            <button class="stage-btn"            id="photo-without" onclick="setPhotoFilter('without')">Without</button>
+          </div>
+          <div class="filter-label">LinkedIn</div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="stage-btn active-all" id="li-all"  onclick="setLinkedInFilter('all')">All</button>
+            <button class="stage-btn"            id="li-with" onclick="setLinkedInFilter('with')">🔗 With</button>
+            <button class="stage-btn"            id="li-without" onclick="setLinkedInFilter('without')">Without</button>
+          </div>
+        </div>
+
+        <!-- Career Stage -->
+        <div class="rail-section">
+          <div class="rail-section-title">Career Stage</div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="stage-btn active-all" id="stage-all" onclick="clearStages()">All</button>
+            <button class="stage-btn" id="stage-pinnacle" onclick="toggleStage('Pinnacle')">Pinnacle</button>
+            <button class="stage-btn" id="stage-portfolio" onclick="toggleStage('Portfolio')">Portfolio</button>
+            <button class="stage-btn" id="stage-senior" onclick="toggleStage('Senior Executive')">Senior Executive</button>
+            <button class="stage-btn" id="stage-executive" onclick="toggleStage('Executive')">Executive</button>
+          </div>
+        </div>
+
+        <!-- Experience -->
+        <div class="rail-section">
+          <div class="rail-section-title">Experience (Years)</div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="exp-btn" id="exp-lt10" onclick="toggleExp('lt10')">&lt; 10</button>
+            <button class="exp-btn" id="exp-10-20" onclick="toggleExp('10-20')">10 – 20</button>
+            <button class="exp-btn" id="exp-20-30" onclick="toggleExp('20-30')">20 – 30</button>
+            <button class="exp-btn" id="exp-30-40" onclick="toggleExp('30-40')">30 – 40</button>
+            <button class="exp-btn" id="exp-40plus" onclick="toggleExp('40+')">40+</button>
+          </div>
+        </div>
+
+        <!-- Current Role / Suited for -->
+        <div class="rail-section">
+          <div class="rail-section-title">Current Role</div>
+          <div style="margin-bottom:8px;">
+            <span style="display:inline-flex;border:1px solid #d1d5db;border-radius:6px;overflow:hidden;">
+              <button type="button" id="mode-current" onclick="setSuitedMode('current')" style="padding:5px 13px;border:none;background:#2b3889;color:#fff;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;font-family:inherit;" title="Match people whose CURRENT role is this">Current role</button>
+              <button type="button" id="mode-suited" onclick="setSuitedMode('suited')" style="padding:5px 13px;border:none;border-left:1px solid #d1d5db;background:#fff;color:#6b7280;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;font-family:inherit;" title="Match anyone suited for this across their whole career">Suited for</button>
+            </span>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="pill-btn" id="btn-chairman" onclick="toggleSuited('chairman')">Chairman <span class="cnt" id="cnt-chairman">—</span></button>
+            <button class="pill-btn" id="btn-csuite" onclick="toggleSuited('csuite')">C-Suite <span class="cnt" id="cnt-csuite">—</span></button>
+            <button class="pill-btn" id="btn-ceomd" onclick="toggleCeoMd()" style="display:none;border-style:dashed;" title="Narrow C-Suite to CEO / Managing Director only">↳ CEO / MD only <span class="cnt" id="cnt-ceomd">—</span></button>
+            <button class="pill-btn" id="btn-sm" onclick="toggleSuited('sm')" title="Senior management / heads of function (Head, Co-Head, SVP, GM)">Senior Mgmt <span class="cnt" id="cnt-sm">—</span></button>
+            <button class="pill-btn" id="btn-ne" onclick="toggleSuited('ne')">NE Director <span class="cnt" id="cnt-ne">—</span></button>
+            <button class="pill-btn" id="btn-board" onclick="toggleSuited('board')">Board Member <span class="cnt" id="cnt-board">—</span></button>
+            <button class="pill-btn" id="btn-gov" onclick="toggleSuited('gov')">Gov <span class="cnt" id="cnt-gov">—</span></button>
+          </div>
+        </div>
+
+        <!-- Gender -->
+        <div class="rail-section">
+          <div class="rail-section-title">Gender</div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="gender-btn active" id="gender-all" onclick="clearGenders()">All</button>
+            <button class="gender-btn" id="gender-male" onclick="toggleGender('Male')">Male</button>
+            <button class="gender-btn" id="gender-female" onclick="toggleGender('Female')">Female</button>
+          </div>
+        </div>
+
+        <!-- Risk Profile -->
+        <div class="rail-section">
+          <div class="rail-section-title">Risk Profile</div>
+          <div class="flex gap-2 flex-wrap" id="risk-pills"><!-- populated by JS --></div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <main class="main-col">
+      <h1 class="page-title">Talent Directory</h1>
+      <p class="page-subtitle">Discover and evaluate executive talent across industries.</p>
+
+      <!-- Stat cards -->
+      <div id="stats-wrap" class="hidden">
+        <div id="stats-row-1" class="stat-cards-grid"></div>
+        <div id="stats-row-2" class="chip-row"></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="dir-toolbar">
+        <div class="search-block relative">
+          <svg class="absolute" style="left:10px;top:50%;transform:translateY(-50%);" width="14" height="14" fill="none" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" stroke="#9ca3af" stroke-width="1.8"/><path d="M15 15l-3-3" stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="search" id="filter-name" placeholder="Search talents by name…" autocomplete="off" name="search_name_q" data-lpignore="true" data-1p-ignore="true" data-form-type="other" role="searchbox" aria-autocomplete="list" readonly onfocus="this.removeAttribute('readonly')" style="width:100%;" />
+        </div>
+        <!-- Relocated from the filter rail: these five sit inline with the
+             search box so the rail stays short and the common filters are
+             reachable without scrolling. -->
+        <div class="tb-filter" id="avail-wrap">
+          <button class="sector-dropdown-btn" id="avail-dropdown-btn" onclick="toggleTbPanel(event,'avail-panel')">
+            <span id="avail-dropdown-label">Availability</span><svg width="13" height="13" fill="none" viewBox="0 0 20 20"><path stroke="#6b7280" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 8l4 4 4-4"/></svg>
+          </button>
+          <div id="avail-panel" class="sector-panel tb-panel hidden" onclick="event.stopPropagation()">
+            <div class="flex gap-2 flex-wrap" style="padding:4px;">
+              <button class="avail-btn" id="avail-low" onclick="toggleAvail('Low')">Low</button>
+              <button class="avail-btn" id="avail-mid" onclick="toggleAvail('Mid')">Mid</button>
+              <button class="avail-btn" id="avail-high" onclick="toggleAvail('High')">High</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tb-filter" id="orgtype-wrap">
+          <button class="sector-dropdown-btn" id="orgtype-dropdown-btn" onclick="toggleTbPanel(event,'orgtype-panel')">
+            <span id="orgtype-dropdown-label">Company Type</span><svg width="13" height="13" fill="none" viewBox="0 0 20 20"><path stroke="#6b7280" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 8l4 4 4-4"/></svg>
+          </button>
+          <div id="orgtype-panel" class="sector-panel tb-panel hidden" onclick="event.stopPropagation()">
+            <div class="flex gap-2 flex-wrap" style="padding:4px;max-width:320px;">
+              <button class="stage-btn active-all" id="orgtype-all" onclick="clearOrgTypes()">All</button>
+              <button class="stage-btn" id="orgtype-gov" onclick="toggleOrgType('gov')">Gov / Statutory</button>
+              <button class="stage-btn" id="orgtype-glc" onclick="toggleOrgType('glc')">GLC</button>
+              <button class="stage-btn" id="orgtype-listed" onclick="toggleOrgType('listed')">Bursa Listed</button>
+              <button class="stage-btn" id="orgtype-corporate" onclick="toggleOrgType('corporate')">Others</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tb-filter" id="sector-dropdown-wrap">
+          <button class="sector-dropdown-btn" id="sector-dropdown-btn" onclick="toggleSectorDropdown(event)">
+            <span id="sector-dropdown-label">All Sectors</span><svg width="13" height="13" fill="none" viewBox="0 0 20 20"><path stroke="#6b7280" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 8l4 4 4-4"/></svg>
+          </button>
+          <div id="sector-panel" class="sector-panel tb-panel hidden" onclick="event.stopPropagation()">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div class="tb-filter" id="perind-dropdown-wrap">
+          <button class="sector-dropdown-btn" id="perind-dropdown-btn" onclick="togglePerIndDropdown(event)">
+            <span id="perind-dropdown-label">All Industries</span><svg width="13" height="13" fill="none" viewBox="0 0 20 20"><path stroke="#6b7280" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 8l4 4 4-4"/></svg>
+          </button>
+          <div id="perind-panel" class="sector-panel tb-panel hidden" onclick="event.stopPropagation()">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <button onclick="openSlDrawer()" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border transition-all" style="color:#2b3889;border-color:#c5cae9;background:#eef0f8;" onmouseover="this.style.background='#e8eaf6'" onmouseout="this.style.background='#eef0f8'">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M5 4h10a1 1 0 011 1v11l-4-2.5L8 16V5a1 1 0 011-1z" stroke="#2b3889" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Shortlists <span id="sl-count-badge" class="hidden text-xs font-bold text-white rounded-full px-1.5" style="background:#2b3889;"></span>
+        </button>
+        <div id="sl-view-tag" class="hidden"></div>
+
+        <button id="clear-btn" onclick="clearFilters()" class="reset-btn hidden">Clear all</button>
+      </div>
+
+      <!-- Results count -->
+      <div class="flex items-center justify-between mb-2 px-1">
+        <div class="text-sm text-gray-500" id="result-count"></div>
+        <div class="flex items-center gap-3">
+          <div class="hidden text-xs text-gray-400" id="cache-note"></div>
+          <div class="hidden text-xs text-gray-400" id="loading-more"></div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div id="loading"><span>Loading talent data...</span></div>
+        <div id="table-wrap" class="hidden overflow-x-auto" style="max-height: 72vh; overflow-y: auto;">
+          <table id="talent-table">
+            <thead>
+              <tr>
+                <th class="sl-col"><input type="checkbox" class="sl-cb" id="cb-all" onclick="toggleSelectAll(this)" title="Select all on page"></th>
+                <th onclick="sortBy('full_name')" data-col="full_name" class="sorted">Talent <span class="sort-icon">↑</span></th>
+                <th onclick="sortBy('current_primary_role')" data-col="current_primary_role">Current Position <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('current_primary_org')" data-col="current_primary_org">Organisation <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('career_stage')" data-col="career_stage">Stage <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('years_total_experience')" data-col="years_total_experience">Experience <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('num_current_boards')" data-col="num_current_boards">Boards <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('availability_normalized')" data-col="availability_normalized">Availability <span class="sort-icon">↕</span></th>
+                <th class="sl-bm-col" title="Shortlist"></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex items-center justify-between mt-4" id="pagination-wrap">
+        <div></div>
+        <div class="flex items-center gap-2 pagination" id="pagination"></div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-gray-500">Rows per page:</label>
+          <select id="per-page" class="text-xs py-1">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="250">250</option>
+          </select>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    // ── Auth gate ─────────────────────────────────────────────────────────────
+    if (!localStorage.getItem('pb_token')) {
+      location.replace('login.html?next=' + encodeURIComponent(location.pathname + location.search));
+    }
+
+    let allPeople = [];
+    let filtered = [];
+    let sortCol = 'full_name';
+    let sortDir = 1;
+    // Default view only: fuller records first (A–Z within each tier). "researched" records are
+    // as empty as unrated ones, so they share the last tier. Clicking a column sorts normally.
+    let defaultOrder = true;
+    const DQ_TIER = { high: 0, medium: 1, low: 2 };
+    const dqTier = p => DQ_TIER[p.data_quality] ?? 3;
+    let currentPage = 1;
+    let perPage = 25;
+    let suitedFilters = { chairman: false, csuite: false, sm: false, ne: false, board: false, gov: false };
+    let ceoMdOnly = false;  // sub-filter of C-Suite: narrow to CEO / MD
+    let suitedMode = 'current';  // 'current' = role held now | 'suited' = cross-career suitability
+    function updateModeButtons() {
+      const c = document.getElementById('mode-current'), s = document.getElementById('mode-suited');
+      if (!c || !s) return;
+      c.style.background = suitedMode === 'current' ? '#2b3889' : '#fff';
+      c.style.color      = suitedMode === 'current' ? '#fff' : '#6b7280';
+      s.style.background = suitedMode === 'suited' ? '#2b3889' : '#fff';
+      s.style.color      = suitedMode === 'suited' ? '#fff' : '#6b7280';
+    }
+    function setSuitedMode(m) { suitedMode = m; updateModeButtons(); applyFilters(); }
+    const _CEO_MD_RE = /(chief executive|\bceo\b|group managing director|managing director|\bpresident\b|director[- ]?general|\bgovernor\b)/i;
+    const _NOT_TOP_RE = /(deputy|vice|assistant|acting)/i;
+    // "Managing Director's Office" means works IN the MD's office, not AS MD.
+    const _stripOffice = t => (t || '').replace(/managing director'?s office/gi, ' ').replace(/director'?s office/gi, ' ');
+    // CEO/MD held AT the filtered org (org-scoped); without an org, across current roles.
+    function isCeoMd(p, org) {
+      return titlesForMode(p, org).some(t => {
+        const s = _stripOffice(t);
+        return _CEO_MD_RE.test(s) && !_NOT_TOP_RE.test(s);
+      });
+    }
+
+    // Role-title predicates — used to scope the "Suited for" pills to the
+    // person's role AT the filtered organisation (their current_primary_role)
+    // when an organisation filter is active, instead of their cross-career flag.
+    const _COMMITTEE_RE = /committee|\bnrc\b|\bexco\b|\barc\b|\bbrc\b|\brmc\b/;
+    const _CSUITE_RE = /\bchief\b|\bceo\b|\bcfo\b|\bcoo\b|\bcto\b|\bcio\b|\bcro\b|\bchro\b|\bcmo\b|managing director|director[- ]?general|\bgovernor\b|(?<!vice )(?<!deputy )(?<!assistant )\bpresident\b/;
+    const _NE_RE = /(non-executive director|non executive director|independent non-executive|independent director|non-independent non-executive)/;
+    const _BOARD_RE = /\b(director|board|chairman|chairwoman|chairperson|commissioner|trustee)\b/;
+    const _SM_RE = /\b(co-?head|head)\b|vice president|general manager|senior director|deputy chief|deputy managing director|deputy president/;
+    function roleChairman(t){ t=(t||'').toLowerCase(); return (t.includes('chairman')||t.includes('chairwoman')) && !_COMMITTEE_RE.test(t); }
+    // Titles to evaluate role pills against in Current-role mode. With an org
+    // filter active, use the person's CURRENT role(s) AT that org (a multi-org
+    // person is judged by what they do there); else their primary current role.
+    function titlesForMode(p, org) {
+      if (org) {
+        const t = (p.roles || []).filter(r => r.is_current && (r.organization||'').toLowerCase().includes(org))
+                                  .map(r => r.role_title || '');
+        if (t.length) return t;
+      }
+      return [p.current_primary_role || ''];
+    }
+    function suitedPass(p, key, currentMode, org) {
+      if (!currentMode) {
+        // "Suited for" mode — cross-career suitability flags
+        return { chairman:p.is_chairman, csuite:p.is_csuite, sm:p.is_senior_mgmt, ne:p.is_ne_director, board:p.is_board_member, gov:p.is_gov }[key];
+      }
+      const titles = titlesForMode(p, org).map(s => (s||'').toLowerCase());
+      const any = fn => titles.some(fn);
+      switch (key) {
+        case 'chairman': return any(roleChairman);
+        case 'csuite':   return any(t => _CSUITE_RE.test(_stripOffice(t)));
+        case 'sm':       return any(t => _SM_RE.test(t));
+        case 'ne':       return any(t => _NE_RE.test(t));
+        case 'board':    return any(t => (_BOARD_RE.test(t) && !/managing director|executive director/.test(t)) || _NE_RE.test(t));
+        case 'gov':      return p.is_gov;   // org-type based, not role-based
+      }
+      return false;
+    }
+
+    // Multi-select filter state (empty Set = no filter = show all)
+    let activeStages    = new Set();
+    let activeGenders   = new Set();
+    let activeAvails    = new Set();
+    let activeOrgTypes  = new Set();
+    let activeIndustries = new Set();
+    let activeExpRanges = new Set();
+    let activePersonIndustries = new Set();
+    let activeRiskLevels = new Set();
+
+    const availOrder = { 'Low': 0, 'Mid': 1, 'High': 2, '': 99 };
+    const stageOrder = { 'Pinnacle': 0, 'Portfolio': 1, 'Senior Executive': 2, 'Executive': 3, '': 99 };
+
+    function simplifyAvail(a) {
+      const map = { 'None': 'Low', 'Very Low': 'Low', 'Low': 'Low', 'Med-Low': 'Mid', 'Limited': 'Mid', 'Medium': 'Mid', 'High': 'High' };
+      return map[a] || (a ? 'Mid' : '');
+    }
+    function availColor3(a) {
+      return { 'Low': '#dc2626', 'Mid': '#d97706', 'High': '#16a34a' }[a] || '#9ca3af';
+    }
+
+    const ORG_TYPE_MAP = {
+      'Government Agency': 'gov', 'Statutory Body': 'gov', 'GLIC': 'gov',
+      'GLC (Unlisted)': 'glc', 'GLC (Bursa 100)': 'glc', 'GLC (Listed)': 'glc', 'State GLC': 'glc',
+      'Bursa 100': 'listed', 'Listed': 'listed',
+    };
+    function getOrgType(p) {
+      return ORG_TYPE_MAP[p.org_type || ''] || 'corporate';
+    }
+
+    // ── Data now lives in PocketBase (single source of truth) ────────────────
+    // Directory requires login: personal data is no longer served as a
+    // public static file.
+    const LIST_FIELDS = [
+      'slug','full_name','honorifics','gender','estimated_age','date_of_birth','age_valid_year','career_stage',
+      'current_primary_role','current_primary_org','years_total_experience',
+      'availability_signal','availability_normalized','industry_experience',
+      'is_chairman','is_csuite','is_senior_mgmt','is_ne_director',
+      'is_board_member','is_gov','num_current_boards','num_past_boards',
+      'org_type','org_category','photo_url','risk_level','source_linkedin',
+      'last_updated','data_quality',
+      // Only the three role sub-fields the directory actually reads
+      // (titlesForMode() and the org filter in applyFilters()). Requesting
+      // the whole `roles` array instead pulls all 24 keys per entry across
+      // ~15,400 entries — 1,863 KB per 500-record page vs 603 KB here, i.e.
+      // ~14.6 MB vs ~4.7 MB for the full directory. Profile pages fetch the
+      // complete role history separately, so nothing is lost.
+      'roles.is_current','roles.organization','roles.role_title','roles.org_id','roles.role_category','roles.role_subcategory',
+    ].join(',');
+
+    // Opened from a Company Directory count: match that organisation exactly by id, so the
+    // list agrees with the count. Editing or clearing the organisation box drops it.
+    const _orgLink = (() => {
+      const q = new URLSearchParams(location.search);
+      if (!q.get('org_id')) return null;
+      const group = ROLE_GROUP_LABELS[q.get('group')] ? q.get('group') : null;
+      const org = q.get('org') || q.get('org_id');
+      return { id: q.get('org_id'), group, name: group ? `${org} · ${ROLE_GROUP_LABELS[group]}` : org };
+    })();
+    let _orgIdFilter = _orgLink;
+
+    function redirectToLogin() {
+      location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+    }
+
+    async function pbFetchPeoplePage(page) {
+      const r = await fetch(
+        `${PB_URL}/api/collections/people/records?page=${page}&perPage=500` +
+        `&sort=full_name&fields=${LIST_FIELDS}`,
+        { headers: { 'Authorization': `Bearer ${pbGetToken()}` } }
+      );
+      if (r.status === 401 || r.status === 403) { await pbClearAuth(); redirectToLogin(); return null; }
+      if (!r.ok) throw new Error('PocketBase fetch failed: HTTP ' + r.status);
+      return r.json();
+    }
+
+    // The app keys everything on p.id (the slug) — profile links, shortlists
+    function tagIds(items) { items.forEach(p => { p.id = p.slug; }); return items; }
+
+    // Directory loads progressively: page 1 renders immediately, the remaining
+    // pages stream in behind it. The PocketBase host's response time for an
+    // identical request was measured at anywhere from 9s to 33s, so waiting for
+    // all ~8 pages before painting anything left the page blank for a long and
+    // unpredictable time. Showing the first 500 people right away makes the
+    // wait felt only as a brief "loading more" state.
+    async function pbFetchFirstPage() {
+      const first = await pbFetchPeoplePage(1);
+      if (!first) return null;  // redirected to login
+      return { people: tagIds(first.items), totalPages: first.totalPages, totalItems: first.totalItems };
+    }
+
+    // The pages are fetched three at a time, not all at once: the API host is a small
+    // single-CPU machine, and nine large queries in parallel were measured taking 12-27 s
+    // each, which timed some out and left the directory stuck on the first 500 people.
+    // A failed page is retried twice before giving up.
+    async function pbFetchRemainingPages(totalPages, onProgress) {
+      if (totalPages <= 1) return [];
+      const pages = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
+      const got = new Map();
+      let next = 0, redirected = false, failed = false;
+      async function worker() {
+        while (!redirected && !failed && next < pages.length) {
+          const p = pages[next++];
+          let data = null, lastErr = null;
+          for (let attempt = 0; attempt < 3 && !data; attempt++) {
+            try {
+              data = await pbFetchPeoplePage(p);
+              if (data === null) { redirected = true; return; }  // 401/403: sent to the login page
+            } catch (err) {
+              lastErr = err;
+              await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+            }
+          }
+          if (!data) { failed = true; throw lastErr || new Error('page ' + p + ' failed'); }
+          got.set(p, data);
+          if (onProgress && !failed) onProgress(got.size);
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(3, pages.length) }, worker));
+      if (redirected) return null;
+      return pages.flatMap(p => tagIds(got.get(p).items));
+    }
+
+    function computeStats(people) {
+      const exp = people.map(p => p.years_total_experience).filter(Boolean);
+      const age = people.map(p => talentAge(p)).filter(v => v > 0);
+      const avg = a => a.length ? Math.round(a.reduce((s,v)=>s+v,0) / a.length * 10) / 10 : 0;
+      const count = f => people.filter(f).length;
+      return {
+        total: people.length,
+        avg_years_experience: avg(exp),
+        avg_age: avg(age),
+        career_stages: {
+          'Pinnacle':         count(p => p.career_stage === 'Pinnacle'),
+          'Portfolio':        count(p => p.career_stage === 'Portfolio'),
+          'Senior Executive': count(p => p.career_stage === 'Senior Executive'),
+          'Executive':        count(p => p.career_stage === 'Executive'),
+        },
+        role_suitability: {
+          'Chairman':    count(p => p.is_chairman),
+          'C-Suite':     count(p => p.is_csuite),
+          'NE Director': count(p => p.is_ne_director),
+          'Board':       count(p => p.is_board_member),
+          'Gov':         count(p => p.is_gov),
+        },
+      };
+    }
+
+    // auth.js loads at the end of <body>, so wait for DOM ready before
+    // touching pbIsLoggedIn/PB_URL
+    document.addEventListener('DOMContentLoaded', () => {
+    if (!pbIsLoggedIn()) {
+      redirectToLogin();
+    } else loadDirectory();
+    });
+
+    // Rebuilds everything that derives from allPeople. Called once when page 1
+    // lands (so the table paints early) and again when the rest arrive.
+    // Companies = tracked organisations (the Company Directory's records) where these people
+    // hold a current role, matched by id. Counting the free-text organisation names instead
+    // double-counts spelling variants and includes employers that aren't tracked.
+    let _trackedOrgIds = null;
+    function loadTrackedOrgs() {
+      fetch(`${PB_URL}/api/collections/organisations/records?perPage=500&skipTotal=1&fields=org_id`,
+      { headers: { 'Authorization': `Bearer ${pbGetToken()}` } })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (!d) return; _trackedOrgIds = new Set(d.items.map(o => o.org_id)); if (allPeople.length) updateCards(); })
+      .catch(() => {});
+    }
+    function countCompanies(people) {
+      if (!_trackedOrgIds) return null;
+      const ids = new Set();
+      people.forEach(p => (p.roles || []).forEach(r => { if (r.is_current && _trackedOrgIds.has(r.org_id)) ids.add(r.org_id); }));
+      return ids.size;
+    }
+
+    function refreshFromPeople() {
+      const companies = countCompanies(allPeople);
+      renderStats(computeStats(allPeople), companies);
+      populateIndustryDropdown();
+      populatePerIndDropdown();
+      buildOrgIndex();
+      populateRiskPills();
+      applyFilters();
+    }
+
+    // ── Directory snapshot cache (IndexedDB) ────────────────────────────────
+    // Loading the directory costs 8 requests against a host measured at a
+    // ~0.9s latency floor per request, with occasional multi-second stalls
+    // (one identical request dropped to 0.3 Mbps). But the data only changes
+    // when someone runs sync_to_pb.py or edits a profile. So keep the last
+    // fetched snapshot locally and reuse it whenever the collection is
+    // provably unchanged — one cheap query instead of eight expensive ones.
+    const CACHE_DB_NAME = 'talent_directory';
+    const CACHE_STORE   = 'snapshot';
+    // Tie the cache to the requested field list: if LIST_FIELDS changes, every
+    // stored snapshot is missing the new fields, so the key must change too.
+    const CACHE_FIELDS_HASH = (() => {
+      let h = 0;
+      for (let i = 0; i < LIST_FIELDS.length; i++) h = (h * 31 + LIST_FIELDS.charCodeAt(i)) >>> 0;
+      return h.toString(36);
+    })();
+    function directoryCacheKey() {
+      return 'people:' + JSON.stringify([PB_URL, pbGetUser()?.id || '', CACHE_FIELDS_HASH]);
+    }
+    window.addEventListener('talent-auth-change', () => {
+      allPeople = []; filtered = []; selectedIds.clear();
+      document.getElementById('table-body').replaceChildren();
+    });
+
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(CACHE_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CACHE_STORE)) db.createObjectStore(CACHE_STORE);
+        };
+        req.onsuccess = () => { req.result.onversionchange = () => req.result.close(); resolve(req.result); };
+        req.onerror   = () => reject(req.error);
+      });
+    }
+    function idbRun(mode, fn) {
+      return idbOpen().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(CACHE_STORE, mode);
+        const store = tx.objectStore(CACHE_STORE);
+        let out;
+        try { out = fn(store); } catch (e) { db.close(); reject(e); return; }
+        tx.oncomplete = () => { db.close(); resolve(out && 'result' in out ? out.result : out); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+      }));
+    }
+    // Every cache call is best-effort: private browsing, quota limits or a
+    // corrupt store must degrade to a normal network load, never break it.
+    const cacheRead = () => {
+      const key = directoryCacheKey();
+      return idbRun('readonly', s => s.get(key)).catch(() => null);
+    };
+    const cacheWrite = (val, stamp) => {
+      const key = directoryCacheKey();
+      return idbRun('readwrite', s => { if (pbSessionIsCurrent(stamp)) return s.put(val, key); }).catch(() => {});
+    };
+    const cacheDrop = () => {
+      const key = directoryCacheKey();
+      return idbRun('readwrite', s => s.delete(key)).catch(() => {});
+    };
+
+    // Cheap freshness probe. PocketBase maintains `updated` itself so it bumps
+    // on ANY write (including profile edits that don't touch our own
+    // last_updated field), and the same response carries totalItems — so a
+    // single request detects edits, additions and deletions alike.
+    async function pbFetchSignature() {
+      const r = await fetch(
+        `${PB_URL}/api/collections/people/records?sort=-updated&perPage=1&fields=updated`,
+        { headers: { 'Authorization': `Bearer ${pbGetToken()}` } }
+      );
+      if (r.status === 401 || r.status === 403) { await pbClearAuth(); redirectToLogin(); return 'AUTH'; }
+      if (!r.ok) throw new Error('signature fetch failed: HTTP ' + r.status);
+      const d = await r.json();
+      return { updated: d.items?.[0]?.updated || '', total: d.totalItems };
+    }
+
+    // Pulls only the records written since the snapshot was saved, so one profile edit or a
+    // small load costs a single request instead of the full ~11-page download. The caller
+    // merges these into the snapshot and trusts the result only if the merged count equals
+    // the server's total; any mismatch (a deletion, a changed slug) falls back to the full
+    // load. More than one page of changes is not worth merging, so that also returns null.
+    async function pbFetchDelta(since) {
+      try {
+        const r = await fetch(
+          `${PB_URL}/api/collections/people/records?page=1&perPage=500&skipTotal=1` +
+          `&filter=${encodeURIComponent('updated>="' + since + '"')}&sort=updated&fields=${LIST_FIELDS}`,
+          { headers: { 'Authorization': `Bearer ${pbGetToken()}` } }
+        );
+        if (r.status === 401 || r.status === 403) { await pbClearAuth(); redirectToLogin(); return 'AUTH'; }
+        if (!r.ok) return null;
+        const d = await r.json();
+        if (!Array.isArray(d.items) || d.items.length >= 500) return null;
+        return tagIds(d.items);
+      } catch { return null; }
+    }
+
+    function sigMatches(a, b) {
+      return !!a && !!b && a.updated === b.updated && a.total === b.total;
+    }
+
+    function setCacheNote(savedAt) {
+      const el = document.getElementById('cache-note');
+      if (!el) return;
+      if (!savedAt) { el.classList.add('hidden'); return; }
+      const mins = Math.round((Date.now() - savedAt) / 60000);
+      const when = mins < 1 ? 'just now' : mins < 60 ? `${mins}m ago` : `${Math.round(mins / 60)}h ago`;
+      el.innerHTML = `cached ${when} · <button onclick="forceRefresh()" style="color:#2b3889;font-weight:600;background:none;border:none;cursor:pointer;padding:0;font-size:inherit;">refresh</button>`;
+      el.classList.remove('hidden');
+    }
+
+    async function forceRefresh() {
+      await cacheDrop();
+      location.reload();
+    }
+
+    function setLoadingMore(on, loaded, total) {
+      const el = document.getElementById('loading-more');
+      if (!el) return;
+      el.classList.toggle('hidden', !on);
+      if (on) el.textContent = `Loading more… ${loaded.toLocaleString()} of ${total.toLocaleString()}`;
+    }
+
+    // Reveals the table and applies restored filter state. Shared by the
+    // cache-hit and network paths so both paint identically.
+    function paintDirectory() {
+      document.getElementById('stats-wrap').classList.remove('hidden');
+      refreshFromPeople();
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('table-wrap').classList.remove('hidden');
+    }
+
+    async function loadDirectory() {
+      const session = pbSessionStamp();
+      let restoredPage = 0;
+      loadTrackedOrgs();
+      try {
+        // The cache read is local and takes milliseconds. With nothing saved there is
+        // nothing to validate, so page 1 is requested at the same time as the freshness
+        // probe instead of after it, which saves one network round trip on a cold load.
+        const cached = await cacheRead();
+        if (!pbSessionIsCurrent(session)) return;
+        const early = (cached && Array.isArray(cached.people) && cached.people.length) ? null : pbFetchFirstPage();
+        const sig = await pbFetchSignature();
+        if (!pbSessionIsCurrent(session)) return;
+        if (sig === 'AUTH') return;  // redirected to login
+
+        // Filter state must be restored before the first render either way.
+        restoreFilterState();
+        restoredPage = _restoringPage;
+        if (_orgIdFilter) {
+          document.getElementById('filter-org').value = _orgIdFilter.name;
+          document.getElementById('filter-org-clear').style.display = 'block';
+        }
+
+        // ── Cache hit: nothing changed server-side, skip the 8 requests ─────
+        if (sigMatches(sig, cached && cached.sig) && Array.isArray(cached.people) && cached.people.length) {
+          allPeople = cached.people;
+          paintDirectory();
+          setCacheNote(cached.savedAt);
+          return;
+        }
+
+        // ── Cache stale: fetch only what changed since the snapshot ─────────
+        if (cached && Array.isArray(cached.people) && cached.people.length && cached.sig &&
+            cached.sig.updated && sig && sig.updated >= cached.sig.updated) {
+          const changed = await pbFetchDelta(cached.sig.updated);
+          if (!pbSessionIsCurrent(session)) return;
+          if (changed === 'AUTH') return;  // redirected to login
+          if (changed) {
+            const bySlug = new Map(cached.people.map(p => [p.slug, p]));
+            changed.forEach(p => bySlug.set(p.slug, p));
+            if (bySlug.size === sig.total) {
+              allPeople = [...bySlug.values()];
+              paintDirectory();
+              cacheWrite({ sig, people: allPeople, savedAt: Date.now() }, session);
+              setCacheNote(Date.now());
+              return;
+            }
+          }
+        }
+
+        // ── Cache miss: fetch, painting page 1 as soon as it lands ─────────
+        const first = await (early || pbFetchFirstPage());
+        if (!pbSessionIsCurrent(session)) return;
+        if (!first) return;  // redirected to login
+        allPeople = first.people;
+        paintDirectory();
+
+        if (first.totalPages > 1) {
+          setLoadingMore(true, allPeople.length, first.totalItems);
+          const rest = await pbFetchRemainingPages(first.totalPages, n => setLoadingMore(true, Math.min(first.totalItems, allPeople.length + n * 500), first.totalItems));
+          if (!pbSessionIsCurrent(session)) return;
+          if (!rest) return;  // redirected to login mid-flight
+          allPeople = allPeople.concat(rest);
+          setLoadingMore(false);
+          // sortFiltered() consumes _restoringPage on the phase-1 render, so a
+          // restored page number (coming back from a profile) would be lost
+          // when phase 2 re-renders. Re-arm it against the complete dataset.
+          if (restoredPage) _restoringPage = restoredPage;
+          refreshFromPeople();
+        }
+
+        // Only cache a provably complete snapshot, and only against the
+        // signature we validated it with.
+        if (sig && allPeople.length === sig.total) {
+          cacheWrite({ sig, people: allPeople, savedAt: Date.now() }, session);
+        }
+        // #last-updated is populated by auth.js's pbRenderLastUpdated() (shared
+        // across every header page), not computed here.
+      } catch (err) {
+        if (!pbSessionIsCurrent(session)) return;
+        console.error('Load error:', err);
+        setLoadingMore(false);
+        const partial = document.getElementById('loading-more');
+        if (partial && allPeople.length) {
+          // Say so: a silent partial list looks like the whole directory.
+          partial.classList.remove('hidden');
+          partial.innerHTML = `Only ${allPeople.length.toLocaleString()} people loaded, the rest could not be fetched. ` +
+            `<button onclick="forceRefresh()" style="font-weight:700;background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:inherit">Try again</button>`;
+        }
+        const el = document.getElementById('loading');
+        // Only claim total failure if nothing was rendered; a partial load is
+        // still usable and shouldn't be replaced by an error screen.
+        if (!allPeople.length) el.textContent = 'Failed to load directory — ' + err.message;
+      }
+    }
+
+    const CHIP_DEFS = [
+      { key: 'stage:Pinnacle',         label: 'Pinnacle',         group: 'stage',  val: 'Pinnacle' },
+      { key: 'stage:Portfolio',        label: 'Portfolio',        group: 'stage',  val: 'Portfolio' },
+      { key: 'stage:Senior Executive', label: 'Senior Executive', group: 'stage',  val: 'Senior Executive' },
+      { key: 'stage:Executive',        label: 'Executive',        group: 'stage',  val: 'Executive' },
+      { key: 'suited:chairman',        label: 'Chairman',         group: 'suited', val: 'chairman' },
+      { key: 'suited:csuite',          label: 'C-Suite',          group: 'suited', val: 'csuite' },
+      { key: 'suited:ne',              label: 'NE Director',      group: 'suited', val: 'ne' },
+      { key: 'suited:board',           label: 'Board Member',     group: 'suited', val: 'board' },
+    ];
+
+    function renderStats(s, companies) {
+      const cs = s.career_stages;
+      const rs = s.role_suitability;
+      const chipCount = { 'Pinnacle': cs.Pinnacle, 'Portfolio': cs.Portfolio, 'Senior Executive': cs['Senior Executive'], 'Executive': cs.Executive || 0,
+        chairman: rs.Chairman, csuite: rs['C-Suite'], ne: rs['NE Director'], board: rs.Board };
+
+      document.getElementById('stats-row-1').innerHTML = `
+        <div class="stat-card2">
+          <div class="stat-card2-icon" style="background:#ede9fe;"><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zM22.5 21v-2a4 4 0 00-3-3.87M16.5 3.13a4 4 0 010 7.75" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div id="sc-total" class="stat-card2-num">${s.total.toLocaleString()}</div><div class="stat-card2-label">Total Talents</div></div>
+        </div>
+        <div class="stat-card2">
+          <div class="stat-card2-icon" style="background:#dbeafe;"><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14M9 21v-6h6v6M4 11h16" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div id="sc-companies" class="stat-card2-num">${companies === null ? '…' : companies.toLocaleString()}</div><div class="stat-card2-label" title="Tracked companies where these people currently hold a role">Companies with talent</div></div>
+        </div>
+        <div class="stat-card2">
+          <div class="stat-card2-icon" style="background:#d1fae5;"><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#059669" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="stat-card2-num"><span id="sc-avgexp">${s.avg_years_experience}</span><span style="font-size:13px;font-weight:600;color:#9ca3af;margin-left:3px;">yrs</span></div><div class="stat-card2-label">Avg Experience</div></div>
+        </div>
+        <div class="stat-card2">
+          <div class="stat-card2-icon" style="background:#fee2e2;"><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8z" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="stat-card2-num"><span id="sc-avgage">${s.avg_age}</span><span style="font-size:13px;font-weight:600;color:#9ca3af;margin-left:3px;">yrs</span></div><div class="stat-card2-label">Avg Age</div></div>
+        </div>
+      `;
+
+      const chipGroupLabel = { stage: 'Stage', suited: 'Suited for' };
+      document.getElementById('stats-row-2').innerHTML = CHIP_DEFS.map((c, i) => `
+        ${i === 0 || CHIP_DEFS[i - 1].group !== c.group ? `<span class="chip-group-label">${chipGroupLabel[c.group]}</span>` : ''}
+        <button type="button" class="chip-item" id="chip-${c.key.replace(':','-')}" aria-pressed="false" onclick="chipClick('${c.group}','${c.val}')">
+          ${c.label} <span class="chip-count">${(chipCount[c.val] ?? 0).toLocaleString()}</span>
+        </button>
+      `).join('');
+
+      syncChipRow();
+    }
+
+    function chipClick(group, val) {
+      if (group === 'stage') toggleStage(val);
+      else toggleSuited(val);
+    }
+
+    function syncChipRow() {
+      CHIP_DEFS.forEach(c => {
+        const el = document.getElementById('chip-' + c.key.replace(':','-'));
+        if (!el) return;
+        const active = c.group === 'stage' ? activeStages.has(c.val) : !!suitedFilters[c.val];
+        el.classList.toggle('chip-active', active);
+        el.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    // ─── Photo / LinkedIn presence filters ────────────────────────────────────
+    let _photoFilter = 'all';     // 'all' | 'with' | 'without'
+    let _liFilter    = 'all';     // 'all' | 'with' | 'without'
+
+    function setPhotoFilter(val) {
+      _photoFilter = val;
+      ['all','with','without'].forEach(k => {
+        const btn = document.getElementById('photo-' + k);
+        btn.classList.remove('active-all');
+        btn.style.background = '';
+        btn.style.color      = '';
+        btn.style.borderColor = '';
+      });
+      const active = document.getElementById('photo-' + val);
+      if (val === 'all') active.classList.add('active-all');
+      else { active.style.background = '#2b3889'; active.style.color = 'white'; active.style.borderColor = '#2b3889'; }
+      applyFilters();
+    }
+
+    function setLinkedInFilter(val) {
+      _liFilter = val;
+      ['all','with','without'].forEach(k => {
+        const btn = document.getElementById('li-' + k);
+        btn.classList.remove('active-all');
+        btn.style.background = '';
+        btn.style.color      = '';
+        btn.style.borderColor = '';
+      });
+      const active = document.getElementById('li-' + val);
+      if (val === 'all') active.classList.add('active-all');
+      else { active.style.background = '#7c3aed'; active.style.color = 'white'; active.style.borderColor = '#7c3aed'; }
+      applyFilters();
+    }
+
+    // ─── Career Stage ─────────────────────────────────────────────────────────
+    const STAGE_CLS = { 'Pinnacle': 'active-pinnacle', 'Portfolio': 'active-portfolio', 'Senior Executive': 'active-senior', 'Executive': 'active-executive' };
+    const STAGE_ID  = { 'Pinnacle': 'stage-pinnacle', 'Portfolio': 'stage-portfolio', 'Senior Executive': 'stage-senior', 'Executive': 'stage-executive' };
+
+    function toggleStage(val) {
+      if (activeStages.has(val)) activeStages.delete(val);
+      else activeStages.add(val);
+      updateStageUI();
+      applyFilters();
+    }
+    function clearStages() {
+      activeStages.clear();
+      updateStageUI();
+      applyFilters();
+    }
+    function updateStageUI() {
+      document.getElementById('stage-all').className = 'stage-btn' + (activeStages.size === 0 ? ' active-all' : '');
+      ['Pinnacle','Portfolio','Senior Executive','Executive'].forEach(s => {
+        const btn = document.getElementById(STAGE_ID[s]);
+        btn.className = 'stage-btn' + (activeStages.has(s) ? ' ' + STAGE_CLS[s] : '');
+      });
+    }
+
+    // ─── Experience Range ─────────────────────────────────────────────────────
+    const EXP_IDS = { 'lt10': 'exp-lt10', '10-20': 'exp-10-20', '20-30': 'exp-20-30', '30-40': 'exp-30-40', '40+': 'exp-40plus' };
+
+    function toggleExp(val) {
+      if (activeExpRanges.has(val)) activeExpRanges.delete(val);
+      else activeExpRanges.add(val);
+      updateExpUI();
+      applyFilters();
+    }
+    function updateExpUI() {
+      Object.entries(EXP_IDS).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.className = 'exp-btn' + (activeExpRanges.has(k) ? ' active' : '');
+      });
+    }
+    function expInRange(exp, ranges) {
+      return [...ranges].some(r => {
+        if (r === 'lt10')  return exp != null && exp < 10;
+        if (r === '10-20') return exp != null && exp >= 10 && exp < 20;
+        if (r === '20-30') return exp != null && exp >= 20 && exp < 30;
+        if (r === '30-40') return exp != null && exp >= 30 && exp < 40;
+        if (r === '40+')   return exp != null && exp >= 40;
+        return false;
+      });
+    }
+
+    // ─── Gender ───────────────────────────────────────────────────────────────
+    function toggleGender(val) {
+      if (activeGenders.has(val)) activeGenders.delete(val);
+      else activeGenders.add(val);
+      updateGenderUI();
+      applyFilters();
+    }
+    function clearGenders() {
+      activeGenders.clear();
+      updateGenderUI();
+      applyFilters();
+    }
+    function updateGenderUI() {
+      document.getElementById('gender-all').className = 'gender-btn' + (activeGenders.size === 0 ? ' active' : '');
+      ['Male','Female'].forEach(g => {
+        document.getElementById('gender-' + g.toLowerCase()).className = 'gender-btn' + (activeGenders.has(g) ? ' active' : '');
+      });
+    }
+
+    // ─── Availability ─────────────────────────────────────────────────────────
+    const AVAIL_CLS = { 'Low': 'active-low', 'Mid': 'active-mid', 'High': 'active-high' };
+
+    function toggleAvail(val) {
+      if (activeAvails.has(val)) activeAvails.delete(val);
+      else activeAvails.add(val);
+      updateAvailUI();
+      applyFilters();
+    }
+    function updateAvailUI() {
+      ['Low','Mid','High'].forEach(a => {
+        const btn = document.getElementById('avail-' + a.toLowerCase());
+        btn.className = 'avail-btn' + (activeAvails.has(a) ? ' ' + AVAIL_CLS[a] : '');
+      });
+    }
+
+    // ─── Org Type ─────────────────────────────────────────────────────────────
+    function toggleOrgType(val) {
+      if (activeOrgTypes.has(val)) activeOrgTypes.delete(val);
+      else activeOrgTypes.add(val);
+      updateOrgTypeUI();
+      applyFilters();
+    }
+    function clearOrgTypes() {
+      activeOrgTypes.clear();
+      updateOrgTypeUI();
+      applyFilters();
+    }
+    function updateOrgTypeUI() {
+      document.getElementById('orgtype-all').className = 'stage-btn' + (activeOrgTypes.size === 0 ? ' active-all' : '');
+      ['gov','glc','listed','corporate'].forEach(t => {
+        const btn = document.getElementById('orgtype-' + t);
+        btn.className = 'stage-btn' + (activeOrgTypes.has(t) ? ' active' : '');
+      });
+    }
+
+    // ─── Company Sector (custom multi-select dropdown) ────────────────────────
+    // All toolbar filter panels share one open/close model: opening one closes
+    // the others, and any click outside closes whatever is open.
+    const TB_PANEL_IDS = ['sector-panel','perind-panel','avail-panel','orgtype-panel'];
+    function closeTbPanels(except) {
+      TB_PANEL_IDS.forEach(id => {
+        if (id !== except) document.getElementById(id)?.classList.add('hidden');
+      });
+    }
+    function toggleTbPanel(e, id) {
+      e.stopPropagation();
+      const el = document.getElementById(id);
+      if (!el) return;
+      const willOpen = el.classList.contains('hidden');
+      closeTbPanels(id);
+      el.classList.toggle('hidden', !willOpen);
+    }
+    function toggleSectorDropdown(e) { toggleTbPanel(e, 'sector-panel'); }
+    document.addEventListener('click', () => closeTbPanels());
+
+    function populateIndustryDropdown() {
+      const counts = {};
+      allPeople.forEach(p => {
+        const cat = (p.org_category || '').trim();
+        if (cat) counts[cat] = (counts[cat] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+      const panel = document.getElementById('sector-panel');
+      panel.innerHTML = sorted.map(([cat, cnt]) => `
+        <label>
+          <input type="checkbox" class="sector-cb" value="${escHtml(cat)}" onchange="onSectorChange(this)">
+          <span style="flex:1;">${escHtml(cat)}</span>
+          <span style="color:#9ca3af;font-size:11px;">${cnt}</span>
+        </label>
+      `).join('');
+    }
+
+    function onSectorChange(cb) {
+      if (cb.checked) activeIndustries.add(cb.value);
+      else activeIndustries.delete(cb.value);
+      updateSectorLabel();
+      applyFilters();
+    }
+
+    function updateSectorLabel() {
+      const label = document.getElementById('sector-dropdown-label');
+      const btn = document.getElementById('sector-dropdown-btn');
+      if (activeIndustries.size === 0) {
+        label.textContent = 'All Sectors';
+        btn.classList.remove('active');
+      } else {
+        label.textContent = activeIndustries.size + ' sector' + (activeIndustries.size > 1 ? 's' : '') + ' selected';
+        btn.classList.add('active');
+      }
+    }
+
+    // ─── Person Industry Exp (custom multi-select dropdown) ──────────────────
+    function togglePerIndDropdown(e) { toggleTbPanel(e, 'perind-panel'); }
+    document.addEventListener('click', () => {
+      document.getElementById('perind-panel')?.classList.add('hidden');
+    });
+
+    function populatePerIndDropdown() {
+      const counts = {};
+      allPeople.forEach(p => {
+        (p.industry_experience || []).forEach(ind => {
+          const i = (ind || '').trim();
+          if (i) counts[i] = (counts[i] || 0) + 1;
+        });
+      });
+      const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+      const panel = document.getElementById('perind-panel');
+      panel.innerHTML = sorted.map(([ind, cnt]) => `
+        <label>
+          <input type="checkbox" class="perind-cb" value="${escHtml(ind)}" onchange="onPerIndChange(this)">
+          <span style="flex:1;">${escHtml(ind)}</span>
+          <span style="color:#9ca3af;font-size:11px;">${cnt}</span>
+        </label>
+      `).join('');
+    }
+
+    function onPerIndChange(cb) {
+      if (cb.checked) activePersonIndustries.add(cb.value);
+      else activePersonIndustries.delete(cb.value);
+      updatePerIndLabel();
+      applyFilters();
+    }
+
+    function updatePerIndLabel() {
+      const label = document.getElementById('perind-dropdown-label');
+      const btn   = document.getElementById('perind-dropdown-btn');
+      if (activePersonIndustries.size === 0) {
+        label.textContent = 'All Industries';
+        btn.classList.remove('active');
+      } else {
+        label.textContent = activePersonIndustries.size + ' industr' + (activePersonIndustries.size > 1 ? 'ies' : 'y') + ' selected';
+        btn.classList.add('active');
+      }
+    }
+
+    // ─── Risk Profile ─────────────────────────────────────────────────────────
+    const RISK_COLORS = {
+      'none':     { bg:'#f0fdf4', color:'#16a34a', border:'#86efac' },
+      'Low':      { bg:'#fef9c3', color:'#ca8a04', border:'#fde047' },
+      'Medium':   { bg:'#fff7ed', color:'#ea580c', border:'#fdba74' },
+      'High':     { bg:'#fef2f2', color:'#dc2626', border:'#fca5a5' },
+      'Critical': { bg:'#fdf2f8', color:'#9333ea', border:'#e879f9' },
+    };
+
+    function populateRiskPills() {
+      const counts = { none: 0 };
+      allPeople.forEach(p => {
+        const r = (p.risk_level || '').trim();
+        if (!r) counts.none++;
+        else counts[r] = (counts[r] || 0) + 1;
+      });
+      const container = document.getElementById('risk-pills');
+      const order = ['none', 'Low', 'Medium', 'High', 'Critical'];
+      const keys = [...order.filter(k => counts[k]), ...Object.keys(counts).filter(k => !order.includes(k) && counts[k])];
+      container.innerHTML = keys.map(k => {
+        const c = RISK_COLORS[k] || { bg:'#f3f4f6', color:'#374151', border:'#d1d5db' };
+        const label = k === 'none' ? 'Not Flagged' : k;
+        return `<button class="risk-pill" data-risk-key="${escHtml(k)}" data-bg="${c.bg}" data-color="${c.color}" data-border="${c.border}" style="border:1px solid #e5e7eb;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;background:white;color:#6b7280;transition:all 0.15s;white-space:nowrap;">${escHtml(label)} <span style="font-size:10px;background:#f3f4f6;color:#9ca3af;border-radius:999px;padding:1px 6px;">${counts[k]}</span></button>`;
+      }).join('');
+    }
+
+    // Delegated for the same reason as the shortlist actions: risk_level is
+    // free text in PocketBase, and a quote in it would break an inline
+    // onclick="toggleRisk('...')".
+    document.getElementById('risk-pills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-risk-key]');
+      if (btn) toggleRisk(btn.dataset.riskKey);
+    });
+
+    function updateRiskPillUI() {
+      document.querySelectorAll('.risk-pill').forEach(btn => {
+        const on = activeRiskLevels.has(btn.dataset.riskKey);
+        btn.style.background  = on ? btn.dataset.bg     : 'white';
+        btn.style.color       = on ? btn.dataset.color  : '#6b7280';
+        btn.style.borderColor = on ? btn.dataset.border : '#e5e7eb';
+      });
+    }
+
+    function toggleRisk(val) {
+      if (activeRiskLevels.has(val)) activeRiskLevels.delete(val);
+      else activeRiskLevels.add(val);
+      updateRiskPillUI();
+      applyFilters();
+    }
+
+    function clearRiskPills() {
+      activeRiskLevels.clear();
+      updateRiskPillUI();
+    }
+
+    // ─── Suited For ───────────────────────────────────────────────────────────
+    function toggleSuited(key) {
+      suitedFilters[key] = !suitedFilters[key];
+      document.getElementById('btn-' + key).classList.toggle('active', suitedFilters[key]);
+      if (key === 'csuite') {
+        const sub = document.getElementById('btn-ceomd');
+        sub.style.display = suitedFilters.csuite ? 'inline-flex' : 'none';
+        if (!suitedFilters.csuite) { ceoMdOnly = false; sub.classList.remove('active'); }
+      }
+      applyFilters();
+    }
+
+    function toggleCeoMd() {
+      ceoMdOnly = !ceoMdOnly;
+      document.getElementById('btn-ceomd').classList.toggle('active', ceoMdOnly);
+      applyFilters();
+    }
+
+    // Normalise a name for searching: lowercase + strip honorifics, bin/binti,
+    // and punctuation so "Ahmad Abdullah" matches "Ahmad bin Abdullah" and
+    // "Dato' Ahmad" matches "Ahmad".
+    function normName(s) {
+      return (s || '')
+        .toLowerCase()
+        .replace(/\b(bin|binti|bt|binte|b|a\/l|a\/p|al|ap|s\/o|d\/o)\b/g, ' ')
+        .replace(/\b(tun|tan sri|tan|sri|dato'?|datuk|datin|dr|prof|ir|ts|haji|hajjah|tengku|tunku|raja|yb|ybhg|hj)\b/g, ' ')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // ─── Apply Filters ────────────────────────────────────────────────────────
+    function applyFilters() {
+      const name = normName(document.getElementById('filter-name').value);
+      const orgBox = document.getElementById('filter-org').value;
+      if (_orgIdFilter && orgBox !== _orgIdFilter.name) _orgIdFilter = null;
+      const org  = orgBox.toLowerCase();
+
+      filtered = allPeople.filter(p => {
+        if (name && !normName(p.full_name).includes(name)) return false;
+        if (_orgIdFilter) {
+          if (!(p.roles||[]).some(r => r.is_current && r.org_id === _orgIdFilter.id &&
+                (!_orgIdFilter.group || roleGroup(r) === _orgIdFilter.group))) return false;
+        } else if (org && !((p.current_primary_org||'').toLowerCase().includes(org) ||
+                     (p.roles||[]).some(r => r.is_current && (r.organization||'').toLowerCase().includes(org))))
+          return false;
+        const hasPhoto = !!(p.photo_url);
+        if (_photoFilter === 'with'    && !hasPhoto) return false;
+        if (_photoFilter === 'without' &&  hasPhoto) return false;
+        const hasLI = !!(p.source_linkedin);
+        if (_liFilter === 'with'    && !hasLI) return false;
+        if (_liFilter === 'without' &&  hasLI) return false;
+        if (activeStages.size    && !activeStages.has(p.career_stage)) return false;
+        if (activeGenders.size   && !activeGenders.has(p.gender)) return false;
+        if (activeAvails.size    && !activeAvails.has(simplifyAvail(p.availability_normalized))) return false;
+        if (activeOrgTypes.size  && !activeOrgTypes.has(getOrgType(p))) return false;
+        if (activeIndustries.size && !activeIndustries.has(p.org_category)) return false;
+        if (activePersonIndustries.size && !(p.industry_experience || []).some(i => activePersonIndustries.has(i))) return false;
+        if (activeExpRanges.size && !expInRange(p.years_total_experience, activeExpRanges)) return false;
+        if (activeRiskLevels.size) {
+          const r = (p.risk_level || '').trim();
+          const match = (activeRiskLevels.has('none') && !r) || (r && activeRiskLevels.has(r));
+          if (!match) return false;
+        }
+        const _cm = (suitedMode === 'current');
+        if (suitedFilters.chairman && !suitedPass(p, 'chairman', _cm, org)) return false;
+        if (suitedFilters.csuite   && !suitedPass(p, 'csuite', _cm, org)) return false;
+        if (suitedFilters.csuite && ceoMdOnly && !isCeoMd(p, org)) return false;
+        if (suitedFilters.sm       && !suitedPass(p, 'sm', _cm, org)) return false;
+        if (suitedFilters.ne       && !suitedPass(p, 'ne', _cm, org)) return false;
+        if (suitedFilters.board    && !suitedPass(p, 'board', _cm, org)) return false;
+        if (suitedFilters.gov      && !p.is_gov) return false;
+        if (slViewId) { const m = slMembersOf(slViewId); if (!m.includes(p.id)) return false; }
+        return true;
+      });
+
+      updateFilterUI();
+      updateSlViewTag();
+      sortFiltered();
+      // Persist filter state so it survives navigation to/from profile pages
+      saveFilterState();
+    }
+
+    // ─── Persistence ──────────────────────────────────────────────────────────
+    const FILTER_STATE_KEY = 'talent_filter_state_v1';
+    // Page pending restore. sortFiltered() resets to page 1 on every filter or
+    // sort change, which would otherwise clobber the page restoreFilterState()
+    // just read back — this survives the applyFilters() that follows it.
+    let _restoringPage = 0;
+    // Filters are never saved or restored: every visit starts clean.
+    function saveFilterState() {
+      try { sessionStorage.removeItem(FILTER_STATE_KEY); } catch (e) {}
+    }
+    function restoreFilterState() {
+      try { sessionStorage.removeItem(FILTER_STATE_KEY); } catch (e) {}
+      return false;
+    }
+
+    function updateFilterUI() {
+      let count = 0;
+      if (document.getElementById('filter-name').value) count++;
+      if (document.getElementById('filter-org').value)  count++;
+      count += activeStages.size + activeGenders.size + activeAvails.size +
+               activeOrgTypes.size + activeIndustries.size + activeExpRanges.size + activePersonIndustries.size + activeRiskLevels.size;
+      count += Object.values(suitedFilters).filter(Boolean).length;
+      // These restrict results too — without them the badge reads 0 and
+      // "Clear all" stays hidden while a filter is still applied.
+      if (_photoFilter !== 'all') count++;
+      if (_liFilter    !== 'all') count++;
+      if (ceoMdOnly)              count++;
+      if (slViewId)               count++;
+
+      const badge = document.getElementById('active-filter-count');
+      const clearBtn = document.getElementById('clear-btn');
+      const countWrap = document.getElementById('filter-rail-count-wrap');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+        if (countWrap) countWrap.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        if (countWrap) countWrap.classList.add('hidden');
+      }
+      syncChipRow();
+      updateTbFilterLabels();
+      updateSuitedCounts();
+      updateRiskPillCounts();
+      updateSectorDropdownCounts();
+      updatePerIndDropdownCounts();
+    }
+
+
+    // The relocated pill groups live behind a dropdown now, so their button
+    // has to summarise what's selected — otherwise an active filter is
+    // invisible while the panel is shut.
+    function updateTbFilterLabels() {
+      const set = (btnId, labelId, count, base) => {
+        const btn = document.getElementById(btnId), label = document.getElementById(labelId);
+        if (!btn || !label) return;
+        label.textContent = count ? `${base}: ${count}` : base;
+        btn.classList.toggle('active', count > 0);
+      };
+      set('avail-dropdown-btn',   'avail-dropdown-label',   activeAvails.size,    'Availability');
+      set('orgtype-dropdown-btn', 'orgtype-dropdown-label', activeOrgTypes.size,  'Company Type');
+    }
+
+    function updateSuitedCounts() {
+      // Count from filtered (not allPeople) so badges reflect active filters
+      const counts = { chairman: 0, csuite: 0, sm: 0, ne: 0, board: 0, gov: 0 };
+      let ceomd = 0;
+      const _cm = (suitedMode === 'current');
+      const _org = (document.getElementById('filter-org')?.value || '').trim().toLowerCase();
+      filtered.forEach(p => {
+        if (suitedPass(p, 'chairman', _cm, _org)) counts.chairman++;
+        if (suitedPass(p, 'csuite', _cm, _org))  { counts.csuite++; if (isCeoMd(p, _org)) ceomd++; }
+        if (suitedPass(p, 'sm', _cm, _org))       counts.sm++;
+        if (suitedPass(p, 'ne', _cm, _org))       counts.ne++;
+        if (suitedPass(p, 'board', _cm, _org))    counts.board++;
+        if (p.is_gov)                       counts.gov++;
+      });
+      Object.keys(counts).forEach(k => {
+        const el = document.getElementById('cnt-' + k);
+        if (el) el.textContent = counts[k].toLocaleString();
+      });
+      const ceomdEl = document.getElementById('cnt-ceomd');
+      if (ceomdEl) ceomdEl.textContent = ceomd.toLocaleString();
+    }
+
+    function updateRiskPillCounts() {
+      // Recount risk levels from filtered set and update badge spans on each pill
+      const counts = { none: 0 };
+      filtered.forEach(p => {
+        const r = (p.risk_level || '').trim();
+        if (!r) counts.none++;
+        else counts[r] = (counts[r] || 0) + 1;
+      });
+      document.querySelectorAll('.risk-pill').forEach(btn => {
+        const span = btn.querySelector('span');
+        if (span) span.textContent = (counts[btn.dataset.riskKey] || 0).toLocaleString();
+      });
+    }
+
+    function updateSectorDropdownCounts() {
+      // Recount company sectors from filtered set
+      const counts = {};
+      filtered.forEach(p => {
+        const cat = (p.org_category || '').trim();
+        if (cat) counts[cat] = (counts[cat] || 0) + 1;
+      });
+      document.querySelectorAll('.sector-cb').forEach(cb => {
+        const label = cb.closest('label');
+        if (!label) return;
+        const spans = label.querySelectorAll('span');
+        const countSpan = spans[spans.length - 1];
+        if (countSpan) countSpan.textContent = (counts[cb.value] || 0).toLocaleString();
+      });
+    }
+
+    function updatePerIndDropdownCounts() {
+      // Recount person industry experience from filtered set
+      const counts = {};
+      filtered.forEach(p => {
+        (p.industry_experience || []).forEach(ind => {
+          const i = (ind || '').trim();
+          if (i) counts[i] = (counts[i] || 0) + 1;
+        });
+      });
+      document.querySelectorAll('.perind-cb').forEach(cb => {
+        const label = cb.closest('label');
+        if (!label) return;
+        const spans = label.querySelectorAll('span');
+        const countSpan = spans[spans.length - 1];
+        if (countSpan) countSpan.textContent = (counts[cb.value] || 0).toLocaleString();
+      });
+    }
+
+    function clearFilters() {
+      document.getElementById('filter-name').value = '';
+      document.getElementById('filter-org').value  = '';
+      document.getElementById('filter-org-clear').style.display = 'none';
+      setPhotoFilter('all');
+      setLinkedInFilter('all');
+      activeStages.clear();    updateStageUI();
+      activeGenders.clear();   updateGenderUI();
+      activeAvails.clear();    updateAvailUI();
+      activeOrgTypes.clear();  updateOrgTypeUI();
+      activeExpRanges.clear(); updateExpUI();
+      activeIndustries.clear(); updateSectorLabel();
+      document.querySelectorAll('.sector-cb').forEach(cb => cb.checked = false);
+      activePersonIndustries.clear(); updatePerIndLabel();
+      document.querySelectorAll('.perind-cb').forEach(cb => cb.checked = false);
+      clearRiskPills();
+      Object.keys(suitedFilters).forEach(k => {
+        suitedFilters[k] = false;
+        document.getElementById('btn-' + k)?.classList.remove('active');
+      });
+      ceoMdOnly = false;
+      const _sub = document.getElementById('btn-ceomd');
+      if (_sub) { _sub.classList.remove('active'); _sub.style.display = 'none'; }
+      suitedMode = 'current';
+      updateModeButtons();
+      slViewId = null;   // a shortlist-only view restricts results — clear it too
+      try { sessionStorage.removeItem(FILTER_STATE_KEY); } catch (e) {}
+      applyFilters();
+      renderDrawer();
+    }
+
+    // ─── Cards ────────────────────────────────────────────────────────────────
+    function updateCards() {
+      const f = filtered;
+      if (!f.length) return;
+      const companies = countCompanies(f);
+      // 0 means "unknown" in these fields, so it is left out of the averages.
+      const expVals = f.map(p => p.years_total_experience).filter(v => v > 0);
+      const ageVals = f.map(p => talentAge(p)).filter(v => v > 0);
+      const avgExp = expVals.length ? (expVals.reduce((a,b) => a+b, 0) / expVals.length).toFixed(1) : '—';
+      const avgAge = ageVals.length ? (ageVals.reduce((a,b) => a+b, 0) / ageVals.length).toFixed(1) : '—';
+
+      const g = id => document.getElementById(id);
+      if (g('sc-total'))     g('sc-total').textContent     = f.length.toLocaleString();
+      if (g('sc-companies')) g('sc-companies').textContent = companies === null ? '…' : companies.toLocaleString();
+      if (g('sc-avgexp'))    g('sc-avgexp').textContent    = avgExp;
+      if (g('sc-avgage'))    g('sc-avgage').textContent    = avgAge;
+
+      const cs = { Pinnacle: 0, Portfolio: 0, 'Senior Executive': 0, Executive: 0 };
+      const rs = { Chairman: 0, 'C-Suite': 0, 'NE Director': 0 };
+      f.forEach(p => {
+        if (cs[p.career_stage] !== undefined) cs[p.career_stage]++;
+        if (p.is_chairman)    rs.Chairman++;
+        if (p.is_csuite)      rs['C-Suite']++;
+        if (p.is_ne_director) rs['NE Director']++;
+      });
+      if (g('sc-pinnacle'))  g('sc-pinnacle').textContent  = cs.Pinnacle;
+      if (g('sc-portfolio')) g('sc-portfolio').textContent = cs.Portfolio;
+      if (g('sc-senior'))    g('sc-senior').textContent    = cs['Senior Executive'];
+      if (g('sc-executive')) g('sc-executive').textContent = cs.Executive;
+      if (g('sc-chairman'))  g('sc-chairman').textContent  = rs.Chairman;
+      if (g('sc-csuite'))    g('sc-csuite').textContent    = rs['C-Suite'];
+      if (g('sc-ne'))        g('sc-ne').textContent        = rs['NE Director'];
+    }
+
+    // ─── Sort + Render ────────────────────────────────────────────────────────
+    // Names sort on the person's name, not a leading title such as "(Dr.) Haji".
+    const LEADING_TITLE = /^(\([^)]*\)|dr\.?|prof\.?|ir\.?|ts\.?|haji|hajjah|hj\.?|dato'?|datuk|datin|tan sri|puan sri|toh puan|tun|yb|yab|ybhg\.?|tuan|puan|encik|mr\.?|mrs\.?|ms\.?)\s+/i;
+    const _sortNameCache = new Map();
+    function sortableName(name) {
+      let n = (name || '').trim();
+      if (_sortNameCache.has(n)) return _sortNameCache.get(n);
+      let key = n;
+      for (let i = 0; i < 6 && LEADING_TITLE.test(key); i++) key = key.replace(LEADING_TITLE, '');
+      key = key.toLowerCase();
+      _sortNameCache.set(n, key);
+      return key;
+    }
+
+    function sortFiltered() {
+      filtered.sort((a, b) => {
+        if (defaultOrder && dqTier(a) !== dqTier(b)) return dqTier(a) - dqTier(b);
+        let va = a[sortCol], vb = b[sortCol];
+        if (sortCol === 'availability_normalized') {
+          va = availOrder[simplifyAvail(va)] ?? 99; vb = availOrder[simplifyAvail(vb)] ?? 99;
+        } else if (sortCol === 'career_stage') {
+          va = stageOrder[va] ?? 99; vb = stageOrder[vb] ?? 99;
+        } else if (sortCol === 'full_name') {
+          va = sortableName(va); vb = sortableName(vb);
+        } else if (typeof va === 'string') {
+          va = va.toLowerCase(); vb = (vb || '').toLowerCase();
+        } else {
+          va = va ?? -1; vb = vb ?? -1;
+        }
+        if (va < vb) return -sortDir;
+        if (va > vb) return sortDir;
+        return 0;
+      });
+      if (_restoringPage) {
+        // Clamp — the dataset may have shrunk since the page was saved
+        const pp = parseInt(document.getElementById('per-page').value) || 25;
+        currentPage = Math.min(_restoringPage, Math.max(1, Math.ceil(filtered.length / pp)));
+        _restoringPage = 0;
+      } else {
+        currentPage = 1;
+      }
+      updateCards();
+      renderTable();
+    }
+
+    const AVATAR_PALETTE = ['#7c3aed','#2563eb','#059669','#d97706','#db2777','#0891b2','#dc2626','#4338ca'];
+    function avatarInitials(name) {
+      const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '?';
+      return (parts[0][0] + (parts[parts.length - 1][0] || '')).toUpperCase();
+    }
+    function avatarColorFor(name) {
+      let h = 0;
+      for (let i = 0; i < (name || '').length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+      return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
+    }
+
+    function renderTable() {
+      const pp = parseInt(document.getElementById('per-page').value);
+      perPage = pp;
+      const start = (currentPage - 1) * perPage;
+      const page = filtered.slice(start, start + perPage);
+      const tbody = document.getElementById('table-body');
+
+      tbody.innerHTML = page.map(p => {
+        const stageClass = { 'Pinnacle': 'stage-pinnacle', 'Portfolio': 'stage-portfolio', 'Senior Executive': 'stage-senior', 'Executive': 'stage-executive' }[p.career_stage] || '';
+        const availSimple = simplifyAvail(p.availability_normalized) || (p.availability_signal ? 'Mid' : '');
+        const avail = availSimple || '—';
+        const availColorVal = availColor3(availSimple);
+        const rowCls = {'Pinnacle':'row-pinnacle','Portfolio':'row-portfolio','Senior Executive':'row-senior','Executive':'row-executive'}[p.career_stage]||'';
+        const isChecked = selectedIds.has(p.id);
+        const inActive = slActiveId && slMembersOf(slActiveId).includes(p.id);
+        const initials = avatarInitials(p.full_name);
+        const avatarColor = avatarColorFor(p.full_name);
+        const liIcon = p.source_linkedin
+          ? `<a href="${escHtml(/^https?:\/\//i.test(p.source_linkedin) ? p.source_linkedin : '#')}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="li-badge" title="LinkedIn profile"><svg width="13" height="13" viewBox="0 0 24 24" fill="#0a66c2"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.15 1.45-2.15 2.94v5.67H9.33V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.13 2.06 2.06 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>`
+          : '';
+        return `<tr class="${rowCls}${isChecked ? ' bg-blue-50' : ''}" title="${escHtml(p.full_name)}">
+          <td class="sl-col" onclick="event.stopPropagation()"><input type="checkbox" class="sl-cb row-cb" data-id="${p.id}" ${isChecked ? 'checked' : ''} onchange="toggleRowSelect('${p.id}',this.checked)"></td>
+          <td onclick="openProfile('${p.id}')">
+            <div class="talent-cell">
+              <div class="talent-name-wrap">
+                <div class="talent-name-line">${escHtml(p.full_name)}${liIcon}</div>
+                ${p.honorifics ? '<div class="talent-role-line">' + escHtml(p.honorifics) + '</div>' : ''}
+              </div>
+            </div>
+          </td>
+          <td class="talent-role-line" style="max-width:200px;" onclick="openProfile('${p.id}')">${escHtml(p.current_primary_role)}</td>
+          <td class="text-gray-500" style="max-width:170px;" onclick="openProfile('${p.id}')">${escHtml(p.current_primary_org)}</td>
+          <td onclick="openProfile('${p.id}')"><span class="stage-pill ${stageClass}">${shortStage(p.career_stage)}</span></td>
+          <td class="text-center" onclick="openProfile('${p.id}')">${p.years_total_experience > 0 ? p.years_total_experience + ' yrs' : '—'}</td>
+          <td class="text-center" onclick="openProfile('${p.id}')">${p.num_current_boards ?? '—'}</td>
+          <td onclick="openProfile('${p.id}')"><span class="avail-dot-row" style="color:${availColorVal};"><span class="avail-dot" style="background:${availColorVal};"></span>${avail}</span></td>
+          <td class="sl-bm-col" onclick="event.stopPropagation()"><button class="sl-bm${inActive ? ' sl-bm-on' : ''}" title="${inActive ? 'Remove from shortlist' : 'Add to active shortlist'}" onclick="quickBookmark('${p.id}',this)">${inActive ? '★' : '☆'}</button></td>
+        </tr>`;
+      }).join('');
+
+      const total = filtered.length;
+      const totalPages = Math.ceil(total / perPage);
+      document.getElementById('result-count').textContent = `${total.toLocaleString()} results (${start + 1}–${Math.min(start + perPage, total)})`;
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      const pg = document.getElementById('pagination');
+      if (totalPages <= 1) { pg.innerHTML = ''; return; }
+      let html = `<button onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+      const range = [];
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) range.push(i);
+        else if (range[range.length - 1] !== '…') range.push('…');
+      }
+      range.forEach(r => {
+        if (r === '…') html += `<span class="text-gray-400 text-sm">…</span>`;
+        else html += `<button onclick="goPage(${r})" class="${r === currentPage ? 'active' : ''}">${r}</button>`;
+      });
+      html += `<button onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`;
+      pg.innerHTML = html;
+    }
+
+    function goPage(n) {
+      const totalPages = Math.ceil(filtered.length / perPage);
+      if (n < 1 || n > totalPages) return;
+      currentPage = n;
+      renderTable();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSortHeaderUI() {
+      document.querySelectorAll('th').forEach(th => {
+        th.classList.remove('sorted');
+        const icon = th.querySelector('.sort-icon');
+        if (icon) icon.textContent = '↕';
+      });
+      const th = document.querySelector(`th[data-col="${sortCol}"]`);
+      if (th) {
+        th.classList.add('sorted');
+        const icon = th.querySelector('.sort-icon');
+        if (icon) icon.textContent = sortDir === 1 ? '↑' : '↓';
+      }
+    }
+
+    function sortBy(col) {
+      defaultOrder = false;
+      if (sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = 1; }
+      updateSortHeaderUI();
+      sortFiltered();
+    }
+
+    function openProfile(id) {
+      location.href = `profile.html?id=${id}`;
+    }
+
+    const STAGE_SHORT = { 'Pinnacle': 'Pinnacle', 'Portfolio': 'Portfolio', 'Senior Executive': 'Sr Exec', 'Executive': 'Exec' };
+    function shortStage(s) { return STAGE_SHORT[s] || s || '—'; }
+
+    function escHtml(s) {
+      return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    ['filter-name','filter-org'].forEach(id => {
+      document.getElementById(id).addEventListener('input', applyFilters);
+    });
+    document.getElementById('per-page').addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+    // ─── Searchable organisation dropdown ─────────────────────────────────────
+    let _orgIndex = [];   // [{name, count}, ...] sorted by count desc
+    function buildOrgIndex() {
+      const counts = {};
+      allPeople.forEach(p => {
+        const o = (p.current_primary_org || '').trim();
+        if (!o) return;
+        counts[o] = (counts[o] || 0) + 1;
+      });
+      _orgIndex = Object.entries(counts)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    }
+    function showOrgDropdown(val) {
+      const dd = document.getElementById('org-dropdown');
+      const q  = (val || '').trim().toLowerCase();
+      const hits = (q
+        ? _orgIndex.filter(o => o.name.toLowerCase().includes(q))
+        : _orgIndex.slice(0, 60));      // empty query -> show top 60 by count
+      if (hits.length === 0) {
+        dd.innerHTML = '<div style="padding:10px 12px;color:#9ca3af;">No matching organisation.</div>';
+        dd.style.display = 'block';
+        return;
+      }
+      dd.innerHTML = hits.slice(0, 60).map(o => {
+        const safe = (o.name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `<div class="org-opt" onclick="pickOrg('${safe}')" style="padding:6px 12px;cursor:pointer;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:8px;">
+          <span style="flex:1;color:#1e2a6b;">${escHtml(o.name)}</span>
+          <span style="font-size:10px;color:#9ca3af;font-weight:700;">${o.count}</span>
+        </div>`;
+      }).join('') + (hits.length > 60 ? `<div style="padding:6px 12px;color:#9ca3af;font-size:11px;">+${hits.length - 60} more — keep typing to narrow…</div>` : '');
+      dd.style.display = 'block';
+    }
+    function onOrgInput(val) {
+      showOrgDropdown(val);
+      document.getElementById('filter-org-clear').style.display = val ? 'block' : 'none';
+    }
+    function pickOrg(name) {
+      const input = document.getElementById('filter-org');
+      input.value = name;
+      document.getElementById('org-dropdown').style.display = 'none';
+      document.getElementById('filter-org-clear').style.display = 'block';
+      applyFilters();
+    }
+    function clearOrgFilter() {
+      const input = document.getElementById('filter-org');
+      input.value = '';
+      document.getElementById('org-dropdown').style.display = 'none';
+      document.getElementById('filter-org-clear').style.display = 'none';
+      applyFilters();
+    }
+    // Hover style + close-on-outside-click
+    document.addEventListener('mouseover', e => {
+      if (e.target.classList && e.target.classList.contains('org-opt')) {
+        e.target.style.background = '#f8fafc';
+      }
+    });
+    document.addEventListener('mouseout', e => {
+      if (e.target.classList && e.target.classList.contains('org-opt')) {
+        e.target.style.background = '';
+      }
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#filter-org') && !e.target.closest('#org-dropdown')) {
+        document.getElementById('org-dropdown').style.display = 'none';
+      }
+    });
+
+    // ─── Shortlists ───────────────────────────────────────────────────────────
+    const SL_KEY = 'talent_shortlists';
+    let selectedIds   = new Set();
+    let slActiveId    = null;   // active shortlist name
+    let slViewId      = null;   // if set, table is filtered to this shortlist
+
+    function slLoad() {
+      try { return JSON.parse(localStorage.getItem(SL_KEY)) || { shortlists: {} }; }
+      catch { return { shortlists: {} }; }
+    }
+    function slSave(data) { localStorage.setItem(SL_KEY, JSON.stringify(data)); }
+    function slAll()      { return slLoad().shortlists; }
+    function slMembersOf(name) { return slAll()[name]?.members || []; }
+
+    function slCreate(name) {
+      if (!name.trim()) return;
+      const data = slLoad();
+      if (data.shortlists[name]) { alert('A shortlist with that name already exists.'); return; }
+      data.shortlists[name] = { name, created_at: new Date().toISOString(), members: [] };
+      slSave(data);
+      slActiveId = name;
+      renderDrawer();
+      updateSlBadge();
+    }
+
+    function slDelete(name) {
+      if (!confirm(`Delete shortlist "${name}"?`)) return;
+      const data = slLoad();
+      delete data.shortlists[name];
+      slSave(data);
+      if (slActiveId === name) slActiveId = null;
+      if (slViewId   === name) { slViewId = null; applyFilters(); }
+      renderDrawer();
+      updateSlBadge();
+      renderTable();
+    }
+
+    function slAddMembers(name, ids) {
+      if (!name) { alert('Select or create a shortlist first.'); return; }
+      const data = slLoad();
+      if (!data.shortlists[name]) return;
+      ids.forEach(id => { if (!data.shortlists[name].members.includes(id)) data.shortlists[name].members.push(id); });
+      slSave(data);
+      renderDrawer();
+      renderTable();
+    }
+
+    function slRemoveMember(name, id) {
+      const data = slLoad();
+      if (!data.shortlists[name]) return;
+      data.shortlists[name].members = data.shortlists[name].members.filter(m => m !== id);
+      slSave(data);
+      renderDrawer();
+      renderTable();
+    }
+
+    function slRename(oldName, newName) {
+      if (!newName.trim() || oldName === newName) return;
+      const data = slLoad();
+      if (data.shortlists[newName]) { alert('Name already taken.'); return; }
+      data.shortlists[newName] = { ...data.shortlists[oldName], name: newName };
+      delete data.shortlists[oldName];
+      slSave(data);
+      if (slActiveId === oldName) slActiveId = newName;
+      if (slViewId   === oldName) slViewId   = newName;
+      renderDrawer();
+    }
+
+    // ─── Drawer UI ────────────────────────────────────────────────────────────
+    function openSlDrawer() {
+      renderDrawer();
+      const lbl = document.getElementById('sl-active-label');
+      lbl.textContent = slActiveId ? 'Active: ' + slActiveId : 'No active shortlist — click one to activate';
+      document.getElementById('sl-drawer').classList.add('open');
+      document.getElementById('sl-overlay').classList.add('open');
+    }
+    function closeSlDrawer() {
+      document.getElementById('sl-drawer').classList.remove('open');
+      document.getElementById('sl-overlay').classList.remove('open');
+    }
+
+    function renderDrawer() {
+      const lists = slAll();
+      const names = Object.keys(lists);
+      const body  = document.getElementById('sl-drawer-body');
+
+      if (!names.length) {
+        body.innerHTML = '<p class="text-sm text-gray-400 text-center mt-8">No shortlists yet.<br>Create one below.</p>';
+        return;
+      }
+
+      body.innerHTML = names.map(name => {
+        const sl = lists[name];
+        const count = sl.members.length;
+        const isActive = slActiveId === name;
+        const isViewing = slViewId === name;
+        return `
+        <div class="sl-item${isActive ? ' sl-active' : ''}" data-sl-act="activate" data-sl-name="${escHtml(name)}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <span class="text-sm font-semibold text-gray-800 truncate">${escHtml(name)}</span>
+              <span class="sl-tag">${count}</span>
+              ${isActive ? '<span class="sl-tag" style="background:#dcfce7;color:#15803d;">active</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button data-sl-act="view" data-sl-name="${escHtml(name)}" title="${isViewing ? 'Show all' : 'View in table'}" class="text-xs px-2 py-1 rounded-md transition-all" style="color:${isViewing?'#2b3889':'#6b7280'};background:${isViewing?'#eef0f8':'transparent'};font-weight:${isViewing?'700':'400'};">${isViewing ? '&#10003; Viewing' : 'View'}</button>
+              <button data-sl-act="csv" data-sl-name="${escHtml(name)}" title="Export CSV" class="text-xs px-2 py-1 rounded-md text-gray-500 hover:text-gray-800 hover:bg-gray-100">CSV</button>
+              <button data-sl-act="rename" data-sl-name="${escHtml(name)}" title="Rename" class="text-xs px-2 py-1 rounded-md text-gray-500 hover:text-gray-800 hover:bg-gray-100">&#9998;</button>
+              <button data-sl-act="delete" data-sl-name="${escHtml(name)}" title="Delete" class="text-xs px-2 py-1 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50">&times;</button>
+            </div>
+          </div>
+          ${isActive && count > 0 ? `
+          <div class="mt-2 pt-2" style="border-top:1px solid #e5e7eb;">
+            ${sl.members.slice(0,5).map(id => {
+              const p = allPeople.find(x => x.id === id);
+              return p ? `<div class="sl-member-row"><span class="truncate text-gray-700">${escHtml(p.full_name)}</span><button data-sl-act="unmember" data-sl-name="${escHtml(name)}" data-sl-id="${escHtml(id)}" class="text-red-400 hover:text-red-600 text-xs ml-2 flex-shrink-0">&times;</button></div>` : '';
+            }).join('')}
+            ${count > 5 ? `<div class="text-xs text-gray-400 mt-1">+${count - 5} more</div>` : ''}
+          </div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // Shortlist actions are delegated rather than wired with inline
+    // onclick="fn('name')". A name like "CFO's list" would land an unescaped
+    // apostrophe inside the handler's string literal and break it; the same
+    // name is harmless in a quoted data- attribute. Delegation is document-wide
+    // because the drawer markup sits after this script in the document, and
+    // closest() picks the innermost action so per-button clicks don't also
+    // trigger the row's activate.
+    document.addEventListener('click', e => {
+      const el = e.target.closest?.('[data-sl-act]');
+      if (!el) return;
+      const name = el.dataset.slName;
+      switch (el.dataset.slAct) {
+        case 'activate': slSetActive(name); break;
+        case 'view':     slViewToggle(name); break;
+        case 'csv':      slExport(name); break;
+        case 'rename':   slPromptRename(name); break;
+        case 'delete':   slDelete(name); break;
+        case 'unmember': slRemoveMember(name, el.dataset.slId); break;
+      }
+    });
+
+    function slSetActive(name) {
+      slActiveId = slActiveId === name ? null : name;
+      renderDrawer();
+      renderTable();
+    }
+
+    function slViewToggle(name) {
+      slViewId = slViewId === name ? null : name;
+      applyFilters();
+      renderDrawer();
+      updateSlViewTag();
+    }
+
+    function updateSlViewTag() {
+      const tag = document.getElementById('sl-view-tag');
+      if (slViewId) {
+        tag.innerHTML = `<span class="sl-tag" style="background:#dbeafe;color:#1d4ed8;">&#10003; Viewing: ${escHtml(slViewId)} <button data-sl-act="view" data-sl-name="${escHtml(slViewId)}" style="margin-left:4px;font-weight:700;">&times;</button></span>`;
+        tag.classList.remove('hidden');
+      } else {
+        tag.classList.add('hidden');
+      }
+    }
+
+    function updateSlBadge() {
+      const names = Object.keys(slAll());
+      const badge = document.getElementById('sl-count-badge');
+      if (names.length) { badge.textContent = names.length; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+    }
+
+    function slPromptRename(oldName) {
+      const newName = prompt('Rename shortlist:', oldName);
+      if (newName && newName !== oldName) slRename(oldName, newName);
+    }
+
+    function openSlCreateModal() {
+      document.getElementById('sl-modal-bg').classList.remove('hidden');
+      document.getElementById('sl-modal-input').value = '';
+      setTimeout(() => document.getElementById('sl-modal-input').focus(), 50);
+    }
+    function closeSlCreateModal() {
+      document.getElementById('sl-modal-bg').classList.add('hidden');
+    }
+    function submitSlCreate() {
+      const name = document.getElementById('sl-modal-input').value.trim();
+      if (!name) return;
+      slCreate(name);
+      closeSlCreateModal();
+    }
+
+    // ─── Row selection ────────────────────────────────────────────────────────
+    function toggleRowSelect(id, checked) {
+      if (checked) selectedIds.add(id); else selectedIds.delete(id);
+      updateFloatBar();
+    }
+    function toggleSelectAll(cb) {
+      const pp = parseInt(document.getElementById('per-page').value);
+      const page = filtered.slice((currentPage-1)*pp, currentPage*pp);
+      page.forEach(p => { if (cb.checked) selectedIds.add(p.id); else selectedIds.delete(p.id); });
+      renderTable();
+      updateFloatBar();
+    }
+    function clearSelection() {
+      selectedIds.clear();
+      document.querySelectorAll('.row-cb').forEach(cb => cb.checked = false);
+      const allCb = document.getElementById('cb-all');
+      if (allCb) allCb.checked = false;
+      updateFloatBar();
+      renderTable();
+    }
+
+    function updateFloatBar() {
+      const bar = document.getElementById('sl-float-bar');
+      const cnt = selectedIds.size;
+      if (cnt === 0) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      document.getElementById('sl-float-count').textContent = `${cnt} selected`;
+      // populate shortlist selector
+      const sel = document.getElementById('sl-float-select');
+      const lists = slAll();
+      sel.innerHTML = '<option value="">— choose shortlist —</option>' +
+        Object.keys(lists).map(n => `<option value="${escHtml(n)}"${n===slActiveId?' selected':''}>${escHtml(n)}</option>`).join('');
+    }
+
+    function addSelectedToShortlist() {
+      const sel = document.getElementById('sl-float-select').value;
+      if (!sel) { alert('Choose a shortlist first.'); return; }
+      slAddMembers(sel, [...selectedIds]);
+      clearSelection();
+      renderTable();
+    }
+
+    // ─── Bookmark icon ────────────────────────────────────────────────────────
+    function quickBookmark(id, btn) {
+      if (!slActiveId) { openSlDrawer(); return; }
+      const members = slMembersOf(slActiveId);
+      if (members.includes(id)) {
+        slRemoveMember(slActiveId, id);
+        btn.textContent = '☆'; btn.classList.remove('sl-bm-on');
+        btn.title = 'Add to active shortlist';
+      } else {
+        slAddMembers(slActiveId, [id]);
+        btn.textContent = '★'; btn.classList.add('sl-bm-on');
+        btn.title = 'Remove from shortlist';
+      }
+    }
+
+    // ─── Export ───────────────────────────────────────────────────────────────
+    function slExport(name) {
+      const members = slMembersOf(name);
+      if (!members.length) { alert('Shortlist is empty.'); return; }
+      const fields = ['full_name','honorifics','gender','estimated_age','current_primary_role','current_primary_org',
+        'career_stage','years_total_experience','education_summary','key_qualifications','availability_normalized',
+        'source_linkedin','risk_level','risk_notes'];
+      const rows = members.map(id => {
+        const p = allPeople.find(x => x.id === id) || {};
+        return fields.map(f => {
+          const v = f === 'estimated_age' ? (talentAge(p) ?? '') : Array.isArray(p[f]) ? p[f].join('; ') : (p[f] ?? '');
+          return '"' + String(v).replace(/"/g,'""') + '"';
+        }).join(',');
+      });
+      const csv = [fields.join(','), ...rows].join('\n');
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = `shortlist_${name.replace(/\s+/g,'_').toLowerCase()}.csv`;
+      a.click();
+    }
+
+    // init badge on load
+    updateSlBadge();
+  </script>
+  <!-- Shortlist overlay -->
+  <div id="sl-overlay" class="sl-overlay" onclick="closeSlDrawer()"></div>
+
+  <!-- Shortlist drawer -->
+  <div id="sl-drawer" class="sl-drawer">
+    <div class="sl-drawer-header">
+      <div>
+        <div class="text-sm font-bold text-gray-800">Shortlists</div>
+        <div class="text-xs text-gray-400" id="sl-active-label">No active shortlist</div>
+      </div>
+      <button onclick="closeSlDrawer()" class="text-gray-400 hover:text-gray-700 text-xl font-light leading-none">&times;</button>
+    </div>
+    <div class="sl-drawer-body" id="sl-drawer-body"></div>
+    <div class="sl-drawer-footer">
+      <button onclick="openSlCreateModal()" class="w-full text-sm font-semibold py-2 rounded-lg transition-all" style="background:#2b3889;color:white;" onmouseover="this.style.background='#1e2a5e'" onmouseout="this.style.background='#2b3889'">+ New Shortlist</button>
+    </div>
+  </div>
+
+  <!-- Create shortlist modal -->
+  <div id="sl-modal-bg" class="sl-modal-bg hidden" onclick="if(event.target===this)closeSlCreateModal()">
+    <div class="sl-modal">
+      <div class="text-base font-bold text-gray-800 mb-4">New Shortlist</div>
+      <input id="sl-modal-input" type="text" placeholder="e.g. CFO Candidates Q2" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none mb-4" style="font-family:inherit;" onkeydown="if(event.key==='Enter')submitSlCreate()" autocomplete="off">
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeSlCreateModal()" class="text-sm px-4 py-2 rounded-lg border text-gray-600 hover:bg-gray-50">Cancel</button>
+        <button onclick="submitSlCreate()" class="text-sm px-4 py-2 rounded-lg font-semibold text-white" style="background:#2b3889;">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating selection bar -->
+  <div id="sl-float-bar" class="sl-float-bar hidden">
+    <span class="text-sm font-semibold" id="sl-float-count">0 selected</span>
+    <select id="sl-float-select" class="text-sm rounded-lg px-2 py-1 text-gray-800 border-0 outline-none" style="background:#2d3d7a;color:white;"></select>
+    <button onclick="addSelectedToShortlist()" class="text-sm font-semibold px-3 py-1 rounded-lg bg-white" style="color:#2b3889;">Add</button>
+    <button onclick="clearSelection()" class="text-sm text-gray-300 hover:text-white">Clear</button>
+  </div>
+  <script src="auth.js?v=7"></script>
+</body>
+</html>

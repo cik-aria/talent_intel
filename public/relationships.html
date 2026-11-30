@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Relationship Map — Talent Intelligence</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'Roboto', system-ui, sans-serif; background: #edf0f7; margin: 0; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    /* Layout */
+    .layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* Sidebar — pure controls, compact */
+    .sidebar { width: 240px; background: white; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+    .sidebar-tabs { display: flex; border-bottom: 2px solid #e5e7eb; flex-shrink: 0; }
+    .sidebar-tab { flex: 1; padding: 9px 4px; font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; border: none; background: none; color: #9ca3af; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; font-family: inherit; }
+    .sidebar-tab:hover { color: #374151; }
+    .sidebar-tab.active { color: #2b3889; border-bottom-color: #2b3889; }
+    .sidebar-tab.active-purple { color: #7c3aed; border-bottom-color: #7c3aed; }
+    .sidebar-tab.active-green { color: #059669; border-bottom-color: #059669; }
+    .tab-panel { display: none; flex: 1; overflow-y: auto; flex-direction: column; }
+    .tab-panel.active { display: flex; flex-direction: column; }
+    .sidebar-section { padding: 10px 14px; border-bottom: 1px solid #f3f4f6; }
+    .sidebar-title { font-size: 10px; font-weight: 800; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    /* Collapsible groups for legend/filter sections */
+    .sidebar-collapse { padding: 8px 14px; border-bottom: 1px solid #f3f4f6; }
+    .sidebar-collapse > summary { font-size: 10px; font-weight: 800; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; padding: 4px 0; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-collapse > summary::-webkit-details-marker { display: none; }
+    .sidebar-collapse > summary::after { content: '▾'; font-size: 9px; color: #9ca3af; transition: transform 0.15s; }
+    .sidebar-collapse[open] > summary::after { transform: rotate(180deg); }
+    .sidebar-collapse > div { padding-top: 6px; }
+
+    /* Stats strip at top of graph */
+    .stats-strip { background: white; border-bottom: 1px solid #e5e7eb; padding: 8px 16px; display: flex; gap: 22px; font-size: 11px; flex-shrink: 0; align-items: center; }
+    .stats-strip .stat-item { display: flex; align-items: baseline; gap: 5px; }
+    .stats-strip .stat-item b { font-size: 14px; font-weight: 800; color: #1e2a6b; }
+    .stats-strip .stat-item span { color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; font-size: 10px; font-weight: 600; }
+    .stats-strip .stat-divider { width: 1px; height: 18px; background: #e5e7eb; }
+
+    /* Floating info panel — appears when a node is clicked */
+    .floating-panel { position: absolute; bottom: 16px; right: 16px; width: 360px; max-height: 60vh; background: white; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.12); display: none; flex-direction: column; overflow: hidden; z-index: 90; }
+    .floating-panel.open { display: flex; }
+    .floating-panel .fp-header { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; display: flex; align-items: center; gap: 8px; }
+    .floating-panel .fp-close { margin-left: auto; background: none; border: none; cursor: pointer; color: #9ca3af; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+    .floating-panel .fp-close:hover { background: #f3f4f6; color: #374151; }
+    .floating-panel .fp-body { padding: 12px 14px; overflow-y: auto; font-size: 12px; }
+    .floating-panel .fp-tabs { display: flex; border-bottom: 1px solid #f3f4f6; padding: 0 14px; }
+    .floating-panel .fp-tab { background: none; border: none; padding: 8px 12px; font-size: 11px; font-weight: 700; color: #9ca3af; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; }
+    .floating-panel .fp-tab.active { color: #2b3889; border-bottom-color: #2b3889; }
+    .tool-input { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 7px 10px; font-size: 12px; outline: none; font-family: inherit; margin-bottom: 6px; }
+    .tool-input:focus { border-color: #2b3889; box-shadow: 0 0 0 3px rgba(43,56,137,0.1); }
+    .result-box { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; font-size: 11px; line-height: 1.7; color: #374151; margin-top: 10px; }
+    .path-step { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f3f4f6; }
+    .path-step:last-child { border-bottom: none; }
+    .path-num { font-size: 10px; font-weight: 800; color: #2b3889; min-width: 18px; padding-top: 1px; }
+    .succession-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f3f4f6; font-size: 11px; }
+    .succession-row:last-child { border-bottom: none; }
+    .succession-score { font-size: 10px; font-weight: 800; color: #059669; min-width: 30px; text-align: right; }
+    .score-bar { height: 4px; border-radius: 2px; background: #059669; margin-top: 2px; }
+
+    /* Search */
+    .search-box { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; font-family: inherit; }
+    .search-box:focus { border-color: #2b3889; box-shadow: 0 0 0 3px rgba(43,56,137,0.1); }
+
+    /* Filter chips */
+    .filter-chip { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; font-size: 12px; }
+    .filter-chip input { accent-color: #2b3889; width: 14px; height: 14px; cursor: pointer; margin: 0; }
+    .chip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .chip-label { flex: 1; }
+    .chip-count { font-size: 11px; color: #9ca3af; font-weight: 700; }
+
+    /* Confidence slider */
+    .slider { width: 100%; accent-color: #2b3889; }
+
+    /* Stats */
+    .stat-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
+    .stat-val { font-weight: 700; color: #2b3889; }
+
+    /* Info panel */
+    .info-panel { background: white; border-top: 1px solid #e5e7eb; padding: 14px 16px; min-height: 120px; flex-shrink: 0; }
+    .info-panel h3 { font-size: 13px; font-weight: 800; color: #1e2a6b; margin: 0 0 4px; }
+    .info-panel p { font-size: 12px; color: #6b7280; margin: 0 0 6px; line-height: 1.5; }
+    .conn-list { font-size: 11px; color: #374151; max-height: 120px; overflow-y: auto; }
+    .conn-item { padding: 3px 0; border-bottom: 1px solid #f3f4f6; display: flex; gap: 6px; align-items: center; }
+    .conn-type { font-size: 10px; font-weight: 700; border-radius: 3px; padding: 1px 5px; }
+
+    /* People table below graph */
+    .people-table-wrap { flex: 1; min-height: 0; background: white; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; overflow: hidden; }
+    .ptw-header { padding: 8px 14px; border-bottom: 1px solid #f3f4f6; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .ptw-title { font-size: 11px; font-weight: 800; color: #1e2a6b; text-transform: uppercase; letter-spacing: 0.06em; }
+    .ptw-scroll { flex: 1; overflow-y: auto; }
+    .ptw-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ptw-table thead th { position: sticky; top: 0; background: #f8fafc; padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 800; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e5e7eb; z-index: 5; }
+    .ptw-table tbody td { padding: 6px 10px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    .ptw-table tbody tr { cursor: pointer; transition: background 0.08s; }
+    .ptw-table tbody tr:hover { background: #f8fafc; }
+    .ptw-table tbody tr.selected { background: #ede9fe; }
+    .ptw-sortable { cursor: pointer; user-select: none; }
+    .ptw-sortable:hover { color: #2b3889; }
+    .ptw-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#2b3889 0%,#7c3aed 100%); color: white; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .ptw-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .ptw-name { font-weight: 700; color: #1e2a6b; }
+    .sector-tag { display: inline-block; font-size: 9px; font-weight: 700; color: white; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .ptw-degree { font-weight: 800; color: #2b3889; text-align: right; }
+
+    /* Canvas */
+    .graph-wrap { flex: 1; position: relative; overflow: hidden; }
+    #svg { width: 100%; height: 100%; }
+
+    /* Tooltip */
+    .tooltip { position: absolute; background: rgba(15,23,42,0.92); color: white; border-radius: 8px; padding: 8px 12px; font-size: 12px; pointer-events: none; max-width: 220px; line-height: 1.5; z-index: 100; display: none; }
+    .tooltip strong { font-size: 13px; display: block; margin-bottom: 2px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 7px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: #2b3889; color: white; }
+    .btn-ghost { background: white; color: #374151; border: 1px solid #e5e7eb; }
+    .btn-ghost:hover { border-color: #9ca3af; }
+    .btn-sm { padding: 4px 10px; font-size: 11px; }
+
+    #idle { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:24px; background:#f6f9fc; color:#4a5a6d; font-size:13px; z-index:40; }
+    #idle b { font:400 18px Georgia,serif; color:#123a6b; }
+    #idle span { max-width:460px; line-height:1.6; }
+    #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #edf0f7; font-size: 13px; color: #6b7280; gap: 12px; z-index: 50; }
+    .spinner { width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: #2b3889; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+
+    /* Quick-lens preset buttons */
+    .lens-btn { background: white; border: 1px solid #e5e7eb; border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 600; color: #475569; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+    .lens-btn:hover { border-color: #2b3889; color: #2b3889; }
+    .lens-btn.active { background: #2b3889; color: white; border-color: #2b3889; }
+
+    /* Search autocomplete dropdown */
+    .suggest-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; border-bottom: 1px solid #f3f4f6; font-size: 12px; }
+    .suggest-row:last-child { border-bottom: none; }
+    .suggest-row:hover { background: #f8fafc; }
+    .suggest-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#2b3889 0%,#7c3aed 100%); color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .suggest-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .suggest-name { font-weight: 700; color: #1e2a6b; }
+    .suggest-role { font-size: 10px; color: #6b7280; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+  <nav class="tabs">
+    <a href="directory.html">Talent Directory</a>
+    <a href="company.html">Company Directory</a>
+    <a href="relationships.html" class="active">Relationships</a>
+    <a href="pathways.html">Pathways</a>
+    <a href="succession.html">Succession</a>
+  </nav>
+  <div class="topbar-right">
+    <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+    <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+      <button id="auth-btn"
+        style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+        onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+        Login
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <!-- Tabs -->
+    <div class="sidebar-tabs">
+      <button class="sidebar-tab active" id="tab-explore" onclick="switchTab('explore')">Explore</button>
+      <button class="sidebar-tab" id="tab-path"    onclick="switchTab('path')">Find connections</button>
+    </div>
+
+    <!-- ── EXPLORE TAB ─────────────────────────────────────── -->
+    <div class="tab-panel active" id="panel-explore">
+
+      <div class="sidebar-section search-primary">
+        <div class="sidebar-title">Find a person</div>
+        <div style="position:relative;">
+          <input class="search-box" type="text" id="person-search" placeholder="Type a name to see their network…" oninput="onSearch(this.value)" autocomplete="off">
+          <div id="search-suggest" style="display:none;position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.08);z-index:50;max-height:280px;overflow-y:auto;margin-top:2px;"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Quick lens</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <button class="lens-btn" data-lens="top" onclick="applyLens('top')" title="The 100 most-connected people">Top 100</button>
+          <button class="lens-btn" data-lens="banking" onclick="applyLens('banking')" title="Banking sector, people with 3+ connections">Banking</button>
+          <button class="lens-btn" data-lens="glc" onclick="applyLens('glc')" title="GLC sector, people with 5+ connections">GLC</button>
+          <button class="lens-btn" data-lens="insurance" onclick="applyLens('insurance')" title="Insurance sector, people with 3+ connections">Insurance</button>
+          <button class="lens-btn" data-lens="co_director" onclick="applyLens('co_director')" title="Only people who sit together on 2 or more boards">Co-directors</button>
+          <button class="lens-btn" data-lens="all" onclick="applyLens('all')" title="Everyone with at least one connection (slow, and hard to read)">Show all</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section rel-actions">
+        <button class="btn btn-ghost btn-sm" id="rel-more-btn" type="button" aria-expanded="false" aria-controls="rel-more" onclick="toggleMoreFilters(this)">More filters</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="resetFilters();resetView()">Reset</button>
+      </div>
+
+      <div class="rel-more" id="rel-more" hidden>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Min confidence: <span id="conf-val">0.7</span></div>
+        <input class="slider" type="range" id="conf-slider" min="0.5" max="1" step="0.05" value="0.7" oninput="onConfChange(this.value)">
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Min connections: <span id="deg-val">1</span></div>
+        <input class="slider" type="range" id="deg-slider" min="1" max="60" step="1" value="1" oninput="onDegChange(this.value)">
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Filter by organisation</div>
+        <input class="search-box" type="text" id="org-filter" placeholder="e.g. Maybank…" oninput="onOrgFilter(this.value)" style="font-size:12px;" autocomplete="off">
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Filter by role</div>
+        <input class="search-box" type="text" id="role-filter" placeholder="e.g. CEO, Director…" oninput="onRoleFilter(this.value)" style="font-size:12px;" autocomplete="off">
+      </div>
+
+      <details class="sidebar-collapse">
+        <summary>Sector colour</summary>
+        <div class="legend" id="sector-filters" style="font-size:10px;"></div>
+      </details>
+
+      <details class="sidebar-collapse">
+        <summary>Relationship type</summary>
+        <div class="legend" id="type-filters"></div>
+      </details>
+
+      </div>
+
+    </div>
+
+    <!-- ── PATH FINDER TAB ─────────────────────────────────── -->
+    <div class="tab-panel" id="panel-path">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Find connection path</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:10px;">How are two people connected? Find the shortest chain between them.</div>
+        <input class="tool-input" type="text" id="path-from" placeholder="From: e.g. Abdul Wahid Omar" autocomplete="off">
+        <input class="tool-input" type="text" id="path-to"   placeholder="To: e.g. Tengku Zafrul" autocomplete="off">
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px;" onclick="runPathFinder()">
+          Find path
+        </button>
+        <div id="path-result" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Graph -->
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;">
+
+    <!-- Top stats strip -->
+    <div class="stats-strip">
+      <div class="stat-item"><b id="stat-nodes">—</b><span id="stat-nodes-lbl">People shown</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item" id="stat-edges-item"><b id="stat-edges">—</b><span>Connections</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item" id="stat-total-item"><b id="stat-total">—</b><span>People with connections</span></div>
+      <div style="flex:1;"></div>
+      <button class="btn btn-ghost btn-sm" id="open-analysis" onclick="openInsights()" style="font-size:11px;padding:4px 10px;">
+        Network insights →
+      </button>
+    </div>
+
+    <div class="person-banner" id="person-banner"></div>
+    <div class="graph-legend" id="graph-legend" aria-label="Colour key"></div>
+
+    <div class="graph-wrap" id="graph-wrap" style="flex:0 0 50%;min-height:280px;">
+      <div id="idle">
+        <b>The network isn't loaded yet</b>
+        <span>Search for a person above, or choose a shortcut (Top 100, Banking, GLC…) to load it.
+        The Find connections tab loads it when you run it.</span>
+      </div>
+      <div id="loading" style="display:none">
+        <div class="spinner"></div>
+        Loading the relationship network…
+      </div>
+      <div class="tooltip" id="tooltip"></div>
+      <svg id="svg"></svg>
+
+      <!-- Floating info panel — shows node info when selected, or network analysis -->
+      <div class="floating-panel" id="floating-panel">
+        <div class="fp-tabs">
+          <button class="fp-tab active" id="fp-tab-node"     onclick="switchFloatingTab('node')">Selected person</button>
+          <button class="fp-tab"        id="fp-tab-analysis" onclick="switchFloatingTab('analysis')">Network analysis</button>
+        </div>
+        <div class="fp-header" style="padding:8px 14px;">
+          <div id="fp-title" style="font-size:12px;font-weight:700;color:#1e2a6b;flex:1;">—</div>
+          <button class="fp-close" onclick="closeFloatingPanel()">×</button>
+        </div>
+        <div class="fp-body" id="fp-body">
+          <p style="color:#9ca3af;font-size:12px;margin:0;">Click a node to see connections.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- People table — list view of everyone currently visible on the graph -->
+    <div class="people-table-wrap" id="people-table-wrap">
+      <div class="ptw-header">
+        <div class="ptw-title"><span id="ptw-title-txt">People in view</span> <span id="ptw-count" style="color:#9ca3af;font-weight:600;">(—)</span></div>
+        <div style="flex:1;"></div>
+        <input id="ptw-search" type="text" placeholder="Filter table…" oninput="filterPeopleTable(this.value)" style="font-size:11px;padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;width:160px;outline:none;" autocomplete="off">
+      </div>
+      <div class="ptw-scroll">
+        <table class="ptw-table">
+          <thead>
+            <tr>
+              <th class="ptw-sortable" onclick="sortPeopleTable('label')">Name</th>
+              <th class="ptw-sortable" onclick="sortPeopleTable('role')">Role</th>
+              <th class="ptw-sortable" onclick="sortPeopleTable('org')">Organisation</th>
+              <th class="ptw-sortable" id="ptw-th-4" onclick="sortPeopleTable('sector')">Sector</th>
+              <th class="ptw-sortable" id="ptw-th-5" style="text-align:right;width:90px;" onclick="sortPeopleTable('degree')">Conn.</th>
+            </tr>
+          </thead>
+          <tbody id="ptw-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="auth.js?v=7"></script>
+<script>
+// Everything that comes from the graph data (names, roles, organisations, labels) is scraped text.
+// It must be escaped before it goes into innerHTML.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.addEventListener('click', ev => {
+  const open = ev.target.closest('[data-profile-id]');
+  if (open) { location.href = 'profile.html?id=' + encodeURIComponent(open.dataset.profileId); return; }
+  const row = ev.target.closest('[data-row-id]');
+  if (row) { onTableRowClick(row.dataset.rowId); return; }
+  const pick = ev.target.closest('[data-suggest-id]');
+  if (pick) pickSuggest(pick.dataset.suggestId, pick.dataset.suggestName);
+});
+// ── Colour scheme ──────────────────────────────────────────────────────────
+const TYPE_COLOR = {
+  co_director:      '#7c3aed',
+  board_interlock:  '#2b3889',
+  same_org:         '#0891b2',
+  shared_employer:  '#059669',
+  shared_education: '#d97706',
+};
+
+const TYPE_LABEL = {
+  co_director:      'Co-director (2+ boards)',
+  board_interlock:  'Board interlock',
+  same_org:         'Same org (concurrent)',
+  shared_employer:  'Shared employer',
+  shared_education: 'Shared education',
+};
+
+// Normalise a name for searching: strip honorifics, bin/binti, punctuation
+// so "Ahmad Abdullah" matches "Ahmad bin Abdullah".
+function normName(s) {
+  return (s || '')
+    .toLowerCase()
+    .replace(/\b(bin|binti|bt|binte|b|a\/l|a\/p|al|ap|s\/o|d\/o)\b/g, ' ')
+    .replace(/\b(tun|tan sri|tan|sri|dato'?|datuk|datin|dr|prof|ir|ts|haji|hajjah|tengku|tunku|raja|yb|ybhg|hj)\b/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Node fill by sector — gives the graph visual structure beyond uniform dots
+const SECTOR_COLOR = {
+  banking:      '#1e40af',
+  insurance:    '#0891b2',
+  glc:          '#7c3aed',
+  conglomerate: '#dc2626',
+  tech:         '#059669',
+  government:   '#475569',
+  education:    '#d97706',
+  healthcare:   '#db2777',
+  plantation:   '#65a30d',
+  property:     '#9333ea',
+  aviation:     '#0284c7',
+  media:        '#ea580c',
+  other:        '#94a3b8',
+};
+
+const SECTOR_LABEL = {
+  banking:      'Banking',
+  insurance:    'Insurance',
+  glc:          'GLC / GLIC',
+  conglomerate: 'Conglomerate',
+  tech:         'Tech / Digital',
+  government:   'Government',
+  education:    'Education',
+  healthcare:   'Healthcare',
+  plantation:   'Plantation',
+  property:     'Property',
+  aviation:     'Aviation',
+  media:        'Media',
+  other:        'Other / Unclassified',
+};
+
+// ── State ──────────────────────────────────────────────────────────────────
+let _rawNodes = [], _rawEdges = [];
+let _activeTypes = new Set(Object.keys(TYPE_COLOR));
+let _activeSectors = new Set(Object.keys(SECTOR_COLOR));
+let _minConf = 0.7;
+let _minDegree = 1;
+let _topN = 100;                // Top 100 lens: the N most-connected people in the current filters
+const LABEL_COUNT = 25;         // Names drawn for the best-connected; everyone else on hover
+let _labelIds = new Set();
+let _viewCounts = null;         // counts for the current view, restored when a selection clears
+let _connRows = null;           // when a person is selected, the table lists their connections
+let _filterOrg = '';
+let _filterRole = '';
+let _searchName = '';
+let _selectedNode = null;
+
+let _sim, _svgSel, _gSel, _linkSel, _nodeSel, _zoom;
+let _rotation = 0, _zoomTransform = d3.zoomIdentity, _W = 0, _H = 0;
+
+function applyGraphTransform() {
+  if (!_gSel) return;
+  _gSel.attr('transform', `${_zoomTransform} rotate(${_rotation}, ${_W / 2}, ${_H / 2})`);
+  if (_nodeSel) _nodeSel.select('text').attr('transform', `rotate(${-_rotation})`);
+}
+
+// ── Load data ──────────────────────────────────────────────────────────────
+async function init() {
+  if (!pbIsLoggedIn()) {
+    location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+    return Promise.reject(new Error('Redirecting to login'));
+  }
+  // The full graph (12-18 MB) is fetched only when the page is asked for something that
+  // needs it: a search, a shortcut, a filter or Find connections. See ensureGraph().
+  const person = new URLSearchParams(location.search).get('person');
+  if (person && await initPerson(person)) return;
+  if (person) {   // no network file for this person yet: use the full graph and select them
+    await ensureGraph();
+    pickSuggest(person, (_rawNodes.find(n => n.id === person) || {}).label || person);
+  }
+}
+
+let _graphLoaded = false, _graphLoading = null;
+function ensureGraph() {
+  if (_graphLoaded) return Promise.resolve();
+  if (_graphLoading) return _graphLoading;
+  document.getElementById('idle').style.display = 'none';
+  const loading = document.getElementById('loading');
+  loading.style.display = 'flex';
+  _graphLoading = (async () => {
+    const data = await pbFetchDataset('relationships_graph');
+    if (!data) {
+      location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+      throw new Error('Redirecting to login');
+    }
+    _rawNodes = data.nodes;
+    _rawEdges = data.edges;
+    document.getElementById('stat-total').textContent = _rawNodes.length.toLocaleString();
+    buildTypeFilters();
+    buildSectorFilters();
+    _graphLoaded = true;
+    loading.style.display = 'none';
+  })();
+  _graphLoading.catch(err => {
+    _graphLoading = null;
+    loading.style.display = 'flex';
+    loading.innerHTML = `<div style="color:#dc2626;font-size:13px;">Failed to load graph data.<br><small>${esc(err.message)}</small></div>`;
+  });
+  return _graphLoading;
+}
+
+// ── One person's network (?person=<slug>) ──────────────────────────────────
+// Profiles link here. Instead of the full graph (~18 MB) the page fetches the one shard
+// holding this person's connections (scripts/build_relationship_shards.py uses the same
+// hash and shard count).
+const EGO_SHARDS = 256;
+let _personMode = null;
+function shardOf(slug) {
+  let h = 0;
+  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+  return h % EGO_SHARDS;
+}
+
+async function initPerson(slug) {
+  const shard = await pbFetchDataset('relationships_ego_' + String(shardOf(slug)).padStart(3, '0')).catch(() => null);
+  const own = shard && shard.people && shard.people[slug];
+  if (!own || !shard.nodes[slug]) return false;   // not in the network data: fall back to the full explorer
+  const ids = [slug, ...new Set(own.map(l => l[0]))].filter(id => shard.nodes[id]);
+  _rawNodes = ids.map(id => ({ id, ...shard.nodes[id], photo: '' }));
+  _rawEdges = own.map(([other, type, label, weight]) => ({ source: slug, target: other, type, label, weight }));
+  _personMode = slug;
+  _graphLoaded = true;
+  document.getElementById('idle').style.display = 'none';
+  _topN = null; _minDegree = 1; _minConf = 0.7;   // same confidence floor as the explorer, so the counts agree
+  document.body.classList.add('person-mode');
+  const me = shard.nodes[slug];
+  document.getElementById('person-banner').innerHTML =
+    `<span>Network of <b>${String(me.label ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b>${me.org ? ' · ' + String(me.org).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : ''}</span>
+     <a href="relationships.html">Open full explorer →</a>`;
+  document.getElementById('stat-total').textContent = (_rawNodes.length - 1).toLocaleString();
+  buildTypeFilters();
+  buildSectorFilters();
+  buildGraph();
+  const node = _rawNodes.find(n => n.id === slug);
+  selectNode(node, filteredData().edges);
+  document.getElementById('loading').style.display = 'none';
+  return true;
+}
+
+// ── Type filter chips ──────────────────────────────────────────────────────
+function buildTypeFilters() {
+  const counts = {};
+  _rawEdges.forEach(e => counts[e.type] = (counts[e.type] || 0) + 1);
+
+  const container = document.getElementById('type-filters');
+  container.innerHTML = '';
+  Object.entries(TYPE_COLOR).forEach(([type, color]) => {
+    const n = counts[type] || 0;
+    const div = document.createElement('label');
+    div.className = 'filter-chip';
+    div.style.width = '100%';
+    div.innerHTML = `
+      <input type="checkbox" checked onchange="toggleType('${type}', this.checked)">
+      <span class="chip-dot" style="background:${color}"></span>
+      <span class="chip-label">${TYPE_LABEL[type]}</span>
+      <span class="chip-count">${n.toLocaleString()}</span>`;
+    container.appendChild(div);
+  });
+}
+
+// ── Sector filter chips (also serves as colour legend) ─────────────────────
+function buildSectorFilters() {
+  const counts = {};
+  _rawNodes.forEach(n => counts[n.sector || 'other'] = (counts[n.sector || 'other'] || 0) + 1);
+  const container = document.getElementById('sector-filters');
+  container.innerHTML = '';
+  // Sort by count desc; show all sectors with >0
+  Object.entries(SECTOR_COLOR)
+    .filter(([s]) => counts[s])
+    .sort((a, b) => (counts[b[0]] || 0) - (counts[a[0]] || 0))
+    .forEach(([sector, color]) => {
+      const n = counts[sector] || 0;
+      const div = document.createElement('label');
+      div.className = 'filter-chip';
+      div.style.width = '100%';
+      div.style.padding = '3px 0';
+      div.innerHTML = `
+        <input type="checkbox" checked onchange="toggleSector('${sector}', this.checked)">
+        <span class="chip-dot" style="background:${color}"></span>
+        <span class="chip-label" style="font-size:11px;">${SECTOR_LABEL[sector]}</span>
+        <span class="chip-count" style="font-size:10px;">${n.toLocaleString()}</span>`;
+      container.appendChild(div);
+    });
+}
+
+function toggleSector(sector, checked) {
+  if (checked) _activeSectors.add(sector); else _activeSectors.delete(sector);
+  buildGraph();
+}
+
+function toggleMoreFilters(btn) {
+  const more = document.getElementById('rel-more');
+  more.hidden = !more.hidden;
+  btn.setAttribute('aria-expanded', String(!more.hidden));
+  btn.textContent = more.hidden ? 'More filters' : 'Fewer filters';
+}
+
+// ── Quick lens presets ─────────────────────────────────────────────────────
+async function applyLens(lens) {
+  await ensureGraph();
+  applyLensNow(lens);
+}
+function applyLensNow(lens) {
+  // Reset filters first
+  _filterOrg = '';
+  _filterRole = '';
+  document.getElementById('org-filter').value  = '';
+  document.getElementById('role-filter').value = '';
+  _activeTypes   = new Set(Object.keys(TYPE_COLOR));
+  _activeSectors = new Set(Object.keys(SECTOR_COLOR));
+
+  switch (lens) {
+    case 'top':
+      _minDegree = 1;
+      _minConf   = 0.7;
+      break;
+    case 'banking':
+      _activeSectors = new Set(['banking']);
+      _minDegree = 3;
+      break;
+    case 'glc':
+      _activeSectors = new Set(['glc']);
+      _minDegree = 5;
+      break;
+    case 'insurance':
+      _activeSectors = new Set(['insurance']);
+      _minDegree = 3;
+      break;
+    case 'co_director':
+      _activeTypes = new Set(['co_director']);
+      _minDegree   = 1;
+      _minConf     = 0.7;
+      break;
+    case 'all':
+      _minDegree = 1;
+      _minConf   = 0.5;
+      break;
+  }
+
+  _topN = lens === 'top' ? 100 : null;
+
+  // Reflect into UI controls
+  document.getElementById('deg-slider').value   = _minDegree;
+  document.getElementById('deg-val').textContent = _minDegree;
+  document.getElementById('conf-slider').value  = _minConf;
+  document.getElementById('conf-val').textContent = _minConf.toFixed(2);
+
+  // Update lens button active state
+  document.querySelectorAll('.lens-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lens === lens);
+  });
+
+  // Re-sync the type + sector filter chips
+  buildTypeFilters();
+  buildSectorFilters();
+  buildGraph();
+}
+
+// ── Normalise D3-mutated edge IDs back to strings ─────────────────────────
+// D3 forceLink replaces source/target strings with node objects in-place.
+// We preserve originals in _src/_tgt so filters always work on strings.
+function normId(v) { return (v && typeof v === 'object') ? v.id : v; }
+
+// ── Filter helpers ─────────────────────────────────────────────────────────
+function filteredData() {
+  // Use _src/_tgt (preserved strings) if available, else normalise live
+  const src = e => e._src || normId(e.source);
+  const tgt = e => e._tgt || normId(e.target);
+
+  // Sector filter — only keep edges where BOTH endpoints are in an active sector
+  const nodeBySector = {};
+  _rawNodes.forEach(n => nodeBySector[n.id] = n.sector || 'other');
+  const inSector = id => _activeSectors.has(nodeBySector[id] || 'other');
+
+  let edges = _rawEdges.filter(e =>
+    _activeTypes.has(e.type) && e.weight >= _minConf &&
+    inSector(src(e)) && inSector(tgt(e))
+  );
+
+  if (_searchName) {
+    const q = normName(_searchName);
+    const matchIds = new Set(
+      _rawNodes.filter(n => normName(n.label).includes(q)).map(n => n.id)
+    );
+    if (matchIds.size === 0) return { nodes: [], edges: [] };
+
+    // Expand to direct neighbours only (one hop). Check against the original matches, not the
+    // growing set, or the expansion keeps spreading through the network within this one pass.
+    const seeds = new Set(matchIds);
+    _rawEdges.forEach(e => {
+      const s = src(e), t = tgt(e);
+      if (seeds.has(s)) matchIds.add(t);
+      if (seeds.has(t)) matchIds.add(s);
+    });
+
+    edges = _rawEdges.filter(e =>
+      _activeTypes.has(e.type) && e.weight >= _minConf &&
+      matchIds.has(src(e)) && matchIds.has(tgt(e))
+    );
+  }
+
+  // ── Org / role node filter ────────────────────────────────────────────────
+  if (_filterOrg || _filterRole) {
+    const orgQ  = _filterOrg.toLowerCase();
+    const roleQ = _filterRole.toLowerCase();
+    const seedIds = new Set(
+      _rawNodes.filter(n =>
+        (!orgQ  || (n.org  || '').toLowerCase().includes(orgQ)) &&
+        (!roleQ || (n.role || '').toLowerCase().includes(roleQ))
+      ).map(n => n.id)
+    );
+    if (seedIds.size === 0) return { nodes: [], edges: [] };
+
+    // Keep edges where at least one end is a matched node, then expand
+    const expandedIds = new Set(seedIds);
+    edges.forEach(e => {
+      const s = src(e), t = tgt(e);
+      if (seedIds.has(s)) expandedIds.add(t);
+      if (seedIds.has(t)) expandedIds.add(s);
+    });
+    edges = edges.filter(e => expandedIds.has(src(e)) && expandedIds.has(tgt(e)));
+  }
+
+  // A searched person's whole neighbourhood is shown, so the thresholds below don't apply.
+  const focused = !!_searchName;
+
+  // ── Min degree filter (applied last, iterates once for stability) ─────────
+  if (_minDegree > 1 && !focused) {
+    for (let pass = 0; pass < 2; pass++) {
+      const deg = {};
+      edges.forEach(e => {
+        deg[src(e)] = (deg[src(e)] || 0) + 1;
+        deg[tgt(e)] = (deg[tgt(e)] || 0) + 1;
+      });
+      edges = edges.filter(e => (deg[src(e)] || 0) >= _minDegree && (deg[tgt(e)] || 0) >= _minDegree);
+    }
+  }
+
+  // ── Top N: keep the N most-connected people and the connections among them ─
+  if (_topN && !focused && !_filterOrg && !_filterRole) {
+    const deg = {};
+    edges.forEach(e => { deg[src(e)] = (deg[src(e)] || 0) + 1; deg[tgt(e)] = (deg[tgt(e)] || 0) + 1; });
+    const keep = new Set(Object.keys(deg).sort((a, b) => deg[b] - deg[a] || a.localeCompare(b)).slice(0, _topN));
+    edges = edges.filter(e => keep.has(src(e)) && keep.has(tgt(e)));
+    return { nodes: _rawNodes.filter(n => keep.has(n.id)), edges };
+  }
+
+  const nodeIds = new Set();
+  edges.forEach(e => { nodeIds.add(src(e)); nodeIds.add(tgt(e)); });
+  const nodes = _rawNodes.filter(n => nodeIds.has(n.id));
+  return { nodes, edges };
+}
+
+// ── Counts and colour key ──────────────────────────────────────────────────
+function showViewCounts() {
+  if (!_viewCounts) return;
+  document.getElementById('stat-nodes').textContent = _viewCounts.people.toLocaleString();
+  document.getElementById('stat-nodes-lbl').textContent = 'People shown';
+  document.getElementById('stat-edges').textContent = _viewCounts.links.toLocaleString();
+  document.getElementById('stat-edges-item').style.display = '';
+  document.getElementById('stat-total-item').style.display = '';
+}
+
+function buildLegend(nodes, edges) {
+  const sectors = {}, types = {};
+  nodes.forEach(n => { const k = SECTOR_COLOR[n.sector] ? n.sector : 'other'; sectors[k] = (sectors[k] || 0) + 1; });
+  edges.forEach(e => { types[e.type] = (types[e.type] || 0) + 1; });
+  const topSectors = Object.keys(sectors).sort((a, b) => sectors[b] - sectors[a]).slice(0, 8);
+  const dot = k => `<span class="lg-item"><i class="lg-dot" style="background:${SECTOR_COLOR[k] || SECTOR_COLOR.other}"></i>${SECTOR_LABEL[k] || k}</span>`;
+  const line = t => `<span class="lg-item"><i class="lg-line" style="background:${TYPE_COLOR[t]}"></i>${TYPE_LABEL[t] || t}</span>`;
+  document.getElementById('graph-legend').innerHTML = nodes.length
+    ? `<span class="lg-head">Dot = sector</span>${topSectors.map(dot).join('')}` +
+      `<span class="lg-head">Line = connection</span>${Object.keys(TYPE_COLOR).filter(t => types[t]).map(line).join('')}`
+    : '';
+}
+
+// ── Build / rebuild graph ──────────────────────────────────────────────────
+function buildGraph() {
+  const { nodes, edges } = filteredData();
+  // Preserve original string IDs before D3 mutates them
+  edges.forEach(e => { e._src = normId(e.source); e._tgt = normId(e.target); });
+  _viewCounts = { people: nodes.length, links: edges.length };
+  _connRows = null;
+  showViewCounts();
+  buildLegend(nodes, edges);
+  // Recompute degree in this view for the table + analysis
+  const viewDeg = {};
+  edges.forEach(e => {
+    viewDeg[e._src] = (viewDeg[e._src]||0) + 1;
+    viewDeg[e._tgt] = (viewDeg[e._tgt]||0) + 1;
+  });
+  nodes.forEach(n => n.viewDegree = viewDeg[n.id] || 0);
+  generateAnalysis(nodes, edges);
+  buildPeopleTable(nodes);
+
+  const wrap = document.getElementById('graph-wrap');
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  _W = W; _H = H;
+
+  // Clear previous
+  d3.select('#svg').selectAll('*').remove();
+
+  _svgSel = d3.select('#svg');
+  _gSel   = _svgSel.append('g');
+
+  // Zoom (left-drag pans, wheel/pinch zooms)
+  _zoom = d3.zoom().scaleExtent([0.05, 4]).on('zoom', e => {
+    _zoomTransform = e.transform;
+    applyGraphTransform();
+  });
+  _svgSel.call(_zoom);
+
+  // Right-click-drag rotates the whole layout around its center. Node name
+  // labels are counter-rotated (see applyGraphTransform) so they stay upright.
+  _svgSel.on('contextmenu', e => e.preventDefault());
+  let _rotateStart = null;
+  _svgSel.on('mousedown.rotate', e => {
+    if (e.button !== 2) return;
+    e.preventDefault();
+    const rect = _svgSel.node().getBoundingClientRect();
+    _rotateStart = {
+      x: e.clientX - rect.left, y: e.clientY - rect.top,
+      rotation0: _rotation,
+    };
+  });
+  d3.select(window).on('mousemove.rotate', e => {
+    if (!_rotateStart) return;
+    const rect = _svgSel.node().getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const angle0 = Math.atan2(_rotateStart.y - _H / 2, _rotateStart.x - _W / 2);
+    const angle1 = Math.atan2(y - _H / 2, x - _W / 2);
+    _rotation = _rotateStart.rotation0 + (angle1 - angle0) * 180 / Math.PI;
+    applyGraphTransform();
+  });
+  d3.select(window).on('mouseup.rotate', () => { _rotateStart = null; });
+
+  // Defs: arrowhead
+  _svgSel.append('defs').selectAll('marker')
+    .data(Object.keys(TYPE_COLOR))
+    .join('marker')
+      .attr('id', d => `arrow-${d}`)
+      .attr('viewBox', '0 -4 8 8')
+      .attr('refX', 14)
+      .attr('markerWidth', 6)
+      .attr('markerHeight', 6)
+      .attr('orient', 'auto')
+    .append('path')
+      .attr('d', 'M0,-4L8,0L0,4')
+      .attr('fill', d => TYPE_COLOR[d])
+      .attr('opacity', 0.6);
+
+  // Links
+  _linkSel = _gSel.append('g').attr('class', 'links')
+    .selectAll('line')
+    .data(edges)
+    .join('line')
+      .attr('stroke', d => TYPE_COLOR[d.type] || '#ccc')
+      .attr('stroke-width', d => Math.max(0.5, d.weight * 2))
+      .attr('stroke-opacity', 0.45)
+      .attr('marker-end', d => `url(#arrow-${d.type})`)
+      .on('mouseenter', (ev, d) => showEdgeTooltip(ev, d))
+      .on('mouseleave', hideTooltip);
+
+  // Nodes
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+
+  // Count connections per node (for sizing)
+  const deg = {};
+  edges.forEach(e => {
+    deg[e.source] = (deg[e.source] || 0) + 1;
+    deg[e.target] = (deg[e.target] || 0) + 1;
+  });
+
+  _nodeSel = _gSel.append('g').attr('class', 'nodes')
+    .selectAll('g')
+    .data(nodes)
+    .join('g')
+      .attr('cursor', 'pointer')
+      .call(d3.drag()
+        .on('start', dragStart)
+        .on('drag',  dragging)
+        .on('end',   dragEnd))
+      .on('click',      (ev, d) => { ev.stopPropagation(); selectNode(d, edges); })
+      .on('mouseenter', (ev, d) => { showNodeTooltip(ev, d, deg[d.id] || 0); spotlightNode(d.id, edges); })
+      .on('mouseleave', () => { hideTooltip(); clearSpotlight(); });
+
+  _nodeSel.append('circle')
+    .attr('r', d => Math.max(4, Math.min(18, 4 + Math.sqrt(deg[d.id] || 1) * 2)))
+    .attr('fill', d => SECTOR_COLOR[d.sector] || SECTOR_COLOR.other)
+    .attr('fill-opacity', 0.88)
+    .attr('stroke', 'white')
+    .attr('stroke-width', 1.5);
+
+  // Labels: the best-connected few only; everyone else shows their name on hover.
+  _labelIds = new Set(nodes.slice().sort((a, b) => (deg[b.id] || 0) - (deg[a.id] || 0)).slice(0, LABEL_COUNT).map(n => n.id));
+  _nodeSel.append('text')
+    .text(d => _labelIds.has(d.id) ? d.label.split(' ').slice(0,2).join(' ') : '')
+    .attr('x', d => Math.max(4, Math.min(18, 4 + Math.sqrt(deg[d.id] || 1) * 2)) + 3)
+    .attr('y', 4)
+    .attr('font-size', 11)
+    .attr('font-weight', 600)
+    .attr('fill', '#1c2b3d')
+    .attr('paint-order', 'stroke')
+    .attr('stroke', '#ffffff')
+    .attr('stroke-width', 3)
+    .attr('pointer-events', 'none');
+
+  // Click background to deselect
+  _svgSel.on('click', () => clearSelection());
+
+  // Simulation
+  // Small views (Top 100, one person's network) get more room so their labels can be read.
+  const roomy = nodes.length <= 250;
+  _sim = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(edges).id(d => d.id).distance(d => (roomy ? 110 : 60) + (1 - d.weight) * 40).strength(roomy ? 0.15 : 0.4))
+    .force('charge', d3.forceManyBody().strength(roomy ? -420 : -80))
+    .force('center', d3.forceCenter(W / 2, H / 2))
+    .force('collision', d3.forceCollide().radius(d => _labelIds.has(d.id) ? 30 : (roomy ? 16 : 12)))
+    .on('tick', ticked);
+}
+
+function ticked() {
+  _linkSel
+    .attr('x1', d => d.source.x)
+    .attr('y1', d => d.source.y)
+    .attr('x2', d => d.target.x)
+    .attr('y2', d => d.target.y);
+  _nodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+}
+
+// ── Drag ───────────────────────────────────────────────────────────────────
+function dragStart(ev, d) { if (!ev.active) _sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; }
+function dragging(ev, d)  { d.fx = ev.x; d.fy = ev.y; }
+function dragEnd(ev, d)   { if (!ev.active) _sim.alphaTarget(0); d.fx = null; d.fy = null; }
+
+// ── Tooltip ────────────────────────────────────────────────────────────────
+function showNodeTooltip(ev, d, deg) {
+  const tt = document.getElementById('tooltip');
+  const sectorTag = d.sector ? `<span style="display:inline-block;background:${SECTOR_COLOR[d.sector]||'#94a3b8'};color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:4px;">${esc(SECTOR_LABEL[d.sector]||d.sector)}</span>` : '';
+  const photo = `<img src="assets/profile-placeholder.svg" alt="" style="float:left;width:48px;height:48px;border-radius:50%;margin:0 8px 4px 0;">`;
+  tt.innerHTML = `${photo}${sectorTag}<strong>${esc(d.label)}</strong>${d.role ? esc(d.role) + '<br>' : ''}${esc(d.org || '')}<br><em>${deg} connections</em>`;
+  positionTooltip(ev, tt);
+}
+
+// ── Hover spotlight ──────────────────────────────────────────────────────
+// Fade everything except the hovered node + its neighbors so the dense
+// hairball becomes navigable. Only active when no node is selected.
+function spotlightNode(id, edges) {
+  if (_selectedNode) return;     // a click-select takes priority
+  const neighbors = new Set([id]);
+  edges.forEach(e => {
+    const s = typeof e.source === 'object' ? e.source.id : e.source;
+    const t = typeof e.target === 'object' ? e.target.id : e.target;
+    if (s === id) neighbors.add(t);
+    if (t === id) neighbors.add(s);
+  });
+  if (_nodeSel) {
+    _nodeSel.style('display', n => neighbors.has(n.id) ? null : 'none');
+    _nodeSel.select('circle').attr('fill-opacity', 0.95);
+    _nodeSel.select('text').attr('opacity', 1);
+  }
+  if (_linkSel) {
+    _linkSel
+      .style('display', e => {
+        const s = typeof e.source === 'object' ? e.source.id : e.source;
+        const t = typeof e.target === 'object' ? e.target.id : e.target;
+        return (s === id || t === id) ? null : 'none';
+      })
+      .attr('stroke-opacity', 0.85);
+  }
+}
+
+function clearSpotlight() {
+  if (_selectedNode) return;
+  if (_nodeSel) {
+    _nodeSel.style('display', null);
+    _nodeSel.select('circle').attr('fill-opacity', 0.88);
+    _nodeSel.select('text').attr('opacity', 1);
+  }
+  if (_linkSel) {
+    _linkSel.style('display', null).attr('stroke-opacity', 0.45);
+  }
+}
+
+function showEdgeTooltip(ev, d) {
+  const src = d.source.label || d.source;
+  const tgt = d.target.label || d.target;
+  const tt  = document.getElementById('tooltip');
+  tt.innerHTML = `<strong>${TYPE_LABEL[d.type] || d.type}</strong>${esc(src)} ↔ ${esc(tgt)}<br><em>${esc(d.label)}</em>`;
+  positionTooltip(ev, tt);
+}
+
+function positionTooltip(ev, tt) {
+  tt.style.display = 'block';
+  const wrap = document.getElementById('graph-wrap').getBoundingClientRect();
+  let x = ev.clientX - wrap.left + 14;
+  let y = ev.clientY - wrap.top  - 10;
+  if (x + 230 > wrap.width)  x -= 240;
+  if (y + 80  > wrap.height) y -= 80;
+  tt.style.left = x + 'px';
+  tt.style.top  = y + 'px';
+}
+
+function hideTooltip() { document.getElementById('tooltip').style.display = 'none'; }
+
+// ── Node selection ─────────────────────────────────────────────────────────
+function selectNode(d, edges) {
+  _selectedNode = d.id;
+
+  const connectedIds = new Set([d.id]);
+  const connEdges    = [];
+
+  edges.forEach(e => {
+    const src = typeof e.source === 'object' ? e.source.id : e.source;
+    const tgt = typeof e.target === 'object' ? e.target.id : e.target;
+    if (src === d.id || tgt === d.id) {
+      connectedIds.add(src);
+      connectedIds.add(tgt);
+      connEdges.push(e);
+    }
+  });
+
+  // Hide non-connected nodes entirely (not just dim)
+  _nodeSel
+    .style('display', n => connectedIds.has(n.id) ? null : 'none')
+    .select('circle')
+      .attr('fill-opacity', 0.95)
+      .attr('fill', n => n.id === d.id ? '#7c3aed' : '#2b3889');
+  _nodeSel.select('text')
+    .text(n => connectedIds.has(n.id) ? n.label.split(' ').slice(0,2).join(' ') : '');
+
+  _linkSel
+    .style('display', e => {
+      const src = typeof e.source === 'object' ? e.source.id : e.source;
+      const tgt = typeof e.target === 'object' ? e.target.id : e.target;
+      return (src === d.id || tgt === d.id) ? null : 'none';
+    })
+    .attr('stroke-opacity', 0.9)
+    .attr('stroke-width', e => Math.max(1.5, e.weight * 3));
+
+  // Group connections by type for the floating panel
+  const byType = {};
+  connEdges.forEach(e => {
+    const src    = typeof e.source === 'object' ? e.source : { id: e.source, label: e.source };
+    const tgt    = typeof e.target === 'object' ? e.target : { id: e.target, label: e.target };
+    const other  = src.id === d.id ? tgt : src;
+    const t      = e.type;
+    if (!byType[t]) byType[t] = [];
+    byType[t].push({ id: other.id, name: other.label, org: e.label });
+  });
+
+  const initials = (d.label || '?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  const avatar = `<img src="assets/profile-placeholder.svg" alt="" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;">`;
+
+  let html = '';
+  html += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">`;
+  html += `  ${avatar}`;
+  html += `  <div style="flex:1;min-width:0;">`;
+  html += `    <div style="font-weight:800;color:#1e2a6b;font-size:13px;line-height:1.2;">${esc(d.label)}</div>`;
+  if (d.role) html += `<div style="font-size:11px;color:#374151;margin-top:2px;">${esc(d.role)}</div>`;
+  if (d.org)  html += `<div style="font-size:11px;color:#6b7280;">${esc(d.org)}</div>`;
+  html += `  </div>`;
+  html += `  <a href="profile.html?id=${encodeURIComponent(d.id)}" target="_blank" style="font-size:10px;font-weight:700;color:#7c3aed;text-decoration:none;border:1px solid #ddd6fe;border-radius:6px;padding:4px 8px;">Open ↗</a>`;
+  html += `</div>`;
+  html += `<div style="font-size:10px;color:#6b7280;margin-bottom:6px;"><b>${connEdges.length}</b> connection${connEdges.length===1?'':'s'} visible</div>`;
+
+  Object.entries(byType).sort((a,b) => b[1].length - a[1].length).forEach(([type, items]) => {
+    const color = TYPE_COLOR[type] || '#6b7280';
+    html += `<div style="font-size:10px;font-weight:800;color:${color};margin:8px 0 4px;text-transform:uppercase;">${TYPE_LABEL[type]} (${items.length})</div>`;
+    items.slice(0, 12).forEach(item => {
+      html += `<div style="display:flex;gap:6px;padding:3px 0;border-bottom:1px solid #f3f4f6;font-size:11px;">
+        <a href="profile.html?id=${encodeURIComponent(item.id)}" target="_blank" style="flex:1;color:#1e2a6b;text-decoration:none;font-weight:600;">${esc(item.name)}</a>
+        <span style="font-size:10px;color:#9ca3af;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(item.org)}">${esc(item.org)}</span>
+      </div>`;
+    });
+    if (items.length > 12) html += `<div style="font-size:10px;color:#9ca3af;padding:3px 0;">+${items.length - 12} more</div>`;
+  });
+
+  // Counts and table switch to this person's connections: all of them (within the type and
+  // confidence filters), not only those to people drawn in the current view.
+  const connById = {};
+  _rawEdges.forEach(e => {
+    if (!_activeTypes.has(e.type) || e.weight < _minConf) return;
+    const s2 = e._src || normId(e.source), t2 = e._tgt || normId(e.target);
+    if (s2 !== d.id && t2 !== d.id) return;
+    const otherId = s2 === d.id ? t2 : s2;
+    const c = connById[otherId] = connById[otherId] || { types: new Set(), weight: 0 };
+    c.types.add(e.type); c.weight = Math.max(c.weight, e.weight || 0);
+  });
+  const nodeById = new Map(_rawNodes.map(n => [n.id, n]));
+  _connRows = Object.entries(connById).map(([id, c]) => ({ node: nodeById.get(id) || { id, label: id }, types: [...c.types], weight: c.weight }))
+    .sort((a, b) => b.weight - a.weight || b.types.length - a.types.length || (a.node.label || '').localeCompare(b.node.label || ''));
+  document.getElementById('stat-nodes').textContent = _connRows.length.toLocaleString();
+  document.getElementById('stat-nodes-lbl').textContent = `connected to ${d.label}`;
+  document.getElementById('stat-edges-item').style.display = 'none';
+  document.getElementById('stat-total-item').style.display = 'none';
+  renderPeopleTable();
+
+  // Push into the floating panel + ensure node tab is active
+  document.getElementById('fp-title').textContent = 'Selected person';
+  document.getElementById('fp-body').innerHTML = html;
+  switchFloatingTab('node', /*keepOpen*/true);
+  openFloatingPanel('node');
+
+  // Sync — highlight + scroll matching row in the people table
+  document.querySelectorAll('.ptw-row').forEach(r => r.classList.toggle('selected', r.dataset.id === d.id));
+  const row = document.querySelector(`.ptw-row[data-id="${CSS.escape(d.id)}"]`);
+  if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function clearSelection() {
+  _selectedNode = null;
+  if (_connRows) { _connRows = null; showViewCounts(); renderPeopleTable(); }
+  if (_nodeSel) {
+    _nodeSel.style('display', null);
+    _nodeSel.select('circle').attr('fill-opacity', 0.88).attr('fill', n => SECTOR_COLOR[n.sector] || SECTOR_COLOR.other);
+    _nodeSel.select('text').text(n => _labelIds.has(n.id) ? n.label.split(' ').slice(0,2).join(' ') : '');
+    _linkSel.style('display', null).attr('stroke-opacity', 0.45).attr('stroke-width', d => Math.max(0.5, d.weight * 2));
+  }
+}
+
+// ── Floating panel ─────────────────────────────────────────────────────────
+let _fpTab = 'node';
+
+function openFloatingPanel(tab) {
+  const panel = document.getElementById('floating-panel');
+  if (panel) panel.classList.add('open');
+  if (tab) switchFloatingTab(tab);
+}
+
+function closeFloatingPanel() {
+  const panel = document.getElementById('floating-panel');
+  if (panel) panel.classList.remove('open');
+  clearSelection();
+}
+
+// ── People table (below graph) ─────────────────────────────────────────────
+let _tableNodes = [];
+let _tableSort  = { key: 'degree', dir: 'desc' };
+let _tableSearch = '';
+
+function buildPeopleTable(nodes) {
+  _tableNodes = nodes.slice();
+  renderPeopleTable();
+}
+
+function renderPeopleTable() {
+  const body = document.getElementById('ptw-body');
+  if (!body) return;
+  const connMode = !!_connRows;
+  document.getElementById('ptw-th-4').textContent = connMode ? 'Connection' : 'Sector';
+  document.getElementById('ptw-th-5').textContent = connMode ? 'Confidence' : 'Conn.';
+  if (connMode) {
+    const sel = _rawNodes.find(n => n.id === _selectedNode);
+    document.getElementById('ptw-title-txt').textContent = `Connections of ${sel ? sel.label : 'selected person'}`;
+    const q = (_tableSearch || '').toLowerCase(), qn = normName(_tableSearch || '');
+    const rows = _connRows.filter(r => !q || (qn && normName(r.node.label || '').includes(qn)) ||
+      (r.node.org || '').toLowerCase().includes(q) || (r.node.role || '').toLowerCase().includes(q));
+    document.getElementById('ptw-count').textContent = `(${rows.length.toLocaleString()})`;
+    body.innerHTML = rows.map(r => `<tr class="ptw-row" data-id="${esc(r.node.id)}" data-profile-id="${esc(r.node.id)}" title="Open profile">
+      <td class="ptw-name">${esc(r.node.label)}</td>
+      <td style="color:#374151;">${esc(r.node.role || '')}</td>
+      <td style="color:#6b7280;">${esc(r.node.org || '')}</td>
+      <td>${r.types.map(t => `<span class="conn-type" style="--c:${TYPE_COLOR[t] || '#6b7280'}">${TYPE_LABEL[t] || t}</span>`).join(' ')}</td>
+      <td class="ptw-degree">${Math.round(r.weight * 100)}%</td>
+    </tr>`).join('');
+    return;
+  }
+  document.getElementById('ptw-title-txt').textContent = 'People in view';
+
+  // Apply table-local search (name uses bin/binti-insensitive match)
+  const qRaw = (_tableSearch || '').toLowerCase();
+  const qName = normName(_tableSearch || '');
+  let rows = _tableNodes;
+  if (qRaw) {
+    rows = rows.filter(n =>
+      (qName && normName(n.label).includes(qName)) ||
+      (n.org||'').toLowerCase().includes(qRaw) ||
+      (n.role||'').toLowerCase().includes(qRaw)
+    );
+  }
+
+  // Sort
+  const { key, dir } = _tableSort;
+  const mul = dir === 'desc' ? -1 : 1;
+  rows = rows.slice().sort((a, b) => {
+    const va = key === 'degree' ? (a.viewDegree || a.degree || 0) : (a[key] || '').toString().toLowerCase();
+    const vb = key === 'degree' ? (b.viewDegree || b.degree || 0) : (b[key] || '').toString().toLowerCase();
+    if (va < vb) return -1 * mul;
+    if (va > vb) return  1 * mul;
+    return 0;
+  });
+
+  document.getElementById('ptw-count').textContent = `(${rows.length.toLocaleString()})`;
+
+  body.innerHTML = rows.map(n => {
+    const tag = `<span class="sector-tag" style="background:${SECTOR_COLOR[n.sector]||SECTOR_COLOR.other};">${esc((SECTOR_LABEL[n.sector]||n.sector||'').replace(/ \/ .*/,''))}</span>`;
+    const selected = _selectedNode === n.id ? ' selected' : '';
+    return `<tr class="ptw-row${selected}" data-id="${esc(n.id)}" data-row-id="${esc(n.id)}">
+      <td class="ptw-name">${esc(n.label)}</td>
+      <td style="color:#374151;">${esc(n.role || '')}</td>
+      <td style="color:#6b7280;">${esc(n.org || '')}</td>
+      <td>${tag}</td>
+      <td class="ptw-degree">${(n.viewDegree || n.degree || 0).toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+}
+
+function sortPeopleTable(key) {
+  if (_connRows) return;   // a person's connections stay strongest-first
+  if (_tableSort.key === key) {
+    _tableSort.dir = _tableSort.dir === 'desc' ? 'asc' : 'desc';
+  } else {
+    _tableSort.key = key;
+    _tableSort.dir = key === 'degree' ? 'desc' : 'asc';
+  }
+  renderPeopleTable();
+}
+
+function filterPeopleTable(val) {
+  _tableSearch = val || '';
+  renderPeopleTable();
+}
+
+function onTableRowClick(id) {
+  const { nodes, edges } = filteredData();
+  // Restore _src/_tgt on edges since filteredData re-runs returning fresh refs
+  edges.forEach(e => { e._src = e._src || normId(e.source); e._tgt = e._tgt || normId(e.target); });
+  const node = nodes.find(n => n.id === id);
+  if (!node) return;
+  selectNode(node, edges);
+  // Highlight the row in the table too
+  document.querySelectorAll('.ptw-row').forEach(r => r.classList.toggle('selected', r.dataset.id === id));
+  // Scroll the row into view if needed (table-local)
+  const row = document.querySelector(`.ptw-row[data-id="${CSS.escape(id)}"]`);
+  if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function switchFloatingTab(tab, keepOpen) {
+  _fpTab = tab;
+  document.getElementById('fp-tab-node').classList.toggle('active', tab === 'node');
+  document.getElementById('fp-tab-analysis').classList.toggle('active', tab === 'analysis');
+  document.getElementById('fp-title').textContent = tab === 'node' ? 'Selected person' : 'Network analysis';
+  if (tab === 'analysis') {
+    // Re-render analysis into the panel body
+    document.getElementById('fp-body').innerHTML = _lastAnalysisHtml || '<em style="color:#9ca3af;">No data — try adjusting filters.</em>';
+  }
+  if (!keepOpen) openFloatingPanel();
+}
+
+// ── Network analysis ───────────────────────────────────────────────────────
+let _lastAnalysisHtml = '';
+
+function generateAnalysis(nodes, edges) {
+  if (!nodes.length) {
+    _lastAnalysisHtml = '<em style="color:#9ca3af;">No connections found. Try lowering the confidence slider or enabling more relationship types.</em>';
+    if (_fpTab === 'analysis') document.getElementById('fp-body').innerHTML = _lastAnalysisHtml;
+    return;
+  }
+
+  const sId = e => e._src || normId(e.source);
+  const tId = e => e._tgt || normId(e.target);
+
+  // Degree per node in this view
+  const deg = {};
+  edges.forEach(e => {
+    deg[sId(e)] = (deg[sId(e)] || 0) + 1;
+    deg[tId(e)] = (deg[tId(e)] || 0) + 1;
+  });
+
+  // Global degree (across all raw edges) for percentile ranking
+  const globalDeg = {};
+  _rawEdges.forEach(e => {
+    const s = normId(e.source), t = normId(e.target);
+    globalDeg[s] = (globalDeg[s]||0) + 1;
+    globalDeg[t] = (globalDeg[t]||0) + 1;
+  });
+  const globalDegSorted = Object.values(globalDeg).sort((a,b)=>b-a);
+  const totalPeople = _rawNodes.length;
+
+  function percentile(id) {
+    const d = globalDeg[id] || 0;
+    const rank = globalDegSorted.findIndex(v => v <= d);
+    return Math.round((rank / totalPeople) * 100);
+  }
+
+  function classify(id) {
+    const p = percentile(id);
+    if (p <= 2)  return { label: 'Power Broker', color: '#7c3aed', desc: 'one of the most connected people in this entire network' };
+    if (p <= 10) return { label: 'Senior Networker', color: '#2b3889', desc: 'exceptionally well-connected across multiple organisations' };
+    if (p <= 25) return { label: 'Well Connected', color: '#0891b2', desc: 'above average reach across the corporate network' };
+    if (p <= 50) return { label: 'Moderately Connected', color: '#059669', desc: 'moderate network presence' };
+    return { label: 'Specialist', color: '#6b7280', desc: 'limited but potentially deep ties in a specific domain' };
+  }
+
+  // Edge type breakdown
+  const byType = {};
+  edges.forEach(e => byType[e.type] = (byType[e.type]||0) + 1);
+  const topType = Object.entries(byType).sort((a,b)=>b[1]-a[1]);
+
+  // Most frequent orgs
+  const orgCount = {};
+  edges.forEach(e => { if(e.label) orgCount[e.label] = (orgCount[e.label]||0)+1; });
+  const topOrgs = Object.entries(orgCount).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+
+  // Top connected nodes in this view
+  const topNodes = [...nodes].sort((a,b)=>(deg[b.id]||0)-(deg[a.id]||0)).slice(0,3);
+
+  // Unique orgs touched by edges (for cluster diversity)
+  const uniqueOrgs = new Set(edges.map(e=>e.label).filter(Boolean));
+
+  let lines = [];
+
+  if (_searchName) {
+    const focusNode = nodes.find(n => normName(n.label).includes(normName(_searchName)));
+    if (!focusNode) {
+      _lastAnalysisHtml = '<em style="color:#9ca3af;">Person not found in current view.</em>';
+      if (_fpTab === 'analysis') document.getElementById('fp-body').innerHTML = _lastAnalysisHtml;
+      return;
+    }
+
+    const focusDeg  = deg[focusNode.id] || 0;
+    const name      = focusNode.label;
+    const cls       = classify(focusNode.id);
+    const pct       = percentile(focusNode.id);
+
+    // Who are they?
+    lines.push(`<span style="display:inline-block;background:${cls.color}18;color:${cls.color};font-weight:700;font-size:10px;border-radius:4px;padding:1px 7px;margin-bottom:4px;">${cls.label}</span>`);
+    lines.push(`<strong>${esc(name)}</strong> is ${cls.desc} — ranking in the top <strong>${pct || 1}%</strong> of all ${totalPeople.toLocaleString()} profiles by connection count.`);
+
+    // What do the connections mean?
+    if (topType.length) {
+      const mt = topType[0][0];
+      const soWhat = {
+        co_director:     `This means they have served simultaneously on multiple boards — a strong signal of <strong>governance seniority and trustee status</strong> in the corporate ecosystem.`,
+        board_interlock: `This points to an <strong>active board career</strong> — they regularly move through leadership governance roles across organisations.`,
+        same_org:        `This indicates <strong>deep institutional ties</strong> — colleagues built through years of working together rather than just board appointments.`,
+        shared_employer: `This reflects a <strong>broad career footprint</strong> — many people have passed through the same organisations at different points in time.`,
+        shared_education:`This suggests an <strong>alumni network effect</strong> — connections rooted in shared educational backgrounds.`,
+      };
+      lines.push(`Their dominant tie type is <span style="color:${TYPE_COLOR[mt]};font-weight:700;">${TYPE_LABEL[mt]}</span> (${topType[0][1]} edges). ${soWhat[mt]||''}`);
+    }
+
+    // Where is their influence concentrated?
+    if (topOrgs.length) {
+      lines.push(`Their influence is concentrated around <strong>${esc(topOrgs.slice(0,3).join(', '))}</strong>${uniqueOrgs.size > 5 ? ` — spanning <strong>${uniqueOrgs.size} organisations</strong> in total, suggesting broad cross-sector reach` : ''}.`);
+    }
+
+    // Bridge or cluster?
+    if (uniqueOrgs.size >= 8) {
+      lines.push(`⚡ <strong>Bridge figure:</strong> Their connections span many different organisations — they likely serve as a key introduction point between otherwise separate networks.`);
+    }
+
+    // Access value — only actual direct neighbours of focus node
+    const directNeighbourIds = new Set();
+    edges.forEach(e => {
+      const s = sId(e), t = tId(e);
+      if (s === focusNode.id) directNeighbourIds.add(t);
+      if (t === focusNode.id) directNeighbourIds.add(s);
+    });
+    const neighbours = nodes
+      .filter(n => directNeighbourIds.has(n.id))
+      .sort((a,b) => (globalDeg[b.id]||0) - (globalDeg[a.id]||0))
+      .slice(0, 3);
+    if (neighbours.length) {
+      lines.push(`<strong>Talent intelligence:</strong> Access to ${esc(name)} unlocks second-degree reach to ${neighbours.map(n=>`<strong>${esc(n.label)}</strong>`).join(', ')} — all highly networked figures in their own right.`);
+    }
+
+    // Co-director flag
+    const coDirCount = edges.filter(e => e.type === 'co_director' && (sId(e) === focusNode.id || tId(e) === focusNode.id)).length;
+    if (coDirCount >= 3) {
+      lines.push(`🏛 <strong>Governance heavyweight:</strong> ${coDirCount} co-directorship ties — has sat on ${coDirCount}+ boards alongside the same peers, indicating sustained influence in Malaysia's boardroom governance layer.`);
+    }
+
+  } else {
+    // Full network view
+    lines.push(`This map shows <strong>${nodes.length.toLocaleString()} executives</strong> connected by <strong>${edges.length.toLocaleString()} relationships</strong> across ${uniqueOrgs.size.toLocaleString()} organisations.`);
+
+    if (topType.length) {
+      const mt = topType[0][0];
+      const networkNote = {
+        board_interlock: `The dominant pattern is <span style="color:${TYPE_COLOR[mt]};font-weight:700;">board interlocks</span> — Malaysia's GLC and public-listed landscape is tightly governed by a relatively small group of directors who rotate across boards.`,
+        same_org:        `The dominant pattern is <span style="color:${TYPE_COLOR[mt]};font-weight:700;">concurrent employment</span> — most connections come from people who worked together at the same time.`,
+        shared_employer: `The dominant pattern is <span style="color:${TYPE_COLOR[mt]};font-weight:700;">shared career paths</span> — organisations like Petronas, Maybank and PNB act as talent nurseries feeding the broader executive ecosystem.`,
+        co_director:     `The dominant pattern is <span style="color:${TYPE_COLOR[mt]};font-weight:700;">co-directorships</span> — a small group of power brokers sit on multiple boards simultaneously.`,
+      };
+      lines.push(networkNote[mt] || '');
+    }
+
+    // Power brokers
+    if (topNodes.length) {
+      lines.push(`<strong>Power brokers to know:</strong> ${topNodes.map(n=>`<strong>${esc(n.label)}</strong> (${deg[n.id]||0} visible connections)`).join(', ')}. These individuals are the highest-value introduction points in the network — knowing one of them gives you second-degree access to a significant portion of the executive pool.`);
+    }
+
+    // GLC concentration signal
+    if (topOrgs.length) {
+      lines.push(`<strong>Most networked organisations:</strong> ${esc(topOrgs.join(', '))} — these act as talent hubs where careers overlap most frequently. Executives passing through these organisations carry the densest network ties.`);
+    }
+
+    // Isolated clusters tip
+    lines.push(`💡 <strong>Tip:</strong> The small clusters floating at the edges of the graph are sub-networks (e.g. Sarawak GLCs, family conglomerates) that operate largely independently of the main KL corporate network — useful for identifying under-networked talent pipelines.`);
+  }
+
+  _lastAnalysisHtml = lines.map(l => `<div style="margin-bottom:9px;font-size:11px;line-height:1.7;color:#374151;">${l}</div>`).join('');
+  if (_fpTab === 'analysis') document.getElementById('fp-body').innerHTML = _lastAnalysisHtml;
+}
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(tab) {
+  ['explore','path'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+    const el = document.getElementById('tab-' + t);
+    el.classList.remove('active','active-purple');
+    if (t === tab) el.classList.add(t === 'path' ? 'active-purple' : 'active');
+  });
+}
+
+// ── Path Finder ────────────────────────────────────────────────────────────
+function buildAdjacency() {
+  const adj = {};
+  _rawEdges.forEach(e => {
+    const s = normId(e.source), t = normId(e.target);
+    if (!adj[s]) adj[s] = [];
+    if (!adj[t]) adj[t] = [];
+    adj[s].push({ id: t, edge: e });
+    adj[t].push({ id: s, edge: e });
+  });
+  return adj;
+}
+
+async function runPathFinder() {
+  if (!_graphLoaded) {
+    const box = document.getElementById('path-result');
+    box.style.display = 'block';
+    box.textContent = 'Loading the network…';
+  }
+  await ensureGraph();
+  const fromVal = document.getElementById('path-from').value.trim();
+  const toVal   = document.getElementById('path-to').value.trim();
+  const box     = document.getElementById('path-result');
+  box.style.display = 'block';
+
+  if (!fromVal || !toVal) { box.innerHTML = '<em style="color:#9ca3af;">Enter both names.</em>'; return; }
+
+  const fromQ = normName(fromVal), toQ = normName(toVal);
+  const fromNode = _rawNodes.find(n => normName(n.label).includes(fromQ));
+  const toNode   = _rawNodes.find(n => normName(n.label).includes(toQ));
+
+  if (!fromNode) { box.innerHTML = `<span style="color:#dc2626;">Could not find "<strong>${esc(fromVal)}</strong>" in profiles.</span>`; return; }
+  if (!toNode)   { box.innerHTML = `<span style="color:#dc2626;">Could not find "<strong>${esc(toVal)}</strong>" in profiles.</span>`; return; }
+  if (fromNode.id === toNode.id) { box.innerHTML = `<em>Same person!</em>`; return; }
+
+  const adj = buildAdjacency();
+
+  // BFS — limit depth to 6 hops to keep it fast
+  const visited = new Set([fromNode.id]);
+  const queue   = [{ id: fromNode.id, path: [fromNode.id], edges: [] }];
+  let result    = null;
+
+  while (queue.length && !result) {
+    const { id, path, edges } = queue.shift();
+    if (path.length > 7) continue; // max 6 hops
+    for (const { id: nextId, edge } of (adj[id] || [])) {
+      if (visited.has(nextId)) continue;
+      visited.add(nextId);
+      const newPath  = [...path, nextId];
+      const newEdges = [...edges, edge];
+      if (nextId === toNode.id) { result = { path: newPath, edges: newEdges }; break; }
+      queue.push({ id: nextId, path: newPath, edges: newEdges });
+    }
+  }
+
+  if (!result) {
+    box.innerHTML = `<span style="color:#dc2626;">No path found between these two people within 6 hops.</span>`;
+    return;
+  }
+
+  const nodeMap = {};
+  _rawNodes.forEach(n => nodeMap[n.id] = n);
+
+  const hops = result.path.length - 1;
+  let html = `<div style="font-weight:700;color:#7c3aed;margin-bottom:8px;">🔗 ${hops} hop${hops!==1?'s':''} apart</div>`;
+
+  result.path.forEach((nodeId, i) => {
+    const n    = nodeMap[nodeId];
+    const edge = result.edges[i];
+    const isStart = i === 0, isEnd = i === result.path.length - 1;
+
+    const nameHtml = n
+      ? `<a href="profile.html?id=${encodeURIComponent(nodeId)}" target="_blank" style="font-weight:700;font-size:12px;color:${isStart||isEnd?'#7c3aed':'#2b3889'};text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${esc(n.label)} ↗</a>`
+      : `<span style="font-weight:700;font-size:12px;">${esc(nodeId)}</span>`;
+    html += `<div class="path-step">
+      <span class="path-num">${i + 1}</span>
+      <div style="flex:1;">
+        <div>${nameHtml}</div>
+        ${n && n.role ? `<div style="font-size:10px;color:#6b7280;">${esc(n.role)}${n.org?` · ${esc(n.org)}`:''}</div>` : ''}
+        ${edge ? `<div style="font-size:10px;margin-top:2px;"><span style="color:${TYPE_COLOR[edge.type]||'#6b7280'};font-weight:700;">↓ ${esc(TYPE_LABEL[edge.type]||edge.type)}</span>${edge.label?' via '+esc(edge.label):''}</div>` : ''}
+      </div>
+    </div>`;
+  });
+
+  // So-what interpretation
+  const soWhat = hops === 1
+    ? `Direct connection — you can reach ${esc(toNode.label)} through a single introduction.`
+    : hops === 2
+    ? `Two hops — one warm introduction gets you to someone who knows ${esc(toNode.label)} directly.`
+    : hops <= 4
+    ? `${hops} hops — reachable through a short chain. The middle nodes are your bridge contacts.`
+    : `Long path (${hops} hops) — these two people operate in largely separate networks.`;
+
+  html += `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:11px;color:#374151;"><strong>So what?</strong> ${soWhat}</div>`;
+  box.innerHTML = html;
+
+  // Highlight path on graph
+  if (_nodeSel && _linkSel) {
+    const pathIds  = new Set(result.path);
+    const pathEdgeKeys = new Set(result.edges.map(e => (e._src||normId(e.source)) + '|' + (e._tgt||normId(e.target))));
+    _nodeSel.select('circle')
+      .attr('fill-opacity', n => pathIds.has(n.id) ? 1 : 0.08)
+      .attr('fill', n => n.id === fromNode.id || n.id === toNode.id ? '#7c3aed' : '#2b3889');
+    _linkSel
+      .attr('stroke-opacity', e => {
+        const k1 = (e._src||normId(e.source))+'|'+(e._tgt||normId(e.target));
+        const k2 = (e._tgt||normId(e.target))+'|'+(e._src||normId(e.source));
+        return pathEdgeKeys.has(k1)||pathEdgeKeys.has(k2) ? 1 : 0.04;
+      })
+      .attr('stroke-width', e => {
+        const k1 = (e._src||normId(e.source))+'|'+(e._tgt||normId(e.target));
+        const k2 = (e._tgt||normId(e.target))+'|'+(e._src||normId(e.source));
+        return pathEdgeKeys.has(k1)||pathEdgeKeys.has(k2) ? 3 : 0.5;
+      });
+  }
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+function toggleType(type, checked) {
+  if (checked) _activeTypes.add(type); else _activeTypes.delete(type);
+  buildGraph();
+}
+
+async function onConfChange(val) {
+  _minConf = parseFloat(val);
+  document.getElementById('conf-val').textContent = parseFloat(val).toFixed(2);
+  await ensureGraph();
+  buildGraph();
+}
+
+async function onSearch(val) {
+  _searchName = val.trim();
+  if (!_graphLoaded) {
+    if (_searchName.length < 2) { _searchName = ''; return; }   // start loading at two characters
+    await ensureGraph();
+    val = document.getElementById('person-search').value;       // the box may have changed meanwhile
+    _searchName = val.trim();
+  }
+  updateSuggest(val);
+  buildGraph();
+}
+
+// Autocomplete dropdown — shows up to 8 matches with photo+role
+function updateSuggest(val) {
+  const box = document.getElementById('search-suggest');
+  const raw = (val || '').trim();
+  if (raw.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const q = normName(raw);
+  // Match against label (bin/binti-insensitive), prefer higher-degree first
+  const hits = _rawNodes.filter(n => normName(n.label).includes(q)).slice(0, 8);
+  if (hits.length === 0) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.innerHTML = hits.map(n => {
+    const initials = (n.label || '?').split(/\s+/).filter(Boolean).slice(0,2).map(w => (w[0]||'').toUpperCase()).join('');
+    const avatar = `<img src="assets/profile-placeholder.svg" alt="" loading="lazy">`;
+    const role = [n.role, n.org].filter(Boolean).join(' · ');
+    return `<div class="suggest-row" data-suggest-id="${esc(n.id)}" data-suggest-name="${esc(n.label || '')}">
+      <div class="suggest-avatar">${avatar}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="suggest-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(n.label)}</div>
+        <div class="suggest-role" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(role) || '—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  box.style.display = 'block';
+}
+
+function pickSuggest(id, name) {
+  document.getElementById('person-search').value = name;
+  _searchName = name;
+  document.getElementById('search-suggest').style.display = 'none';
+  buildGraph();
+  // Then select the node so the info panel + spotlight fire
+  setTimeout(() => {
+    const node = _rawNodes.find(n => n.id === id);
+    if (node && _nodeSel) {
+      const { edges } = filteredData();
+      selectNode(node, edges);
+    }
+  }, 150);
+}
+
+// Hide suggest when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('#person-search') && !e.target.closest('#search-suggest')) {
+    const box = document.getElementById('search-suggest');
+    if (box) box.style.display = 'none';
+  }
+});
+
+function resetFilters() {
+  document.getElementById('floating-panel').classList.remove('open');
+  _selectedNode = null;
+  _searchName = '';
+  document.getElementById('person-search').value = '';
+  if (!_graphLoaded) {   // nothing is loaded, so there is nothing to reset
+    document.getElementById('org-filter').value = '';
+    document.getElementById('role-filter').value = '';
+    _filterOrg = _filterRole = '';
+    return;
+  }
+  applyLensNow('top');
+}
+
+async function onDegChange(val) {
+  _minDegree = parseInt(val);
+  _topN = null;
+  document.querySelectorAll('.lens-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('deg-val').textContent = val;
+  await ensureGraph();
+  buildGraph();
+}
+
+async function onOrgFilter(val) {
+  _filterOrg = val.trim();
+  if (!_graphLoaded && !_filterOrg) return;
+  await ensureGraph();
+  buildGraph();
+}
+async function onRoleFilter(val) {
+  _filterRole = val.trim();
+  if (!_graphLoaded && !_filterRole) return;
+  await ensureGraph();
+  buildGraph();
+}
+async function openInsights() {
+  if (!_graphLoaded) await applyLens('top');
+  openFloatingPanel('analysis');
+}
+
+function resetView() {
+  if (!_svgSel) return;   // nothing drawn yet
+  _rotation = 0;
+  _svgSel.transition().duration(500).call(
+    _zoom.transform,
+    d3.zoomIdentity
+  );
+}
+
+// ── Start ──────────────────────────────────────────────────────────────────
+init().then(() => {
+  // Auto-search if ?search= param present (e.g. linked from profile page)
+  const qs = new URLSearchParams(location.search);
+  const q  = qs.get('search');
+  if (q) {
+    const box = document.getElementById('person-search');
+    box.value = q;
+    onSearch(q);
+  }
+}).catch(err => {
+  const loading = document.getElementById('loading');
+  loading.style.display = 'flex';
+  loading.innerHTML = `<div style="color:#dc2626;font-size:13px;">Failed to load graph data.<br><small>${esc(err.message)}</small></div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "schema_date": "2026-04-27",
+  "persons_columns": [
+    "person_id", "full_name", "name_honorifics", "preferred_name", "gender",
+    "estimated_age", "nationality", "location",
+    "current_primary_role", "current_primary_org", "current_primary_org_id", "career_stage",
+    "years_total_experience", "years_in_current_role", "num_employers",
+    "num_current_boards", "num_past_boards", "avg_tenure_years", "longest_tenure_years",
+    "industry_experience", "career_trajectory_summary", "last_job_change_year",
+    "education_summary", "key_qualifications", "core_skills", "languages",
+    "notable_achievements", "public_presence_level", "media_visibility", "published_works",
+    "availability_signal",
+    "data_quality", "extraction_confidence",
+    "source_linkedin", "source_other",
+    "risk_level", "risk_notes", "risk_scanned_date",
+    "profiled_date", "profile_model", "last_updated"
+  ],
+  "roles_columns": [
+    "role_id", "person_id", "person_name", "org_id", "organization",
+    "role_title", "role_category", "role_subcategory", "seniority",
+    "year_from", "year_from_precision", "month_from",
+    "year_to", "year_to_precision", "is_current", "status",
+    "tenure_years", "tenure_display",
+    "concurrent", "primary_role", "employment_type", "scope",
+    "sector_transition", "move_type",
+    "source", "source_confidence", "extraction_date", "notes"
+  ],
+  "vocabularies": {
+    "career_stages": [
+      "Pinnacle",
+      "Senior Executive",
+      "Executive",
+      "Portfolio",
+      "Mid-career",
+      "Early-career",
+      "Emerging"
+    ],
+    "availability_signals": [
+      "High",
+      "Medium",
+      "Med-low",
+      "Low",
+      "Limited",
+      "Very Low",
+      "None"
+    ],
+    "data_quality": ["high", "medium", "low"],
+    "role_categories": [
+      "executive",
+      "board",
+      "advisory",
+      "professional_body",
+      "professional",
+      "government",
+      "academic"
+    ],
+    "role_subcategories": [
+      "ceo", "chairman", "head_of_function", "senior_management", "professional",
+      "non_executive_director", "ex_officio", "committee_chair", "committee_member",
+      "alumni", "advisor", "founder", "president"
+    ],
+    "seniority_levels": [
+      "Executive", "Senior Management", "Industry Leadership", "Board",
+      "Professional", "Advisory", "Academic"
+    ],
+    "year_precision": ["exact", "estimated", "unknown", "n_a"],
+    "status_values": ["active", "ended", "interim"],
+    "employment_types": ["full_time", "part_time", "non_executive", "honorary", "ex_officio"],
+    "scopes": ["Global", "Regional", "National", "Subnational"],
+    "sector_transitions": ["same", "adjacent", "diff", ""],
+    "move_types": ["promotion", "lateral", "first_role", "concurrent_appointment", ""]
+  }
+}

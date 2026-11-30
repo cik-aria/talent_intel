@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Company Profile — Talent Intelligence</title>
+  <link rel="preconnect" href="https://pb.example.com" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;}
+    body{font-family:'Inter',system-ui,sans-serif;background:#edf0f7;margin:0;color:#1c2b3d;}
+    .wrap{max-width:1100px;margin:0 auto;padding:14px 20px 50px;}
+    .back{font-size:13px;color:#2f5f93;text-decoration:none;display:inline-block;margin-bottom:8px;}
+    .back:hover{text-decoration:underline;}
+    .card{background:#fff;border:1px solid #dbe3ea;border-radius:12px;padding:16px 18px;margin-bottom:14px;}
+    .head h1{font:400 26px Georgia,serif;color:#123a6b;margin:0 0 4px;}
+    .head .sub{font-size:13px;color:#4a5a6d;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;}
+    .pill{display:inline-block;font-size:11.5px;padding:2px 10px;border-radius:10px;background:#e4eef8;color:#123a6b;font-weight:600;}
+    .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;}
+    .links a{font-size:12.5px;font-weight:600;color:#2f5f93;border:1px solid #c9dcef;border-radius:8px;padding:4px 10px;text-decoration:none;background:#fff;}
+    .links a:hover{background:#eef3f9;}
+    .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0;}
+    .tile{background:#f6f9fc;border:1px solid #e3ebf3;border-left:3px solid #7fb0e0;border-radius:8px;padding:10px 14px;}
+    .tile span{display:block;font-size:12px;color:#657a9e;}
+    .tile b{display:block;font:400 22px Georgia,serif;color:#123a6b;margin-top:2px;}
+    .tile small{display:block;font-size:11.5px;color:#61748a;margin-top:1px;}
+    h2.sec{font:400 18px Georgia,serif;color:#123a6b;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .risk{font:600 11.5px system-ui,sans-serif;padding:2px 10px;border-radius:10px;}
+    .risk.High{background:#fee2e2;color:#b91c1c;}.risk.Medium{background:#fef3c7;color:#92400e;}.risk.Low{background:#e3f3ea;color:#1f6b43;}.risk.Unknown{background:#f1f5f9;color:#64748b;}
+    .note{font-size:12.5px;color:#61748a;margin:8px 0 0;line-height:1.5;}
+    .seat{border-top:1px solid #eef1f5;padding:10px 0;}
+    .seat:first-of-type{border-top:0;}
+    .seat-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;}
+    .seat-head b{font-size:13.5px;color:#123a6b;}
+    .seat-head a{color:#123a6b;font-weight:600;text-decoration:none;}.seat-head a:hover{text-decoration:underline;}
+    .cands{margin:6px 0 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;}
+    .cands li{font-size:12.5px;border:1px solid #e3ebf3;border-radius:8px;padding:3px 9px;background:#fafcfe;}
+    .cands a{color:#2f5f93;text-decoration:none;font-weight:600;}
+    .hz{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:9px;margin-left:5px;}
+    .hz.ready{background:#dcfce7;color:#166534;}.hz.soon{background:#dbeafe;color:#1e40af;}.hz.later{background:#f1f5f9;color:#475569;}
+    table{width:100%;border-collapse:collapse;font-size:13.5px;}
+    th{text-align:left;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#61748a;padding:6px 8px;border-bottom:1px solid #dbe3ea;}
+    td{padding:7px 8px;border-bottom:1px solid #f0f3f7;vertical-align:top;}
+    td a{color:#123a6b;font-weight:600;text-decoration:none;}td a:hover{text-decoration:underline;}
+    .people-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #dbe3ea;margin-bottom:12px;padding:4px 3px 0;}
+    .people-tabs button{flex-shrink:0;border:0;border-bottom:3px solid transparent;background:transparent;color:#61748a;font:600 12.5px 'Inter',system-ui,sans-serif;padding:10px 12px;cursor:pointer;white-space:nowrap;}
+    .people-tabs button:hover{background:#f6f9fc;color:#123a6b;}
+    .people-tabs button[aria-selected="true"]{border-bottom-color:#2f5f93;color:#123a6b;background:#eef3f9;}
+    .people-number{width:4ch;white-space:nowrap;font-variant-numeric:tabular-nums;}
+    .people-pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12.5px;color:#61748a;}
+    .people-pagination div{display:flex;gap:6px;}
+    .people-pagination button{border:1px solid #c9dcef;border-radius:6px;background:#fff;color:#2f5f93;font:600 12px 'Inter',system-ui,sans-serif;padding:7px 12px;cursor:pointer;}
+    .people-pagination button:hover:not(:disabled){background:#eef3f9;}
+    .people-pagination button:disabled{opacity:.45;cursor:default;}
+    .muted{color:#94a3b8;}
+    .load{padding:40px;text-align:center;color:#61748a;}
+    [hidden]{display:none!important;}
+    @media(max-width:700px){.hide-sm{display:none;}}
+</style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="workspace.css?v=43">
+  <script src="workspace.js?v=47" defer></script>
+  <script src="role-groups.js?v=1"></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="brand-title">Talent Intelligence</span></div>
+    <nav class="tabs">
+      <a href="directory.html">Talent Directory</a>
+      <a href="company.html">Company Directory</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="succession.html">Succession</a>
+    </nav>
+    <div class="topbar-right">
+      <div style="color:rgba(255,255,255,0.45);font-size:11px;" id="last-updated"></div>
+      <div style="display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,0.25);border-radius:6px;overflow:visible;position:relative;">
+        <button id="auth-btn"
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.08);cursor:pointer;transition:all 0.15s;border:none;"
+          onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="wrap">
+    <a class="back" href="company.html">&larr; Company Directory</a>
+    <div class="load" id="load">Loading company…</div>
+    <div id="main" hidden>
+      <section class="card head">
+        <h1 id="name"></h1>
+        <div class="sub" id="sub"></div>
+        <div class="links" id="links"></div>
+        <div class="tiles" id="tiles"></div>
+      </section>
+      <section class="card" id="churn-card">
+        <h2 class="sec">Leadership stability <span id="churn-badge"></span></h2>
+        <div id="churn-body"></div>
+        <p class="note">Counted from the roles on record over the last 24 months. Many roles carry a year but no month, so a change is placed by year; roles that were never recorded are not counted. Read it as a guide to how settled the team is, not as a measure of the company.</p>
+      </section>
+      <section class="card" id="succ-card">
+        <h2 class="sec">Succession <span id="succ-badge"></span></h2>
+        <div id="succ-body"><span class="muted">Loading succession view…</span></div>
+        <p class="note">Indicative, not a formal review. Risk rests on the incumbent's age and years in the seat; candidates are scored on industry experience, fit, availability and career stage. Where an age is not on record the risk is Unknown, not Low.</p>
+      </section>
+      <section class="card" id="news-card" hidden>
+        <h2 class="sec">Latest from the company</h2>
+        <div id="news-body"></div>
+        <p class="note" id="news-note"></p>
+      </section>
+      <section class="card">
+        <h2 class="sec">People <span class="pill" id="count"></span></h2>
+        <div class="people-tabs" id="people-tabs" role="tablist" aria-label="People by role">
+          <button type="button" id="people-tab-board" role="tab" aria-selected="true" aria-controls="people-panel" tabindex="0" data-group="board">Board (0)</button>
+          <button type="button" id="people-tab-mgmt" role="tab" aria-selected="false" aria-controls="people-panel" tabindex="-1" data-group="mgmt">Management (0)</button>
+          <button type="button" id="people-tab-other" role="tab" aria-selected="false" aria-controls="people-panel" tabindex="-1" data-group="other">Other (0)</button>
+        </div>
+        <div id="people-panel" role="tabpanel" aria-labelledby="people-tab-board" tabindex="0">
+          <div style="overflow-x:auto"><table id="people-table"><thead><tr><th scope="col" class="people-number">No.</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col" class="hide-sm">Since</th><th scope="col" class="hide-sm">Age</th><th scope="col" class="hide-sm">Career stage</th></tr></thead><tbody id="people"></tbody></table></div>
+          <div class="people-pagination">
+            <span id="people-range" role="status" aria-live="polite"></span>
+            <div><button type="button" id="people-prev" aria-label="Previous page of people" disabled>Previous</button><button type="button" id="people-next" aria-label="Next page of people" disabled>Next</button></div>
+          </div>
+        </div>
+        <p class="note">Current roles only, from the people records. Open a name for the full profile.</p>
+      </section>
+    </div>
+  </div>
+
+  <script src="auth.js?v=7"></script>
+  <script>
+    const ORG = new URLSearchParams(location.search).get('org') || '';
+    if (!pbIsLoggedIn()) location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const auth = () => ({ headers: { Authorization: 'Bearer ' + pbGetToken() } });
+    const SECTORS = { banking: 'Banking & Finance', insurance: 'Insurance', glc: 'Government-linked', energy_infra: 'Energy & Infrastructure' };
+    const RISK_RANK = { High: 3, Medium: 2, Low: 1, Unknown: 0 };
+    let PEOPLE = [];
+    const PEOPLE_GROUPS = ['board', 'mgmt', 'other'];
+    const PEOPLE_PAGE_SIZE = 10;
+    let peopleGroup = null, peoplePage = 1;
+
+    function selectPeopleGroup(group) {
+      if (peopleGroup !== group) peoplePage = 1;
+      peopleGroup = group;
+      renderPeople();
+    }
+    document.querySelectorAll('#people-tabs [role="tab"]').forEach(tab => {
+      tab.addEventListener('click', () => selectPeopleGroup(tab.dataset.group));
+      tab.addEventListener('keydown', event => {
+        const index = PEOPLE_GROUPS.indexOf(tab.dataset.group);
+        const target = { ArrowRight: (index + 1) % PEOPLE_GROUPS.length, ArrowLeft: (index + PEOPLE_GROUPS.length - 1) % PEOPLE_GROUPS.length, Home: 0, End: PEOPLE_GROUPS.length - 1 }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        selectPeopleGroup(PEOPLE_GROUPS[target]);
+        document.getElementById('people-tab-' + peopleGroup).focus();
+      });
+    });
+    document.getElementById('people-prev').addEventListener('click', () => { peoplePage--; renderPeople(); });
+    document.getElementById('people-next').addEventListener('click', () => { peoplePage++; renderPeople(); });
+
+    function fail(msg) { const el = document.getElementById('load'); el.textContent = msg; }
+    async function api(path) {
+      const r = await fetch(`${PB_URL}/api/collections/${path}`, auth());
+      if (r.status === 401 || r.status === 403) { await pbClearAuth(); location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search); return null; }
+      if (!r.ok) throw new Error(path.split('?')[0] + ' HTTP ' + r.status);
+      return r.json();
+    }
+    const rank = r => /chair/i.test(r.role_title) && !/deputy|vice/i.test(r.role_title) ? 0 : /chief executive|ceo|managing director|group md/i.test(r.role_title) ? 1 : /deputy chair|vice chair/i.test(r.role_title) ? 2 : 3;
+
+    async function load() {
+      if (!/^ORG\d+$/.test(ORG)) return fail('No company selected. Open one from the Company Directory.');
+      try {
+        const o = await api('organisations/records?perPage=1&filter=' + encodeURIComponent(`org_id="${ORG}"`));
+        if (!o) return;
+        const org = o.items[0];
+        if (!org) return fail('Company not found.');
+        const ppl = await api('people/records?perPage=500&fields=id,slug,full_name,honorifics,gender,estimated_age,career_stage,roles&filter=' + encodeURIComponent(`roles ~ "${ORG}"`));
+        if (!ppl) return;
+        PEOPLE = ppl.items.filter(p => !p.merged_into).map(p => {
+          const cur = (p.roles || []).filter(r => r.is_current === true && r.org_id === ORG);
+          return { ...p, cur, group: cur.length ? cur.map(roleGroup).sort((a, b) => ['board', 'mgmt', 'other'].indexOf(a) - ['board', 'mgmt', 'other'].indexOf(b))[0] : null };
+        }).filter(p => p.cur.length);
+        renderHead(org); renderPeople(); renderChurn(ppl.items.filter(p => !p.merged_into)); loadSuccession(org);
+        document.getElementById('load').hidden = true; document.getElementById('main').hidden = false;
+        document.title = (org.name || org.full_name) + ' — Company Profile';
+        if (window.setTaliaContext) window.setTaliaContext('Ask TALIA about this company', `Tell me about the board and management of ${org.full_name || org.name}: who holds the chairman and CEO seats, who is nearing retirement and who could succeed them.`);
+      } catch (e) { fail('Could not load the company: ' + e.message); }
+    }
+
+    function renderHead(org) {
+      document.getElementById('name').textContent = org.full_name || org.name;
+      const bits = [];
+      if (org.sector) bits.push(`<span class="pill">${esc(SECTORS[org.sector] || org.sector.replace(/_/g, ' '))}</span>`);
+      if (org.country) bits.push(esc(org.country));
+      if (org.parent_company) bits.push('Part of ' + esc(org.parent_company));
+      if (org.registration_number) bits.push('Reg. no. ' + esc(org.registration_number));
+      document.getElementById('sub').innerHTML = bits.join('<span class="muted">·</span>');
+      const links = [];
+      const safe = u => /^https?:\/\//i.test(u || '') ? u : '';
+      if (safe(org.website)) links.push(`<a href="${esc(safe(org.website))}" target="_blank" rel="noopener noreferrer">Company website</a>`);
+      if (safe(org.leadership_url)) links.push(`<a href="${esc(safe(org.leadership_url))}" target="_blank" rel="noopener noreferrer">Leadership page</a>`);
+      links.push(`<a href="directory.html?org_id=${encodeURIComponent(ORG)}&org=${encodeURIComponent(org.full_name || org.name)}">Open in Talent Directory</a>`);
+      document.getElementById('links').innerHTML = links.join('');
+      const by = g => PEOPLE.filter(p => p.group === g);
+      const board = by('board'), ages = board.map(p => p.estimated_age).filter(n => n > 0);
+      const known = board.filter(p => /^(male|female)$/i.test(p.gender || ''));
+      const women = known.filter(p => /^female$/i.test(p.gender));
+      const years = PEOPLE.flatMap(p => p.cur.map(r => +r.year_from).filter(y => y > 1950)).sort((a, b) => a - b);
+      const tiles = [['People', PEOPLE.length, 'with a current role here'], ['Board', board.length, `${by('mgmt').length} in management`],
+        ['Average board age', ages.length ? Math.round(ages.reduce((a, b) => a + b, 0) / ages.length) : '–', ages.length + ' of ' + board.length + ' ages known'],
+        ['Women on board', known.length ? Math.round(100 * women.length / known.length) + '%' : '–', known.length + ' of ' + board.length + ' genders known'],
+        ['Longest in a seat', years.length ? (new Date().getFullYear() - years[0]) + ' yrs' : '–', years.length ? 'since ' + years[0] : 'no start years on record']];
+      document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile"><span>${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></div>`).join('');
+    }
+
+    function renderPeople() {
+      document.getElementById('count').textContent = PEOPLE.length + ' people';
+      const label = { board: 'Board', mgmt: 'Management', other: 'Other' };
+      if (!peopleGroup) peopleGroup = PEOPLE_GROUPS.find(g => PEOPLE.some(p => p.group === g)) || 'board';
+      PEOPLE_GROUPS.forEach(group => {
+        const tab = document.getElementById('people-tab-' + group);
+        const selected = group === peopleGroup;
+        tab.textContent = `${label[group]} (${PEOPLE.filter(p => p.group === group).length})`;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      document.getElementById('people-panel').setAttribute('aria-labelledby', 'people-tab-' + peopleGroup);
+      const rows = PEOPLE.filter(p => p.group === peopleGroup).sort((a, b) => Math.min(...a.cur.map(rank)) - Math.min(...b.cur.map(rank)) || (a.full_name || '').localeCompare(b.full_name || ''));
+      const pages = Math.max(1, Math.ceil(rows.length / PEOPLE_PAGE_SIZE));
+      peoplePage = Math.max(1, Math.min(peoplePage, pages));
+      const offset = (peoplePage - 1) * PEOPLE_PAGE_SIZE;
+      document.getElementById('people').innerHTML = rows.slice(offset, offset + PEOPLE_PAGE_SIZE).map((p, i) => {
+        const role = p.cur.slice().sort((a, b) => rank(a) - rank(b))[0];
+        const yr = Math.min(...p.cur.map(r => +r.year_from).filter(y => y > 1950), Infinity);
+        return `<tr><td class="people-number">${offset + i + 1}</td><td><a href="profile.html?id=${encodeURIComponent(p.slug)}">${esc((p.honorifics ? p.honorifics + ' ' : '') + p.full_name)}</a></td>` +
+          `<td>${esc(role.role_title)}${p.cur.length > 1 ? ` <span class="muted">+${p.cur.length - 1} more here</span>` : ''}</td>` +
+          `<td class="hide-sm">${isFinite(yr) ? yr : '<span class="muted">–</span>'}</td><td class="hide-sm">${p.estimated_age > 0 ? p.estimated_age : '<span class="muted">–</span>'}</td>` +
+          `<td class="hide-sm">${esc(p.career_stage || '')}</td></tr>`;
+      }).join('') || '<tr><td colspan="6" class="muted">No current roles are recorded in this group.</td></tr>';
+      document.getElementById('people-range').textContent = rows.length ? `${offset + 1}–${Math.min(offset + PEOPLE_PAGE_SIZE, rows.length)} of ${rows.length} people` : '0 people';
+      document.getElementById('people-prev').disabled = peoplePage === 1;
+      document.getElementById('people-next').disabled = peoplePage === pages;
+    }
+
+    function renderChurn(all) {
+      const now = new Date().getFullYear(), since = now - 2;
+      let joined = 0, left = 0;
+      const rolesHere = all.flatMap(p => (p.roles || []).filter(r => r.org_id === ORG && roleGroup(r) !== 'other'));
+      rolesHere.forEach(r => {
+        if (+r.year_from >= since) joined++;
+        if (r.is_current !== true && +r.year_to >= since) left++;
+      });
+      const size = Math.max(1, PEOPLE.filter(p => p.group !== 'other').length);
+      const rate = (joined + left) / (2 * size);
+      const haveDates = rolesHere.filter(r => +r.year_from > 0).length / Math.max(1, rolesHere.length);
+      const level = haveDates < 0.3 ? 'Unknown' : rate >= 0.25 ? 'High' : rate >= 0.1 ? 'Medium' : 'Low';
+      const word = { High: 'High change', Medium: 'Some change', Low: 'Stable', Unknown: 'Not enough dates' }[level];
+      const cls = { High: 'High', Medium: 'Medium', Low: 'Low', Unknown: 'Unknown' }[level];
+      document.getElementById('churn-badge').innerHTML = `<span class="risk ${cls}">${word}</span>`;
+      const has = (re) => PEOPLE.some(p => p.cur.some(r => re.test(r.role_title || '') && !/deputy|vice|committee|chairman of the (audit|risk|nomination|remuneration)/i.test(r.role_title)));
+      const gaps = [];
+      if (!has(/chair(man|woman|person)?\b/i)) gaps.push('no chairman on record');
+      if (!has(/chief executive|\bceo\b|managing director|group md/i)) gaps.push('no chief executive on record');
+      document.getElementById('churn-body').innerHTML =
+        `<div style="display:flex;flex-wrap:wrap;gap:6px 28px;font-size:13.5px">` +
+        `<span><b>${joined}</b> appointment${joined === 1 ? '' : 's'} since ${since}</span>` +
+        `<span><b>${left}</b> departure${left === 1 ? '' : 's'} since ${since}</span>` +
+        `<span><b>${Math.round(haveDates * 100)}%</b> of roles have a start year</span></div>` +
+        (gaps.length ? `<p class="note" style="color:#92400e">Seat check: ${gaps.join('; ')}. This may be a gap in our data, not a vacancy.</p>` : '');
+    }
+
+    const HZ = { 'Ready-now': 'ready', '1-2 yrs': 'soon', '3-5 yrs': 'later' };
+    async function loadSuccession(org) {
+      const body = document.getElementById('succ-body'), badge = document.getElementById('succ-badge');
+      try {
+        const d = await pbFetchDataset('succession');
+        if (!d) return;
+        const seats = (d.roles || []).filter(s => s.org_id === ORG && (s.kind === 'chairman' || s.role === 'Chairman' || s.role === 'Group CEO / MD'));
+        if (!seats.length) {
+          badge.innerHTML = '<span class="risk Unknown">Not assessed</span>';
+          body.innerHTML = '<span class="muted">No chairman or CEO seat for this company is in the succession report, so there is nothing to assess.</span>';
+          return;
+        }
+        const worst = seats.map(s => s.retirement_risk || 'Unknown').reduce((a, b) => (RISK_RANK[b] > RISK_RANK[a] ? b : a), 'Unknown');
+        badge.innerHTML = `<span class="risk ${esc(worst)}" title="Worst retirement risk across the chairman and CEO seats">${esc(worst)} risk</span>`;
+        body.innerHTML = seats.map(s => {
+          const inc = s.incumbent || {};
+          const risk = s.retirement_risk || 'Unknown';
+          const ready = (s.successors || []).some(c => c.horizon === 'Ready-now');
+          const cands = (s.successors || []).slice(0, 3).map(c =>
+            `<li><a href="profile.html?id=${encodeURIComponent(c.id)}">${esc(c.name)}</a>${c.current_role ? ' · ' + esc(c.current_role) : ''}${c.current_org ? ', ' + esc(c.current_org) : ''}<span class="hz ${HZ[c.horizon] || 'later'}">${esc(c.horizon)}</span></li>`).join('');
+          return `<div class="seat"><div class="seat-head"><b>${esc(s.role)}</b>` +
+            `<a href="profile.html?id=${encodeURIComponent(inc.id)}">${esc(inc.name)}</a>` +
+            `<span>${inc.age > 0 ? 'age ' + inc.age : 'age not on record'}${inc.tenure_years != null ? ' · ' + inc.tenure_years + ' yrs in seat' : ''}</span>` +
+            `<span class="risk ${esc(risk)}">${esc(risk)}</span>${ready ? '' : '<span class="risk Medium" title="No candidate is rated ready now">No ready-now candidate</span>'}</div>` +
+            (cands ? `<ul class="cands">${cands}</ul>` : '<div class="muted" style="font-size:12.5px;margin-top:4px">No candidates in the report.</div>') + '</div>';
+        }).join('');
+      } catch (e) { body.innerHTML = '<span class="muted">The succession view could not be loaded.</span>'; }
+    }
+    const TAGS = { leadership_change: 'Leadership change', results: 'Results', deal: 'Deal or contract' };
+    async function loadNews() {
+      try {
+        const d = await pbFetchDataset('company_news');
+        const e = d && d[ORG];
+        if (!e || e.status !== 'ok') return;
+        const cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - 18);
+        e.items = (e.items || []).filter(i => new Date(i.date + 'T00:00:00') >= cutoff);   // a newsroom that has gone quiet is not shown
+        if (!e.items.length) return;
+        const safe = u => /^https?:\/\//i.test(u || '') ? u : '';
+        const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('news-body').innerHTML = '<ul style="list-style:none;margin:0;padding:0">' + e.items.map(i =>
+          `<li style="padding:7px 0;border-top:1px solid #eef1f5"><span class="muted" style="font-size:12px;display:inline-block;min-width:92px">${esc(fmt(i.date))}</span>` +
+          (i.tag && i.tag !== 'other' ? `<span class="hz ${i.tag === 'leadership_change' ? 'ready' : 'later'}" style="margin:0 8px 0 0">${esc(TAGS[i.tag] || '')}</span>` : '') +
+          `<a href="${esc(safe(i.url))}" target="_blank" rel="noopener noreferrer" style="color:#123a6b;font-weight:600;text-decoration:none">${esc(i.title)}</a></li>`).join('') + '</ul>';
+        document.getElementById('news-note').innerHTML = `Headlines read from the company's own newsroom` +
+          (safe(e.page) ? ` (<a href="${esc(safe(e.page))}" target="_blank" rel="noopener noreferrer">open the page</a>)` : '') +
+          `, last checked ${esc(fmt(String(e.fetched_at).slice(0, 10)))}. They link to the company's site. We do not read news sites.`;
+        document.getElementById('news-card').hidden = false;
+      } catch (err) { /* the news card is optional */ }
+    }
+    loadNews();
+    load();
+  </script>
+</body>
+</html>

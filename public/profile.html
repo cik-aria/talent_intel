@@ -392,7 +392,7 @@
     function render(p) {
       // Nav
       const conf = p.extraction_confidence ? Math.round(p.extraction_confidence * 100) : null;
-      document.getElementById('nav-dq').innerHTML = `<span class="dq-dot" style="background:${dqColor(p.data_quality)}"></span><span style="font-weight:600;text-transform:uppercase;letter-spacing:0.05em;font-size:11px;color:${dqColor(p.data_quality)}">Data Quality: ${(p.data_quality||'Not rated').toUpperCase()}${conf?' ('+conf+'%)':''}</span>`;
+      document.getElementById('nav-dq').innerHTML = `<span class="dq-dot" style="background:${dqColor(p.data_quality)}"></span><span style="font-weight:600;text-transform:uppercase;letter-spacing:0.05em;font-size:11px;color:${dqColor(p.data_quality)}">Data Quality: ${esc((p.data_quality||'Not rated').toUpperCase())}${conf?' ('+conf+'%)':''}</span>`;
       const upd = talentLatestUpdated(p);
       document.getElementById('nav-updated').textContent = upd ? '· Updated: ' + upd : '';
       document.getElementById('nav-linkedin').innerHTML = p.source_linkedin

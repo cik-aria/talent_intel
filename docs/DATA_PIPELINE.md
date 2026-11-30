@@ -78,4 +78,15 @@ Back up `pb_data` before any schema change or first load. Keep at least one copy
 
 ## Separate maintenance paths
 
-`monthly_load.py` and `talent_agent.py` have separate input and write contracts. Do not treat them as replacements for `verify_and_load.py`. The monthly loader contains fixed September 2026 scan metadata, and the legacy proposal approver does not compare proposed old values before updating. Review these limitations before reuse.
+`monthly_load.py` and `talent_agent.py` have separate input and write contracts. They are not replacements for `verify_and_load.py`.
+
+For a reviewed monthly capture, supply its actual capture date when creating the plan:
+
+```powershell
+python -m talent_ingest.monthly_load plan --run var/general_reader/reviewed-run --db var/snapshot/data.db --merges var/merges.json --scan-date 2026-12-01 --out var/monthly-plan.json
+python -m talent_ingest.monthly_load apply --plan var/monthly-plan.json --pb http://127.0.0.1:8095 --env .env --ledger var/monthly-ledger.jsonl
+```
+
+`plan-removals` also requires `--scan-date`. Both planners accept `--scan-id` when several captures share a date. The default ID is `monthly_scan_YYYYMMDD`. Apply uses the saved metadata; it does not substitute the date on which the command runs. Keep the same plan for retries. Regenerate older plans without scan metadata from the reviewed capture and a fresh database snapshot.
+
+The proposal client approves through `/api/talent/proposals/approve`. Install `pb_hooks/talent_proposals.pb.js` and restart PocketBase first. The route requires an application administrator or PocketBase administrator. It compares the current values with the proposed old values and writes the person and proposal together. A conflict leaves the pending proposal unchanged. Read the record and review a fresh proposal instead of forcing the old values through. After an uncertain network response, read the proposal status before retrying. Frozen and v2 modes block this legacy route.

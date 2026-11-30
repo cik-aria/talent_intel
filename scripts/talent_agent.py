@@ -1,7 +1,7 @@
 """Stage field-change proposals and review them from the command line.
 
-Proposals record old and new values. Approval writes the selected fields to
-the person record and then closes the proposal in a separate request.
+Proposals record old and new values. Approval checks the stored baseline, updates
+the person and closes the proposal in one PocketBase transaction.
 Run --help for propose, list-pending, approve and reject options."""
 
 import argparse
@@ -145,27 +145,21 @@ class TalentClient:
         return r.json()
 
     def approve(self, proposal_id, reviewer="human"):
-        """Apply an approved proposal to the person record, then mark it approved."""
+        """Approve a pending proposal only if its old values still match."""
         prop = self._proposal(proposal_id)
         if prop.get("status") != "pending":
             raise ValueError(f"Proposal is '{prop.get('status')}', not pending")
 
-        person = self.get(prop["slug"])
-        if not person:
-            raise ValueError(f"Person '{prop['slug']}' no longer exists")
-
-        patch = {field: chg["new"] for field, chg in (prop.get("changes") or {}).items()
-                 if field in EDITABLE_FIELDS}
-        patch["is_manually_edited"] = True
-        patch["last_manual_edit"]    = _now()
-        patch["last_manual_edit_by"] = f"agent:{reviewer}"
-
-        r = requests.patch(f"{self.url}/api/collections/people/records/{person['id']}",
-                           headers=self._h(), json=patch, timeout=15)
+        r = requests.post(f"{self.url}/api/talent/proposals/approve",
+                          headers=self._h(), json={
+                              "proposal_id": proposal_id,
+                              "expected_updated": prop["updated"],
+                              "expected_slug": prop["slug"],
+                              "expected_changes": prop.get("changes"),
+                              "reviewer": reviewer,
+                          }, timeout=15)
         r.raise_for_status()
-
-        self._close(proposal_id, "approved", reviewer, "")
-        return {"applied": list(patch.keys()), "slug": prop["slug"]}
+        return r.json()
 
     def reject(self, proposal_id, reviewer="human", note=""):
         prop = self._proposal(proposal_id)

@@ -43,8 +43,36 @@ class MonthlyLoadTests(unittest.TestCase):
                    'before_role': deepcopy(self.role), 'company': 'a',
                    'old_title': 'Director', 'new_title': 'Chairman', 'source': 'https://example.org',
                    'items': ['i'], 'expected_updated': 'baseline'}
-        self.plan = {'ops': [self.op], 'history_title_rows': {'p#0': ['h']},
+        self.plan = {'scan': 'monthly_scan_202612', 'scan_date': '2026-12-01',
+                     'ops': [self.op], 'history_title_rows': {'p#0': ['h']},
                      'orgs': {'ORG1': [{'id': 'a', 'org_id': 'ORG1'}]}}
+
+    def test_dates_and_notes_use_the_reviewed_scan(self):
+        w = MemoryWriter(self.person, [self.history])
+        ml.apply_plan(self.plan, w)
+        self.assertEqual(w.rows['people']['p']['last_updated'], '2026-12-01')
+        self.assertEqual(w.rows['person_history']['h']['last_verified_at'], '2026-12-01 00:00:00.000Z')
+        self.assertIn('2026-12-01', w.rows['people']['p']['roles'][0]['notes'])
+
+    def test_history_identity_is_stable_per_scan(self):
+        plan = {**self.plan, 'db_sha256': 'hash'}
+        first = ml.history_for(self.person, [self.role], plan)[0]
+        self.assertEqual(first, ml.history_for(self.person, [self.role], plan)[0])
+        other = ml.history_for(self.person, [self.role], {**plan, 'scan': 'monthly_scan_202701',
+                                                       'scan_date': '2027-01-02'})[0]
+        self.assertNotEqual(first['id'], other['id'])
+        self.assertEqual(first['migration_key'], 'monthly_scan_202612:' + first['id'])
+        self.assertEqual(first['first_observed_at'], '2026-12-01 00:00:00.000Z')
+        self.assertEqual(other['last_verified_at'], '2027-01-02 00:00:00.000Z')
+
+    def test_missing_or_invalid_scan_metadata_prevents_writes(self):
+        for date in (None, '', '2026-02-30', '20261201'):
+            with self.subTest(date=date):
+                plan = {**self.plan, 'scan_date': date}
+                w = MemoryWriter(self.person, [self.history])
+                with self.assertRaises(ValueError):
+                    ml.apply_plan(plan, w)
+                self.assertEqual(w.writes, [])
 
     def test_planner_limits_title_history_to_current_company(self):
         histories = [self.history,
@@ -60,8 +88,10 @@ class MonthlyLoadTests(unittest.TestCase):
             orgs = [{'id': 'a', 'org_id': 'ORG1', 'name': 'Company A', 'full_name': 'Company A'}]
             with patch.object(ml, 'read_db', return_value=({'p': self.person}, orgs, histories, set())), \
                  patch.object(ml, 'sha256_file', return_value='hash'):
-                plan = ml.build_plan(root, root / 'unused.db', [])
+                plan = ml.build_plan(root, root / 'unused.db', [], scan_date='2026-12-01')
         self.assertEqual(plan['history_title_rows'], {'p#0': ['h']})
+        self.assertEqual(plan['scan'], 'monthly_scan_20261201')
+        self.assertEqual(plan['scan_date'], '2026-12-01')
 
     def test_title_change_refreshes_primary_and_flags(self):
         w = MemoryWriter(self.person, [self.history])

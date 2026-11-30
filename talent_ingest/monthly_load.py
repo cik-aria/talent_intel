@@ -6,8 +6,8 @@ are soft-merged: the duplicate's roles move to the kept record, the duplicate is
 `merged_into` and listed in `deletions`, and its history rows point at the kept person.
 Nothing is deleted. Every write records the record's prior state in the ledger.
 
-    python -m talent_ingest.monthly_load plan  --run var/general_reader/2026-09-all --db <data.db> --out <plan.json>
-    python -m talent_ingest.monthly_load apply --plan <plan.json> --pb http://127.0.0.1:8091 --ledger <ledger.jsonl>
+    python -m talent_ingest.monthly_load plan  --run var/general_reader/2026-09-all --db <data.db> --scan-date 2026-09-29 --merges <merges.json> --out <plan.json>
+    python -m talent_ingest.monthly_load apply --plan <plan.json> --pb http://127.0.0.1:8091 --env .env --ledger <ledger.jsonl>
 """
 import argparse
 import hashlib
@@ -26,9 +26,26 @@ from .local_verification import classify_role_category, fold_apostrophes, strip_
 from .migration import encoded, history_row, stable_id
 from .pocketbase import checksum
 
-SCAN = 'monthly_scan_202609'
-SCAN_DATE = '2026-09-29'
-NOTE = 'Listed on the official page, monthly scan 29 Sep 2026'
+
+def scan_metadata(scan_date, scan_id=None):
+    """Validate the capture date and freeze the run identity in the plan."""
+    if not isinstance(scan_date, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', scan_date):
+        raise ValueError('scan_date is required in YYYY-MM-DD format; regenerate older plans')
+    datetime.strptime(scan_date, '%Y-%m-%d')
+    if scan_id is None:
+        scan_id = 'monthly_scan_' + scan_date.replace('-', '')
+    if not isinstance(scan_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', scan_id):
+        raise ValueError('scan must contain 1-80 letters, digits, underscores or hyphens')
+    return {'scan': scan_id, 'scan_date': scan_date}
+
+
+def validate_plan(plan):
+    if not plan.get('scan'):
+        raise ValueError('scan is required; regenerate older plans')
+    return scan_metadata(plan.get('scan_date'), plan['scan'])
+
+
+NOTE = 'Listed on the official page'
 PARTICLES = {'bin', 'binti', 'bte', 'bt', 'a/l', 'a/p', '@', 'van', 'de', 'der', 'al'}
 
 
@@ -72,8 +89,8 @@ def make_slug(full_name, taken):
     return slug
 
 
-def new_id(*parts):
-    return stable_id('monthly_load', SCAN, *parts)
+def new_id(scan, *parts):
+    return stable_id('monthly_load', scan, *parts)
 
 
 # Roles
@@ -124,7 +141,10 @@ def verified(review, item_id):
     return v is not None and v['final'] == 'correct'
 
 
-def build_plan(run_root, db_path, merge_groups, note=NOTE):
+def build_plan(run_root, db_path, merge_groups, note=None, *, scan_date, scan_id=None):
+    metadata = scan_metadata(scan_date, scan_id)
+    scan = metadata['scan']
+    note = note if note is not None else f'{NOTE}, monthly scan {scan_date}'
     run_root = Path(run_root)
     people, orgs, history, deletions = read_db(db_path)
     org_by_code = {o['org_id']: o for o in orgs}
@@ -178,12 +198,12 @@ def build_plan(run_root, db_path, merge_groups, note=NOTE):
             if role_key(role) not in seen:
                 seen.add(role_key(role))
                 roles.append(role)
-        pid = new_id('person', key)
+        pid = new_id(scan, 'person', key)
         first = roles[0]
         record = {'id': pid, 'full_name': full_name, 'honorifics': honorifics, 'slug': make_slug(full_name, taken),
                   'roles': roles, 'current_primary_org': first['organization'], 'current_primary_org_id': first['org_id'],
-                  'current_primary_role': first['role_title'], 'batch_source': SCAN, 'last_updated': SCAN_DATE,
-                  'profiled_date': SCAN_DATE, **person_flags(roles)}
+                  'current_primary_role': first['role_title'], 'batch_source': scan, 'last_updated': scan_date,
+                  'profiled_date': scan_date, **person_flags(roles)}
         ops.append({'op': 'create_person', 'record': record, 'items': [r[0]['item_id'] for r in rows],
                     'companies': sorted({r[1]['org_id'] for r in rows})})
     for pid, rows in sorted(adds.items()):
@@ -223,7 +243,7 @@ def build_plan(run_root, db_path, merge_groups, note=NOTE):
     orgs_by_code = defaultdict(list)
     for o in orgs:
         orgs_by_code[o['org_id']].append({'id': o['id'], 'org_id': o['org_id']})
-    return {'scan': SCAN, 'built_at': datetime.now(timezone.utc).isoformat(), 'db_sha256': sha256_file(db_path),
+    return {**metadata, 'built_at': datetime.now(timezone.utc).isoformat(), 'db_sha256': sha256_file(db_path),
             'ops': ops, 'skipped': {k: v for k, v in skipped.items()},
             'history_rows_by_person': {pid: [h['id'] for h in history if h['person'] == pid]
                                        for m in merges for pid in m['duplicates']},
@@ -298,14 +318,16 @@ class Writer:
 
 
 def history_for(person, roles, plan):
+    metadata = validate_plan(plan)
+    scan, scan_date = metadata['scan'], metadata['scan_date']
     rows = []
     orgs = plan['orgs']
     for role in roles:
         row = history_row(plan['db_sha256'], person, len(person['roles']) + len(rows), role, orgs)
-        row['id'] = new_id('history', person['id'], checksum(role))
-        row['migration_key'] = f"{SCAN}:{row['id']}"
+        row['id'] = new_id(scan, 'history', person['id'], checksum(role))
+        row['migration_key'] = f"{scan}:{row['id']}"
         row['verification_status'] = 'verified'
-        row['first_observed_at'] = row['last_verified_at'] = SCAN_DATE + ' 00:00:00.000Z'
+        row['first_observed_at'] = row['last_verified_at'] = scan_date + ' 00:00:00.000Z'
         row['legacy_payload_json'] = encoded(role)
         rows.append(row)
     return rows
@@ -326,17 +348,17 @@ def ensure_merged_into_field(w):
     w.call('PATCH', '/api/collections/people', patch)
 
 
-def title_after(role, op):
+def title_after(role, op, scan_date):
     category = classify_role_category(op['new_title'])
-    note = f"Title updated from '{op['old_title']}' per the official page, monthly scan 29 Sep 2026"
+    note = f"Title updated from '{op['old_title']}' per the official page, monthly scan {scan_date}"
     return {**role, 'role_title': op['new_title'], 'source': op['source'],
             'role_category': role.get('role_category', '') if category == 'unspecified' else category,
             'notes': '; '.join(filter(None, [role.get('notes'), note]))}
 
 
-def ended_role(role, op):
+def ended_role(role, op, scan_date):
     year, month, precision = op['end']
-    note = f"Ended: {op['reason']} ({op['source']}), {op.get('verified_as', 'verified in the monthly scan of 29 Sep 2026')}"
+    note = f"Ended: {op['reason']} ({op['source']}), {op.get('verified_as', 'verified in the monthly scan of ' + scan_date)}"
     return {**role, 'is_current': False, 'status': 'ended', 'primary_role': False,
             'year_to': year or '', 'year_to_precision': precision if year else '',
             **({'month_to': month} if month else {}),
@@ -344,6 +366,8 @@ def ended_role(role, op):
 
 
 def apply_plan(plan, w, only=None):
+    metadata = validate_plan(plan)
+    scan, scan_date = metadata['scan'], metadata['scan_date']
     counts = defaultdict(int)
     ops = [o for o in plan['ops'] if only is None or o['op'] in only]
     if any(o['op'] == 'merge' for o in ops):
@@ -366,15 +390,15 @@ def apply_plan(plan, w, only=None):
                         have.add(role_key(r))
                         roles.append({**r, 'primary_role': False})
             if len(roles) != len(keep.get('roles') or []):
-                w.update('people', op['keep'], {'roles': roles, 'last_updated': SCAN_DATE, **person_flags(roles)}, keep, tag)
+                w.update('people', op['keep'], {'roles': roles, 'last_updated': scan_date, **person_flags(roles)}, keep, tag)
             for dup in dups:
                 d = dup['id']
                 for hid in plan['history_rows_by_person'].get(d, []):
                     h = w.get('person_history', hid)
                     if h.get('person') != op['keep']:
                         w.update('person_history', hid, {'person': op['keep']}, h, tag)
-                w.create_missing('deletions', {'id': new_id('deletion', d), 'slug': dup['slug'], 'deleted_at': SCAN_DATE,
-                                               'deleted_by': SCAN, 'reason': f"merged into {keep['slug']} ({op['group']})"}, tag)
+                w.create_missing('deletions', {'id': new_id(scan, 'deletion', d), 'slug': dup['slug'], 'deleted_at': scan_date,
+                                               'deleted_by': scan, 'reason': f"merged into {keep['slug']} ({op['group']})"}, tag)
                 if dup.get('merged_into') != op['keep']:
                     w.update('people', d, {'merged_into': op['keep']}, dup, tag)
         elif kind == 'create_person':
@@ -384,7 +408,7 @@ def apply_plan(plan, w, only=None):
                 w.create_missing('person_history', row, 'create_person')
         elif kind == 'add_roles':
             person = w.get('people', op['person'])
-            if person['updated'] != op['expected_updated'] and not person.get('last_updated') == SCAN_DATE:
+            if person['updated'] != op['expected_updated'] and not person.get('last_updated') == scan_date:
                 w.log({'op': 'skip_changed', 'id': op['person'], 'items': op['items']})
                 counts['skipped_changed'] += 1
                 continue
@@ -392,7 +416,7 @@ def apply_plan(plan, w, only=None):
             missing = [r for r in op['roles'] if role_key(r) not in have]
             if missing:
                 roles = list(person.get('roles') or []) + missing
-                w.update('people', op['person'], {'roles': roles, 'last_updated': SCAN_DATE, **person_flags(roles)}, person,
+                w.update('people', op['person'], {'roles': roles, 'last_updated': scan_date, **person_flags(roles)}, person,
                          'add_roles')
             for row in history_for({**person, 'roles': []}, op['roles'], plan):
                 w.create_missing('person_history', row, 'add_roles')
@@ -400,7 +424,7 @@ def apply_plan(plan, w, only=None):
             person = w.get('people', op['person'])
             roles = list(person.get('roles') or [])
             before = op.get('before_role')
-            matches = [i for i, role in enumerate(roles) if before and role in (before, title_after(before, op))]
+            matches = [i for i, role in enumerate(roles) if before and role in (before, title_after(before, op, scan_date))]
             if len(matches) != 1:
                 w.log({'op': 'skip_changed', 'id': op['person'], 'items': op['items']})
                 counts['skipped_changed'] += 1
@@ -411,9 +435,9 @@ def apply_plan(plan, w, only=None):
                 was_primary = (person.get('current_primary_role') == roles[i].get('role_title')
                                and ((roles[i].get('org_id') and person.get('current_primary_org_id') == roles[i]['org_id'])
                                     or (roles[i].get('organization') and person.get('current_primary_org') == roles[i]['organization'])))
-                roles[i] = title_after(before, op)
+                roles[i] = title_after(before, op, scan_date)
                 primary = {'current_primary_role': op['new_title']} if was_primary else primary_fields(person, roles)
-                fields = {'roles': roles, 'last_updated': SCAN_DATE, **person_flags(roles), **primary}
+                fields = {'roles': roles, 'last_updated': scan_date, **person_flags(roles), **primary}
                 w.update('people', op['person'], fields, person, 'change_title')
                 changed = True
             # A prior attempt may have committed the person but failed on history.
@@ -430,7 +454,7 @@ def apply_plan(plan, w, only=None):
                 if (h.get('role_title_raw') or h.get('role_title')) != op['old_title']:
                     continue
                 w.update('person_history', hid, {'role_title': op['new_title'], 'role_title_raw': op['new_title'],
-                                                 'last_verified_at': SCAN_DATE + ' 00:00:00.000Z'}, h, 'change_title')
+                                                 'last_verified_at': scan_date + ' 00:00:00.000Z'}, h, 'change_title')
                 changed = True
             if not changed:
                 counts['already_applied'] += 1
@@ -439,7 +463,7 @@ def apply_plan(plan, w, only=None):
             person = w.get('people', op['person'])
             roles = list(person.get('roles') or [])
             before_roles = op.get('before_roles') or []
-            matches = [[i for i, role in enumerate(roles) if role in (before, ended_role(before, op))]
+            matches = [[i for i, role in enumerate(roles) if role in (before, ended_role(before, op, scan_date))]
                        for before in before_roles]
             targets = [m[0] for m in matches if len(m) == 1]
             if not matches or len(targets) != len(matches) or len(set(targets)) != len(targets):
@@ -450,9 +474,9 @@ def apply_plan(plan, w, only=None):
             open_now = [i for i in targets if roles[i].get('is_current') is True]
             year, month, precision = op['end']
             for i in open_now:
-                roles[i] = ended_role(roles[i], op)
+                roles[i] = ended_role(roles[i], op, scan_date)
             if open_now:
-                fields = {'roles': roles, 'last_updated': SCAN_DATE, **person_flags(roles), **primary_fields(person, roles)}
+                fields = {'roles': roles, 'last_updated': scan_date, **person_flags(roles), **primary_fields(person, roles)}
                 w.update('people', op['person'], fields, person, 'end_role')
                 changed = True
             for hid in op['history_ids']:
@@ -461,7 +485,7 @@ def apply_plan(plan, w, only=None):
                     w.update('person_history', hid, {'appointment_status': 'ended', 'end_year': year or 0, 'end_month': month or 0,
                                                      'end_day': 0, 'end_precision': precision if year else 'unknown',
                                                      'verification_status': 'verified',
-                                                     'last_verified_at': SCAN_DATE + ' 00:00:00.000Z'}, h, 'end_role')
+                                                     'last_verified_at': scan_date + ' 00:00:00.000Z'}, h, 'end_role')
                     changed = True
             if not changed:
                 counts['already_applied'] += 1
@@ -491,8 +515,9 @@ def parse_end(value):
     return (year, month, 'month' if month else 'year')
 
 
-def build_removal_plan(pending_path, evidence, db_path):
+def build_removal_plan(pending_path, evidence, db_path, *, scan_date, scan_id=None):
     """end_role ops for departures the evidence check confirmed; merged people resolve to their kept record."""
+    metadata = scan_metadata(scan_date, scan_id)
     people, orgs, history, _ = read_db(db_path)
     org_pb = {o['org_id']: o['id'] for o in orgs}
     pending = {p['item_id']: p for p in json.loads(Path(pending_path).read_text(encoding='utf-8'))}
@@ -520,7 +545,7 @@ def build_removal_plan(pending_path, evidence, db_path):
                     'role_indexes': indexes, 'before_roles': [dict(person['roles'][i]) for i in indexes], 'history_ids': hist, 'end': parse_end(ev.get('departure_date')),
                     'reason': (ev.get('note') or 'departed')[:200], 'source': ev.get('source_url', ''), 'items': [ev['item_id']],
                     **({'verified_as': ev['verified_as']} if ev.get('verified_as') else {})})
-    return {'scan': SCAN, 'built_at': datetime.now(timezone.utc).isoformat(), 'db_sha256': sha256_file(db_path),
+    return {**metadata, 'built_at': datetime.now(timezone.utc).isoformat(), 'db_sha256': sha256_file(db_path),
             'ops': ops, 'skipped': dict(skipped), 'orgs': {}, 'history_rows_by_person': {}, 'history_title_rows': {}}
 
 
@@ -531,13 +556,16 @@ def main(argv=None):
     p.add_argument('--run', required=True)
     p.add_argument('--db', required=True, help='a copy of the target data.db, taken just before planning')
     p.add_argument('--merges', required=True, help='JSON list of {group, keep, duplicates}')
-    p.add_argument('--note', default=NOTE, help='note recorded on every role this load adds')
+    p.add_argument('--note', default=None, help='note recorded on every role this load adds')
     p.add_argument('--out', required=True)
     r = sub.add_parser('plan-removals')
     r.add_argument('--pending', required=True)
     r.add_argument('--evidence', required=True, help='JSON list of {item_id, status, confirmed, departure_date, source_url, note}')
     r.add_argument('--db', required=True)
     r.add_argument('--out', required=True)
+    for planner in (p, r):
+        planner.add_argument('--scan-date', required=True, help='reviewed capture date, YYYY-MM-DD')
+        planner.add_argument('--scan-id', help='stable run identifier; defaults to monthly_scan_YYYYMMDD')
     a = sub.add_parser('apply')
     a.add_argument('--plan', required=True)
     a.add_argument('--pb', required=True)
@@ -546,8 +574,8 @@ def main(argv=None):
     a.add_argument('--only', nargs='*')
     args = parser.parse_args(argv)
     if args.command in ('plan', 'plan-removals'):
-        plan = (build_plan(args.run, args.db, json.loads(Path(args.merges).read_text(encoding='utf-8')), args.note) if args.command == 'plan'
-                else build_removal_plan(args.pending, json.loads(Path(args.evidence).read_text(encoding='utf-8')), args.db))
+        plan = (build_plan(args.run, args.db, json.loads(Path(args.merges).read_text(encoding='utf-8')), args.note, scan_date=args.scan_date, scan_id=args.scan_id) if args.command == 'plan'
+                else build_removal_plan(args.pending, json.loads(Path(args.evidence).read_text(encoding='utf-8')), args.db, scan_date=args.scan_date, scan_id=args.scan_id))
         Path(args.out).write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding='utf-8')
         kinds = defaultdict(int)
         for o in plan['ops']:
@@ -555,9 +583,11 @@ def main(argv=None):
         print(json.dumps({'ops': kinds, 'skipped': {k: len(v) for k, v in plan['skipped'].items()}}))
     else:
         from dotenv import dotenv_values
+        plan = json.loads(Path(args.plan).read_text(encoding='utf-8'))
+        validate_plan(plan)
         env = dotenv_values(args.env)
         w = Writer(args.pb, env['PB_ADMIN_EMAIL'], env['PB_ADMIN_PASSWORD'], args.ledger)
-        print(json.dumps(apply_plan(json.loads(Path(args.plan).read_text(encoding='utf-8')), w, set(args.only) if args.only else None)))
+        print(json.dumps(apply_plan(plan, w, set(args.only) if args.only else None)))
 
 
 if __name__ == '__main__':

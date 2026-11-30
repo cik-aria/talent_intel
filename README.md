@@ -96,7 +96,7 @@ Individual utilities also use Gemini, DeepSeek or Perplexity. Configure only the
 
 ```powershell
 python -m pytest tests
-node --test tests/test_auth_session.cjs tests/test_login_redirect.cjs tests/test_profile_facts.cjs tests/test_workspace_routes.cjs tests/test_papers_core.cjs tests/test_papers_docx.cjs
+node --test tests/ui_read_contract.mjs tests/test_profile_render.cjs tests/test_auth_session.cjs tests/test_login_redirect.cjs tests/test_profile_facts.cjs tests/test_workspace_routes.cjs tests/test_papers_core.cjs tests/test_papers_docx.cjs
 ```
 
 Set `TALENT_RELATIONAL_PB_BINARY` to the PocketBase 0.22.14 executable. Its default location is `var/relational_migration/runtime-0.22.14/pocketbase.exe`. Integration tests use disposable databases; never point them at production.

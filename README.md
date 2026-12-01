@@ -107,6 +107,8 @@ Set `TALENT_RELATIONAL_PB_BINARY` to the PocketBase 0.22.14 executable. Its defa
 - [Using the app](docs/USING_THE_APP.md)
 - [Data pipeline](docs/DATA_PIPELINE.md)
 - [Verification](docs/VERIFICATION.md)
+- [TALIA](docs/TALIA.md)
+- [Infographic brief](docs/INFOGRAPHIC_BRIEF.md)
 - [Roster collection](docs/ROSTER_RUNBOOK.md)
 - [Sources](docs/SOURCES.md)
 - [User management](docs/USER_MANAGEMENT.md)
